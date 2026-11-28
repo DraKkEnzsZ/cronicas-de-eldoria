@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Crônicas de Eldoria 3D — MMORPG Clássico na Ilha Flutuante</title>
-  <meta name="description" content="Explore a Ilha Flutuante de Eldoria em 3D, negocie com NPCs na praça central, atravesse o portal para a Ilha Selvagem, treine skills e evolua seu personagem no navegador." />
-  <meta name="keywords" content="Tibia 3D browser, MMORPG 3D navegador, RPG ilha flutuante, Crônicas de Eldoria" />
+  <title>Crônicas de Eldoria 3D — MMORPG Clássico & Masmorra dos Goblins</title>
+  <meta name="description" content="Explore a Ilha Flutuante de Eldoria em 3D, negocie com NPCs na praça central, desça à sombria Masmorra dos Goblins, treine skills e evolua seu personagem no navegador." />
+  <meta name="keywords" content="Tibia 3D browser, MMORPG 3D navegador, RPG masmorra goblins, Crônicas de Eldoria" />
   <meta name="robots" content="index, follow" />
 
   <!-- Tailwind CSS, Three.js & Fontes -->
@@ -19,7 +19,7 @@
     * { box-sizing: border-box; }
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #121318;
+      background-color: #0d0e12;
       color: #e4e4e7;
       margin: 0;
       overflow-x: hidden;
@@ -30,24 +30,24 @@
 
     /* Molduras Clássicas Estilo Cliente RPG */
     .tibia-panel {
-      background: linear-gradient(180deg, #292a30 0%, #1e1f24 100%);
-      border: 2px solid #464852;
-      box-shadow: inset 1px 1px 0 #5b5e6b, inset -1px -1px 0 #111215, 0 6px 16px rgba(0, 0, 0, 0.65);
+      background: linear-gradient(180deg, #25272e 0%, #191a20 100%);
+      border: 2px solid #41444f;
+      box-shadow: inset 1px 1px 0 #585c6b, inset -1px -1px 0 #0e0f13, 0 6px 16px rgba(0, 0, 0, 0.72);
     }
     .tibia-inset {
-      background: #131418;
-      border: 2px solid #0e0f12;
-      box-shadow: inset 1px 1px 4px rgba(0, 0, 0, 0.85), 1px 1px 0 #393b44;
+      background: #101115;
+      border: 2px solid #0b0c0f;
+      box-shadow: inset 1px 1px 4px rgba(0, 0, 0, 0.9), 1px 1px 0 #353742;
     }
     .tibia-btn {
-      background: linear-gradient(180deg, #3e4049 0%, #26272d 100%);
-      border: 1px solid #525561;
-      box-shadow: inset 1px 1px 0 #707485, inset -1px -1px 0 #16171b;
+      background: linear-gradient(180deg, #3b3e48 0%, #23252b 100%);
+      border: 1px solid #4e5260;
+      box-shadow: inset 1px 1px 0 #6d7285, inset -1px -1px 0 #141519;
       color: #f4f4f5;
       transition: filter 0.12s, transform 0.08s;
     }
     .tibia-btn:hover:not(:disabled) {
-      filter: brightness(1.15);
+      filter: brightness(1.16);
     }
     .tibia-btn:active:not(:disabled) {
       transform: translateY(1px);
@@ -63,7 +63,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 30%, #1e3a5f 0%, #0f172a 65%, #070b14 100%);
+      background: radial-gradient(circle at 50% 30%, #16263b 0%, #090d16 65%, #04060a 100%);
       touch-action: none;
     }
     #viewport-3d canvas {
@@ -94,8 +94,8 @@
     }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #131418; }
-    ::-webkit-scrollbar-thumb { background: #464852; border-radius: 3px; }
+    ::-webkit-scrollbar-track { background: #101115; }
+    ::-webkit-scrollbar-thumb { background: #41444f; border-radius: 3px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -107,7 +107,7 @@
     <div class="tibia-panel w-full max-w-3xl rounded-lg p-5 sm:p-6 my-auto">
       <div class="border-b border-zinc-700 pb-3 mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span class="text-[11px] uppercase tracking-widest text-sky-400 font-bold">Eldoria Online • Base 3D • Ilhas Flutuantes</span>
+          <span class="text-[11px] uppercase tracking-widest text-sky-400 font-bold">Eldoria Online • Pixel-3D • Masmorras & Ilhas</span>
           <h1 class="font-fantasy text-xl sm:text-2xl font-black text-amber-200">Crônicas de Eldoria 3D</h1>
         </div>
         <span class="px-2.5 py-1 rounded bg-emerald-950 border border-emerald-600/50 text-emerald-300 text-[11px] font-bold">
@@ -154,7 +154,7 @@
               <input id="inp-login-pass" type="password" required placeholder="Sua senha" class="tibia-inset w-full px-3 py-2 rounded text-sm text-white focus:outline-none focus:border-amber-500" />
             </div>
             <button type="submit" class="w-full py-2.5 rounded bg-gradient-to-b from-amber-500 to-amber-700 hover:from-amber-400 hover:to-amber-600 border border-amber-300/40 text-zinc-950 font-extrabold text-sm shadow">
-              Descer na Ilha Flutuante ⚔️
+              Entrar em Eldoria ⚔️
             </button>
           </form>
 
@@ -246,8 +246,8 @@
     </div>
 
     <div class="flex items-center gap-1.5 text-xs">
-      <button type="button" id="btn-travel-island" onclick="toggleIslandTravel()" class="tibia-btn px-2.5 py-1 rounded font-bold text-emerald-300" title="Viajar pelo Portal Dimensional">
-        👺 Ninho dos Goblins
+      <button type="button" id="btn-travel-island" onclick="toggleIslandTravel()" class="tibia-btn px-2.5 py-1 rounded font-bold text-emerald-300" title="Entrar na Masmorra dos Goblins">
+        🕯️ Masmorra dos Goblins
       </button>
       <button type="button" onclick="teleportCenter()" class="tibia-btn px-2.5 py-1 rounded font-bold text-amber-200" title="Voltar ao Cristal Central">
         🏛️ Cristal Central
@@ -269,17 +269,17 @@
   ======================================================================== -->
   <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-2 p-2 max-w-[1600px] w-full mx-auto">
 
-    <!-- COLUNA ESQUERDA/CENTRAL: MUNDO 3D DA ILHA FLUTUANTE + CONSOLE -->
+    <!-- COLUNA ESQUERDA/CENTRAL: MUNDO 3D DA ILHA FLUTUANTE / MASMORRA + CONSOLE -->
     <div class="lg:col-span-8 xl:col-span-9 flex flex-col gap-2">
 
       <!-- Janela 3D -->
-      <div class="tibia-panel rounded p-1.5 relative flex-1 min-h-[360px] sm:min-h-[450px] flex flex-col">
+      <div class="tibia-panel rounded p-1.5 relative flex-1 min-h-[360px] sm:min-h-[460px] flex flex-col">
         <div id="viewport-3d" class="tibia-inset flex-1 rounded">
           <!-- Canvas WebGL Three.js inserido aqui -->
           <div id="labels-overlay" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
 
           <!-- HUD Superior Esquerdo: Coordenadas & Região -->
-          <div class="absolute top-2 left-2 px-2.5 py-1 rounded bg-black/70 border border-zinc-700/80 text-[11px] font-mono-retro text-zinc-200 pointer-events-none z-20">
+          <div class="absolute top-2 left-2 px-2.5 py-1 rounded bg-black/75 border border-zinc-700/80 text-[11px] font-mono-retro text-zinc-200 pointer-events-none z-20">
             Tile: <span id="hud-coords">7, 8</span> • <span id="hud-area-name" class="text-sky-300 font-bold">Praça da Ilha Flutuante</span>
           </div>
 
@@ -292,8 +292,38 @@
             <button type="button" onclick="resetCameraAngle()" class="tibia-btn px-2 h-7 rounded text-[10px] font-bold text-amber-200" title="Centralizar Câmera">🎥</button>
           </div>
 
+          <!-- Hunt Analyzer Overlay (Visível na Masmorra dos Goblins) -->
+          <div id="hunt-analyzer-hud" class="hidden absolute top-11 right-2 w-52 rounded-md bg-zinc-950/90 border border-emerald-500/45 shadow-xl p-2 text-[10px] z-20 backdrop-blur-xs">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-1 mb-1.5">
+              <span class="font-extrabold text-amber-300 tracking-wide">📊 HUNT ANALYZER</span>
+              <button type="button" onclick="resetHuntAnalyzer()" class="px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-[9px] font-bold text-zinc-300 border border-zinc-600">
+                Zerar
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-1 font-mono-retro">
+              <div class="bg-zinc-900/90 border border-zinc-800 rounded px-1.5 py-1">
+                <div class="text-[9px] text-zinc-400">Tempo</div>
+                <div id="ha-time" class="text-zinc-100 font-bold">00m 00s</div>
+              </div>
+              <div class="bg-zinc-900/90 border border-zinc-800 rounded px-1.5 py-1">
+                <div class="text-[9px] text-zinc-400">Abates</div>
+                <div class="text-rose-300 font-bold"><span id="ha-kills">0</span> <span class="text-[8px] text-zinc-400">(<span id="ha-kph">0</span>/h)</span></div>
+              </div>
+              <div class="bg-zinc-900/90 border border-zinc-800 rounded px-1.5 py-1">
+                <div class="text-[9px] text-zinc-400">XP Ganha</div>
+                <div id="ha-xp" class="text-sky-300 font-bold">0</div>
+                <div id="ha-xph" class="text-[8px] text-sky-400/80">0 XP/h</div>
+              </div>
+              <div class="bg-zinc-900/90 border border-zinc-800 rounded px-1.5 py-1">
+                <div class="text-[9px] text-zinc-400">Loot Ouro</div>
+                <div id="ha-gold" class="text-amber-300 font-bold">0 gp</div>
+                <div id="ha-gph" class="text-[8px] text-amber-400/80">0 gp/h</div>
+              </div>
+            </div>
+          </div>
+
           <!-- Dica de Controles 3D -->
-          <div class="hidden sm:block absolute bottom-2 left-2 px-2.5 py-1 rounded bg-black/60 border border-zinc-800 text-[10px] text-zinc-300 pointer-events-none z-20">
+          <div class="hidden sm:block absolute bottom-2 left-2 px-2.5 py-1 rounded bg-black/70 border border-zinc-800 text-[10px] text-zinc-300 pointer-events-none z-20">
             🖱️ Clique no piso para andar • Clique no NPC/Monstro para interagir • Botão direito + arrastar gira a câmera 3D
           </div>
 
@@ -343,7 +373,7 @@
       <!-- Console de Mensagens & Chat NPC -->
       <div class="tibia-panel rounded p-2 flex flex-col h-40">
         <div class="flex items-center justify-between text-[11px] font-bold text-zinc-400 border-b border-zinc-700 pb-1 mb-1">
-          <span>📜 Chat & Log da Ilha (Clique nos NPCs da Praça ou digite "hi" / "trade")</span>
+          <span>📜 Chat & Log de Eldoria (Clique nos NPCs da Praça ou digite "hi" / "trade")</span>
           <span class="text-zinc-500">WASD / Setas / Clique no chão</span>
         </div>
         <div id="console-log" class="tibia-inset flex-1 rounded p-2 overflow-y-auto font-mono-retro text-[11px] space-y-1 select-text">
@@ -359,13 +389,13 @@
     <!-- COLUNA DIREITA: RADAR DA ILHA, STATUS, EQUIPAMENTOS, SKILLS & MOCHILA -->
     <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-2">
 
-      <!-- Radar da Ilha Flutuante + Barras de Vida/Mana -->
+      <!-- Radar da Ilha / Masmorra + Barras de Vida/Mana -->
       <div class="tibia-panel rounded p-2.5 grid grid-cols-12 gap-2.5 items-center">
         <div class="col-span-5 flex flex-col items-center">
           <div class="tibia-inset p-0.5 rounded">
             <canvas id="minimap-canvas" width="112" height="112" class="block rounded"></canvas>
           </div>
-          <span class="text-[10px] text-sky-300 mt-1 font-bold">Radar da Ilha</span>
+          <span class="text-[10px] text-sky-300 mt-1 font-bold">Radar Local</span>
         </div>
 
         <div class="col-span-7 space-y-2">
@@ -509,7 +539,7 @@
             </div>
           </div>
           <p class="text-[10px] text-zinc-400 leading-relaxed">
-            Treine seus golpes no <strong>Boneco de Treino</strong> ou invada o <strong>Ninho dos Goblins</strong> para evoluir suas habilidades!
+            Treine seus golpes no <strong>Boneco de Treino</strong> ou desça à sombria <strong>Masmorra dos Goblins</strong> para evoluir suas habilidades!
           </p>
         </div>
 
@@ -525,7 +555,7 @@
   </main>
 
   <!-- =======================================================================
-       MOTOR 3D (THREE.JS) + ILHAS FLUTUANTES + SISTEMAS RPG
+       MOTOR 3D (THREE.JS) + TEXTURAS PIXEL-ART + MASMORRA OBSCURA + RPG
   ======================================================================== -->
   <script>
     /**
@@ -601,15 +631,15 @@
 
     /**
      * =========================================================================
-     * 2. CONFIGURAÇÃO DAS ILHAS FLUTUANTES 3D (PRAÇA CENTRAL & NINHO DOS GOBLINS)
+     * 2. CONFIGURAÇÃO DAS ZONAS (PRAÇA CENTRAL & MASMORRA OBSCURA DOS GOBLINS)
      * =========================================================================
      * Códigos de Tile:
-     * 0 = Grama Celeste / Musgo Sombrio
-     * 1 = Calçamento de Pedra / Estrada de Lama Batida
-     * 2 = Piso Sagrado do Santuário / Arena Ritualística do Chefe
-     * 3 = Piso de Madeira das Tendas / Pontes sobre o Pântano
-     * 4 = Portal Dimensional (Teleporte entre Ilhas Flutuantes)
-     * 5 = Poço Tóxico Borbulhante (Obstáculo Ambiental)
+     * 0 = Grama Celeste (Praça) / Musgo Sombrio de Caverna (Masmorra)
+     * 1 = Laje de Pedra (Praça) / Terra Batida & Cascalho Subterrâneo (Masmorra)
+     * 2 = Mármore Sagrado (Praça) / Basalto Rúnico da Câmara do Chefe (Masmorra)
+     * 3 = Tábuas de Madeira / Passarelas sobre o Pântano
+     * 4 = Portal Dimensional
+     * 5 = Poço Ácido Borbulhante (Obstáculo)
      */
     const TILE_WORLD_SIZE = 2.0;
     const PLAZA_SIZE = 15;
@@ -635,7 +665,7 @@
       for (let y = 0; y < PLAZA_SIZE; y++) {
         const row = [];
         for (let x = 0; x < PLAZA_SIZE; x++) {
-          if (x === 7 && y === 1) { row.push(4); continue; } // Portal Norte -> Ninho dos Goblins
+          if (x === 7 && y === 1) { row.push(4); continue; } // Portal Norte -> Masmorra dos Goblins
           if (x >= 5 && x <= 9 && y >= 5 && y <= 9) { row.push(2); continue; }
           if ((x >= 2 && x <= 3 && y >= 6 && y <= 8) || (x >= 11 && x <= 12 && y >= 6 && y <= 8)) {
             row.push(3);
@@ -650,7 +680,7 @@
         plazaGrid.push(row);
       }
 
-      // 2. Ninho dos Goblins (19x19 - Acampamento Fortificado & Arena do Rei Goblin)
+      // 2. Masmorra Obscura dos Goblins (19x19 - Caverna Fortificada)
       wildGrid.length = 0;
       wildBlockedSet.clear();
       for (let y = 0; y < WILD_SIZE; y++) {
@@ -659,10 +689,10 @@
           // Portal Sul (9, 17) -> Retorna para a Praça Central
           if (x === 9 && y === 17) { row.push(4); continue; }
 
-          // Arena Ritualística do Rei Goblin no Norte (6..12, 1..5)
+          // Câmara Ritualística de Basalto do Rei Goblin no Norte (6..12, 1..5)
           if (x >= 6 && x <= 12 && y >= 1 && y <= 5) { row.push(2); continue; }
 
-          // Poços Tóxicos Borbulhantes (Oeste e Leste)
+          // Poços Ácidos Subterrâneos (Oeste e Leste)
           const inWestBog = x >= 2 && x <= 4 && y >= 11 && y <= 13;
           const inEastBog = x >= 14 && x <= 16 && y >= 11 && y <= 13;
           const inNorthWestBog = x >= 2 && x <= 3 && y >= 5 && y <= 6;
@@ -673,39 +703,35 @@
             continue;
           }
 
-          // Passarelas e Pontes de Madeira
+          // Passarelas e Pontes de Madeira sobre a lama
           if (((x === 5 || x === 13) && y >= 10 && y <= 14) || (y === 14 && x >= 6 && x <= 12)) {
             row.push(3);
             continue;
           }
 
-          // Estrada Principal de Lama & Cruzamento do Acampamento
+          // Trilhas de Terra Batida & Cruzamento da Masmorra
           if ((x >= 8 && x <= 10 && y >= 6 && y <= 16) || (y >= 8 && y <= 9 && x >= 3 && x <= 15)) {
             row.push(1);
             continue;
           }
 
-          row.push(0); // Musgo & grama selvagem
+          row.push(0); // Solo de musgo escuro & pedra de caverna
         }
         wildGrid.push(row);
       }
 
-      // Obstáculos sólidos do acampamento (Cabanas, Fogueiras, Paliçadas e Totens)
+      // Obstáculos sólidos da masmorra (Tendas de couro, Braseiros, Paliçadas e Totens de Osso)
       const propBlocks = [
-        // Cabanas Goblin
         [3, 15], [4, 15], [14, 15], [15, 15],
         [3, 7], [4, 7], [14, 7], [15, 7],
-        // Fogueiras centrais do acampamento
         [6, 11], [12, 11],
-        // Paliçadas defensivas na entrada da arena norte
         [6, 6], [7, 6], [11, 6], [12, 6],
-        // Totens tribais
         [7, 15], [11, 15], [6, 2], [12, 2]
       ];
       propBlocks.forEach(([bx, by]) => wildBlockedSet.add(`${bx},${by}`));
     }
 
-    // NPCs Vendedores da Ilha Flutuante
+    // NPCs Vendedores da Praça Central
     const ISLAND_NPCS = [
       {
         id: 'healer',
@@ -770,7 +796,7 @@
       hitAnim: 0
     };
 
-    // Catálogo Avançado de Goblins do Ninho
+    // Catálogo Avançado de Goblins da Masmorra
     const MONSTER_TEMPLATES = {
       goblin_scout: {
         kind: 'goblin_scout',
@@ -783,7 +809,7 @@
         def: 2,
         xp: 28,
         goldRange: [7, 16],
-        scale: 0.92,
+        scale: 0.94,
         lootTable: [
           { id: 'meat', name: 'Carne Assada', chance: 0.55 }
         ]
@@ -800,7 +826,7 @@
         def: 4,
         xp: 50,
         goldRange: [14, 26],
-        scale: 0.95,
+        scale: 0.98,
         lootTable: [
           { id: 'hpPot', name: 'Health Potion', chance: 0.35 },
           { id: 'meat', name: 'Carne Assada', chance: 0.45 }
@@ -818,7 +844,7 @@
         def: 7,
         xp: 92,
         goldRange: [24, 48],
-        scale: 1.04,
+        scale: 1.06,
         lootTable: [
           { id: 'mpPot', name: 'Mana Potion', chance: 0.45 },
           { id: 'hpPot', name: 'Health Potion', chance: 0.35 }
@@ -835,7 +861,7 @@
         def: 13,
         xp: 230,
         goldRange: [80, 140],
-        scale: 1.38,
+        scale: 1.42,
         isBoss: true,
         lootTable: [
           { id: 'hpPot', name: 'Health Potion', chance: 0.9 },
@@ -916,7 +942,7 @@
 
     /**
      * =========================================================================
-     * 3. ESTADO DO JOGADOR, CONTAS & PERSISTÊNCIA
+     * 3. ESTADO DO JOGADOR, CONTAS, HUNT ANALYZER & ÁRVORE DE SKILLS
      * =========================================================================
      */
     const ACCOUNTS_KEY = 'eldoria_tibia_accounts_v1';
@@ -931,7 +957,46 @@
     let walkPath = [];
     let autoHunt = true;
 
-    // Configuração da Árvore de Skills (3 Ramos: Combate, Defesa & Arcano/Idle)
+    // Estatísticas do Hunt Analyzer
+    const huntStats = {
+      startTime: Date.now(),
+      kills: 0,
+      xp: 0,
+      gold: 0
+    };
+
+    function resetHuntAnalyzer() {
+      huntStats.startTime = Date.now();
+      huntStats.kills = 0;
+      huntStats.xp = 0;
+      huntStats.gold = 0;
+      updateHuntAnalyzerUi();
+    }
+
+    function updateHuntAnalyzerUi() {
+      const hud = document.getElementById('hunt-analyzer-hud');
+      if (!hud) return;
+      if (currentZone !== 'wild_island') {
+        hud.classList.add('hidden');
+        return;
+      }
+      hud.classList.remove('hidden');
+
+      const elapsedSec = Math.max(1, Math.floor((Date.now() - huntStats.startTime) / 1000));
+      const mins = Math.floor(elapsedSec / 60);
+      const secs = elapsedSec % 60;
+      const hours = elapsedSec / 3600;
+
+      document.getElementById('ha-time').textContent = `${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
+      document.getElementById('ha-kills').textContent = huntStats.kills;
+      document.getElementById('ha-kph').textContent = Math.round(huntStats.kills / hours);
+      document.getElementById('ha-xp').textContent = huntStats.xp.toLocaleString('pt-BR');
+      document.getElementById('ha-xph').textContent = `${Math.round(huntStats.xp / hours).toLocaleString('pt-BR')} XP/h`;
+      document.getElementById('ha-gold').textContent = `${huntStats.gold.toLocaleString('pt-BR')} gp`;
+      document.getElementById('ha-gph').textContent = `${Math.round(huntStats.gold / hours).toLocaleString('pt-BR')} gp/h`;
+    }
+
+    // Configuração da Árvore de Skills
     const SKILL_TREE_BRANCHES = [
       {
         id: 'combat',
@@ -1110,7 +1175,7 @@
         }
         if (notify) {
           Sfx.play('coin');
-          appendLog('Progresso salvo com sucesso nas Ilhas Flutuantes.', 'text-emerald-300');
+          appendLog('Progresso salvo com sucesso em Eldoria.', 'text-emerald-300');
         }
       } catch (e) {}
     }
@@ -1146,8 +1211,9 @@
 
       document.getElementById('auth-modal').classList.add('hidden');
       appendLog(`Bem-vindo à Ilha Flutuante de Eldoria, ${player.name} (${player.vocation})!`, 'text-sky-300');
-      appendLog('Atravesse o Portal Norte (ou clique em "🌀 Ilha Selvagem") para caçar monstros em 3D!', 'text-purple-300');
+      appendLog('Atravesse o Portal Norte (ou clique em "🕯️ Masmorra dos Goblins") para explorar o subsolo!', 'text-purple-300');
       updateZoneBanner();
+      updateHuntAnalyzerUi();
       updateSideUi();
     }
 
@@ -1260,15 +1326,159 @@
 
     /**
      * =========================================================================
-     * 4. MOTOR 3D EM THREE.JS — ILHAS FLUTUANTES, MONSTROS 3D & PROJÉTEIS
+     * 4. GERADOR DE TEXTURAS PIXEL-ART PROCEDURAIS (ESTILO SPRITE CLÁSSICO)
+     * =========================================================================
+     */
+    const PixelTextures = (() => {
+      const cache = {};
+
+      function buildCanvasTexture(key, drawFn, repeat = 1) {
+        if (cache[key]) return cache[key];
+        const canvas = document.createElement('canvas');
+        canvas.width = 32;
+        canvas.height = 32;
+        const ctx = canvas.getContext('2d');
+        drawFn(ctx, 32);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.magFilter = THREE.NearestFilter;
+        tex.minFilter = THREE.NearestFilter;
+        if (repeat > 1) {
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(repeat, repeat);
+        }
+        cache[key] = tex;
+        return tex;
+      }
+
+      // Hash determinístico simples para ruído pixel-art consistente
+      function pRand(x, y, seed = 1) {
+        const n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
+        return n - Math.floor(n);
+      }
+
+      function getTextures() {
+        return {
+          plazaGrass: buildCanvasTexture('plazaGrass', (ctx, s) => {
+            ctx.fillStyle = '#15803d';
+            ctx.fillRect(0, 0, s, s);
+            for (let y = 0; y < s; y += 2) {
+              for (let x = 0; x < s; x += 2) {
+                const r = pRand(x, y, 2);
+                if (r < 0.25) { ctx.fillStyle = '#166534'; ctx.fillRect(x, y, 2, 2); }
+                else if (r > 0.82) { ctx.fillStyle = '#22c55e'; ctx.fillRect(x, y, 2, 2); }
+              }
+            }
+          }),
+          plazaStone: buildCanvasTexture('plazaStone', (ctx, s) => {
+            ctx.fillStyle = '#4b5563';
+            ctx.fillRect(0, 0, s, s);
+            ctx.fillStyle = '#374151';
+            ctx.fillRect(0, 0, s, 2);
+            ctx.fillRect(0, 16, s, 2);
+            ctx.fillRect(0, 0, 2, 16);
+            ctx.fillRect(16, 16, 2, 16);
+            ctx.fillStyle = '#6b7280';
+            ctx.fillRect(2, 2, s - 4, 2);
+            ctx.fillRect(2, 18, s - 4, 2);
+          }),
+          sacredMarble: buildCanvasTexture('sacredMarble', (ctx, s) => {
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(0, 0, s, s);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(3, 3, s - 6, s - 6);
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(12, 12, 8, 8);
+          }),
+          woodPlank: buildCanvasTexture('woodPlank', (ctx, s) => {
+            ctx.fillStyle = '#5c2d16';
+            ctx.fillRect(0, 0, s, s);
+            ctx.fillStyle = '#3b1a0a';
+            for (let y = 0; y < s; y += 8) ctx.fillRect(0, y, s, 1);
+            ctx.fillStyle = '#783f21';
+            for (let y = 2; y < s; y += 8) ctx.fillRect(2, y, s - 4, 2);
+          }),
+          dungeonMoss: buildCanvasTexture('dungeonMoss', (ctx, s) => {
+            ctx.fillStyle = '#121915';
+            ctx.fillRect(0, 0, s, s);
+            for (let y = 0; y < s; y += 2) {
+              for (let x = 0; x < s; x += 2) {
+                const r = pRand(x, y, 7);
+                if (r < 0.28) { ctx.fillStyle = '#0b100d'; ctx.fillRect(x, y, 2, 2); }
+                else if (r > 0.72 && r < 0.9) { ctx.fillStyle = '#1c2b21'; ctx.fillRect(x, y, 2, 2); }
+                else if (r >= 0.9) { ctx.fillStyle = '#29322c'; ctx.fillRect(x, y, 2, 2); }
+              }
+            }
+          }),
+          dungeonDirt: buildCanvasTexture('dungeonDirt', (ctx, s) => {
+            ctx.fillStyle = '#261a12';
+            ctx.fillRect(0, 0, s, s);
+            for (let y = 0; y < s; y += 2) {
+              for (let x = 0; x < s; x += 2) {
+                const r = pRand(x, y, 11);
+                if (r < 0.26) { ctx.fillStyle = '#1a110b'; ctx.fillRect(x, y, 2, 2); }
+                else if (r > 0.76 && r < 0.93) { ctx.fillStyle = '#38261a'; ctx.fillRect(x, y, 2, 2); }
+                else if (r >= 0.93) { ctx.fillStyle = '#4a433d'; ctx.fillRect(x, y, 2, 2); }
+              }
+            }
+          }),
+          dungeonRune: buildCanvasTexture('dungeonRune', (ctx, s) => {
+            ctx.fillStyle = '#18181b';
+            ctx.fillRect(0, 0, s, s);
+            ctx.fillStyle = '#27272a';
+            ctx.fillRect(2, 2, s - 4, s - 4);
+            ctx.fillStyle = '#09090b';
+            ctx.fillRect(0, 15, s, 2);
+            ctx.fillRect(15, 0, 2, s);
+            // Runas sombrias entalhadas
+            ctx.fillStyle = '#4c1d95';
+            ctx.fillRect(6, 6, 4, 4);
+            ctx.fillRect(22, 22, 4, 4);
+          }),
+          cliffRock: buildCanvasTexture('cliffRock', (ctx, s) => {
+            ctx.fillStyle = '#374151';
+            ctx.fillRect(0, 0, s, s);
+            for (let y = 0; y < s; y += 2) {
+              for (let x = 0; x < s; x += 2) {
+                const r = pRand(x, y, 19);
+                if (r < 0.3) { ctx.fillStyle = '#1f2937'; ctx.fillRect(x, y, 2, 2); }
+                else if (r > 0.72) { ctx.fillStyle = '#4b5563'; ctx.fillRect(x, y, 2, 2); }
+              }
+            }
+            ctx.fillStyle = '#111827';
+            ctx.fillRect(0, 10, s, 2);
+            ctx.fillRect(12, 10, 2, 22);
+          }),
+          toxicSlime: buildCanvasTexture('toxicSlime', (ctx, s) => {
+            ctx.fillStyle = '#1f330a';
+            ctx.fillRect(0, 0, s, s);
+            for (let y = 0; y < s; y += 2) {
+              for (let x = 0; x < s; x += 2) {
+                const r = pRand(x, y, 29);
+                if (r > 0.75) { ctx.fillStyle = '#4d7c0f'; ctx.fillRect(x, y, 2, 2); }
+                else if (r > 0.92) { ctx.fillStyle = '#84cc16'; ctx.fillRect(x, y, 2, 2); }
+              }
+            }
+          })
+        };
+      }
+
+      return { getTextures };
+    })();
+
+    /**
+     * =========================================================================
+     * 5. MOTOR 3D EM THREE.JS — ILHA FLUTUANTE, MASMORRA OBSCURA & SPRITES 3D
      * =========================================================================
      */
     const World3D = (() => {
       let scene, camera, renderer, raycaster, mouseVec;
       let ready = false;
       let cameraYaw = Math.PI * 0.25;
-      let cameraPitch = 0.78;
-      let cameraDist = 18.5;
+      let cameraPitch = 0.86;
+      let cameraDist = 17.5;
 
       let isOrbiting = false;
       let prevPointer = { x: 0, y: 0 };
@@ -1279,14 +1489,17 @@
       let targetRing = null;
       let playerGroup = null;
       let playerParts = {};
+      let playerLanternLight = null;
       let playerVisualPos = { x: 0, z: 0 };
       let walkBobPhase = 0;
       let attackAnimTimer = 0;
 
+      let ambientLight = null;
+      let sunLight = null;
       let npcGroups = [];
       let dummyGroup = null;
-      let monsterMeshes = {}; // id -> { group, visualX, visualZ }
-      let lootMeshes = {};    // id -> mesh
+      let monsterMeshes = {};
+      let lootMeshes = {};
       let projectiles3D = [];
 
       let sacredCrystalMesh = null;
@@ -1314,7 +1527,7 @@
 
         const w = Math.max(300, container.clientWidth);
         const h = Math.max(300, container.clientHeight);
-        camera = new THREE.PerspectiveCamera(46, w / h, 0.1, 240);
+        camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 240);
 
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setSize(w, h);
@@ -1339,26 +1552,22 @@
       }
 
       function setupLights() {
-        const hemi = new THREE.HemisphereLight(0xbae6fd, 0x1e293b, 0.88);
-        scene.add(hemi);
+        ambientLight = new THREE.HemisphereLight(0xbae6fd, 0x1e293b, 0.9);
+        scene.add(ambientLight);
 
-        const sun = new THREE.DirectionalLight(0xfffbeb, 1.05);
-        sun.position.set(18, 34, 16);
-        sun.castShadow = true;
-        sun.shadow.mapSize.width = 1024;
-        sun.shadow.mapSize.height = 1024;
-        sun.shadow.camera.near = 5;
-        sun.shadow.camera.far = 90;
+        sunLight = new THREE.DirectionalLight(0xfffbeb, 1.05);
+        sunLight.position.set(18, 34, 16);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.width = 1024;
+        sunLight.shadow.mapSize.height = 1024;
+        sunLight.shadow.camera.near = 5;
+        sunLight.shadow.camera.far = 90;
         const d = 24;
-        sun.shadow.camera.left = -d;
-        sun.shadow.camera.right = d;
-        sun.shadow.camera.top = d;
-        sun.shadow.camera.bottom = -d;
-        scene.add(sun);
-
-        const crystalLight = new THREE.PointLight(0x38bdf8, 1.25, 22);
-        crystalLight.position.set(0, 3.2, 0);
-        scene.add(crystalLight);
+        sunLight.shadow.camera.left = -d;
+        sunLight.shadow.camera.right = d;
+        sunLight.shadow.camera.top = d;
+        sunLight.shadow.camera.bottom = -d;
+        scene.add(sunLight);
       }
 
       function setupSharedIndicators() {
@@ -1381,7 +1590,7 @@
           color: 0xef4444,
           side: THREE.DoubleSide,
           transparent: true,
-          opacity: 0.9
+          opacity: 0.92
         });
         targetRing = new THREE.Mesh(tRingGeo, tRingMat);
         targetRing.rotation.x = -Math.PI / 2;
@@ -1415,10 +1624,55 @@
         }
       }
 
+      function createContactShadow(radius = 0.52) {
+        const sh = new THREE.Mesh(
+          new THREE.CircleGeometry(radius, 16),
+          new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.45 })
+        );
+        sh.rotation.x = -Math.PI / 2;
+        sh.position.y = 0.015;
+        return sh;
+      }
+
       function rebuildZoneEnvironment(zoneId) {
         if (envGroup) scene.remove(envGroup);
         envGroup = new THREE.Group();
         scene.add(envGroup);
+
+        const tex = PixelTextures.getTextures();
+        const isDungeon = zoneId === 'wild_island';
+
+        // Ajusta atmosfera: Céu Celeste na Praça vs. Caverna Subterrânea Obscura na Masmorra
+        const vp = document.getElementById('viewport-3d');
+        if (isDungeon) {
+          scene.fog = new THREE.FogExp2(0x050608, 0.024);
+          if (ambientLight) {
+            ambientLight.color.setHex(0x475569);
+            ambientLight.groundColor.setHex(0x090a0d);
+            ambientLight.intensity = 0.42;
+          }
+          if (sunLight) {
+            sunLight.color.setHex(0x94a3b8);
+            sunLight.intensity = 0.35;
+          }
+          if (playerLanternLight) playerLanternLight.intensity = 1.65;
+          if (vp) vp.style.background = 'radial-gradient(circle at 50% 45%, #15171e 0%, #07080b 68%, #020203 100%)';
+        } else {
+          scene.fog = new THREE.FogExp2(0x0d1b2a, 0.013);
+          if (ambientLight) {
+            ambientLight.color.setHex(0xbae6fd);
+            ambientLight.groundColor.setHex(0x1e293b);
+            ambientLight.intensity = 0.9;
+          }
+          if (sunLight) {
+            sunLight.color.setHex(0xfffbeb);
+            sunLight.intensity = 1.05;
+          }
+          if (playerLanternLight) playerLanternLight.intensity = 0.25;
+          if (vp) vp.style.background = 'radial-gradient(circle at 50% 30%, #16263b 0%, #090d16 65%, #04060a 100%)';
+        }
+
+        skyClouds.forEach((c) => { c.group.visible = !isDungeon; });
 
         tileMeshes = [];
         npcGroups = [];
@@ -1433,76 +1687,78 @@
         projectiles3D.forEach((p) => scene.remove(p.mesh));
         projectiles3D = [];
 
-        const size = zoneId === 'plaza' ? PLAZA_SIZE : WILD_SIZE;
-        const grid = zoneId === 'plaza' ? plazaGrid : wildGrid;
+        const size = isDungeon ? WILD_SIZE : PLAZA_SIZE;
+        const grid = isDungeon ? wildGrid : plazaGrid;
         const totalSpan = size * TILE_WORLD_SIZE;
 
-        // Base rochosa cônica invertida sob a Ilha Flutuante
-        const rockGeo = new THREE.ConeGeometry(totalSpan * 0.68, 21, 9);
-        const rockMat = new THREE.MeshStandardMaterial({
-          color: zoneId === 'plaza' ? 0x334155 : 0x1c1917,
-          roughness: 0.94,
-          flatShading: true
-        });
-        const rockCone = new THREE.Mesh(rockGeo, rockMat);
-        rockCone.rotation.x = Math.PI;
-        rockCone.rotation.y = Math.PI / 8;
-        rockCone.position.set(0, -10.85, 0);
-        envGroup.add(rockCone);
+        if (!isDungeon) {
+          // Base rochosa cônica invertida sob a Ilha Flutuante
+          const rockGeo = new THREE.ConeGeometry(totalSpan * 0.68, 21, 9);
+          const rockMat = new THREE.MeshStandardMaterial({
+            map: tex.cliffRock,
+            roughness: 0.95,
+            flatShading: true
+          });
+          const rockCone = new THREE.Mesh(rockGeo, rockMat);
+          rockCone.rotation.x = Math.PI;
+          rockCone.rotation.y = Math.PI / 8;
+          rockCone.position.set(0, -10.85, 0);
+          envGroup.add(rockCone);
 
-        // Cristais de levitação abaixo da ilha
-        const crysGeo = new THREE.OctahedronGeometry(1.1, 0);
-        const crysMat = new THREE.MeshStandardMaterial({
-          color: zoneId === 'plaza' ? 0x38bdf8 : 0x84cc16,
-          emissive: zoneId === 'plaza' ? 0x0284c7 : 0x4d7c0f,
-          emissiveIntensity: 0.85,
-          roughness: 0.2
-        });
-        [[-8, -12, -7], [8, -13, -6], [-7, -13, 8], [7, -12, 7], [0, -22.5, 0]].forEach((off, idx) => {
-          const m = new THREE.Mesh(crysGeo, crysMat);
-          m.position.set(off[0], off[1], off[2]);
-          m.scale.set(idx === 4 ? 1.5 : 0.9, idx === 4 ? 2.2 : 1.35, idx === 4 ? 1.5 : 0.9);
-          envGroup.add(m);
-          underCrystals.push({ mesh: m, baseY: off[1], phase: idx * 1.3 });
-        });
+          const crysGeo = new THREE.OctahedronGeometry(1.1, 0);
+          const crysMat = new THREE.MeshStandardMaterial({
+            color: 0x38bdf8,
+            emissive: 0x0284c7,
+            emissiveIntensity: 0.85,
+            roughness: 0.2
+          });
+          [[-8, -12, -7], [8, -13, -6], [-7, -13, 8], [7, -12, 7], [0, -22.5, 0]].forEach((off, idx) => {
+            const m = new THREE.Mesh(crysGeo, crysMat);
+            m.position.set(off[0], off[1], off[2]);
+            m.scale.set(idx === 4 ? 1.5 : 0.9, idx === 4 ? 2.2 : 1.35, idx === 4 ? 1.5 : 0.9);
+            envGroup.add(m);
+            underCrystals.push({ mesh: m, baseY: off[1], phase: idx * 1.3 });
+          });
+        } else {
+          // Abismo subterrâneo escuro ao redor da masmorra
+          const abyssFloor = new THREE.Mesh(
+            new THREE.PlaneGeometry(140, 140),
+            new THREE.MeshBasicMaterial({ color: 0x040507 })
+          );
+          abyssFloor.rotation.x = -Math.PI / 2;
+          abyssFloor.position.y = -2.5;
+          envGroup.add(abyssFloor);
+        }
 
-        // Tiles do chão da ilha
-        const boxGeo = new THREE.BoxGeometry(TILE_WORLD_SIZE * 0.97, 0.55, TILE_WORLD_SIZE * 0.97);
+        // Materiais Pixel-Art dos pisos
+        const tileMaterials = isDungeon ? {
+          0: new THREE.MeshStandardMaterial({ map: tex.dungeonMoss, roughness: 0.92 }),
+          1: new THREE.MeshStandardMaterial({ map: tex.dungeonDirt, roughness: 0.9 }),
+          2: new THREE.MeshStandardMaterial({ map: tex.dungeonRune, roughness: 0.78 }),
+          3: new THREE.MeshStandardMaterial({ map: tex.woodPlank, roughness: 0.85 }),
+          4: new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.6 }),
+          5: new THREE.MeshStandardMaterial({
+            map: tex.toxicSlime,
+            emissive: 0x365314,
+            emissiveIntensity: 0.55,
+            roughness: 0.25
+          })
+        } : {
+          0: new THREE.MeshStandardMaterial({ map: tex.plazaGrass, roughness: 0.85 }),
+          1: new THREE.MeshStandardMaterial({ map: tex.plazaStone, roughness: 0.8 }),
+          2: new THREE.MeshStandardMaterial({ map: tex.sacredMarble, roughness: 0.65 }),
+          3: new THREE.MeshStandardMaterial({ map: tex.woodPlank, roughness: 0.8 }),
+          4: new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.6 })
+        };
+
+        const boxGeo = new THREE.BoxGeometry(TILE_WORLD_SIZE * 0.995, 0.55, TILE_WORLD_SIZE * 0.995);
         for (let y = 0; y < size; y++) {
           for (let x = 0; x < size; x++) {
             const code = grid[y][x];
-            let color = 0x475569;
-            let emissive = 0x000000;
-            let emissiveInt = 0;
-
-            if (zoneId === 'plaza') {
-              if (code === 0) color = (x + y) % 2 === 0 ? 0x15803d : 0x166534;
-              else if (code === 1) color = (x + y) % 2 === 0 ? 0x52525b : 0x46464f;
-              else if (code === 2) color = (x + y) % 2 === 0 ? 0x64748b : 0x78716c;
-              else if (code === 3) color = 0x78350f;
-              else if (code === 4) color = 0x1e1b4b;
-            } else {
-              if (code === 0) color = (x + y) % 2 === 0 ? 0x1a2e1a : 0x142615;
-              else if (code === 1) color = (x + y) % 2 === 0 ? 0x573314 : 0x6b3e19;
-              else if (code === 2) color = (x + y) % 2 === 0 ? 0x27272a : 0x3f3f46;
-              else if (code === 3) color = 0x78350f;
-              else if (code === 4) color = 0x1e1b4b;
-              else if (code === 5) {
-                color = 0x365314;
-                emissive = 0x4d7c0f;
-                emissiveInt = 0.65;
-              }
-            }
-
-            const mat = new THREE.MeshStandardMaterial({
-              color,
-              emissive,
-              emissiveIntensity: emissiveInt,
-              roughness: code === 5 ? 0.25 : 0.8
-            });
+            const mat = tileMaterials[code] || tileMaterials[0];
             const tile = new THREE.Mesh(boxGeo, mat);
             const pos = gridToWorld(x, y);
-            tile.position.set(pos.x, code === 5 ? -0.38 : -0.275, pos.z);
+            tile.position.set(pos.x, code === 5 ? -0.36 : -0.275, pos.z);
             tile.receiveShadow = true;
             tile.userData = { gx: x, gy: y };
             envGroup.add(tile);
@@ -1510,14 +1766,104 @@
           }
         }
 
-        if (zoneId === 'plaza') {
+        if (!isDungeon) {
           buildPlazaDecorations();
           buildNpcModels();
           buildDummyModel();
         } else {
-          buildWildIslandDecorations();
+          buildDungeonCliffPerimeter(tex.cliffRock);
+          buildWildIslandDecorations(tex);
           syncMonsterMeshes();
           syncLootMeshes();
+        }
+      }
+
+      // Paredões Rochosos de Caverna cercando a Masmorra (inspirado nos penhascos da referência)
+      function buildDungeonCliffPerimeter(cliffTex) {
+        const cliffMat = new THREE.MeshStandardMaterial({
+          map: cliffTex,
+          color: 0x9ca3af,
+          roughness: 0.95,
+          flatShading: true
+        });
+        const darkRockMat = new THREE.MeshStandardMaterial({
+          map: cliffTex,
+          color: 0x4b5563,
+          roughness: 0.98,
+          flatShading: true
+        });
+
+        const half = (WILD_SIZE - 1) / 2;
+        for (let i = -1; i <= WILD_SIZE; i++) {
+          const coords = [
+            { gx: i, gy: -1, edge: 'N' },
+            { gx: i, gy: WILD_SIZE, edge: 'S' },
+            { gx: -1, gy: i, edge: 'W' },
+            { gx: WILD_SIZE, gy: i, edge: 'E' }
+          ];
+          coords.forEach(({ gx, gy, edge }) => {
+            if (gx === -1 && (gy === -1 || gy === WILD_SIZE)) return;
+            if (gx === WILD_SIZE && (gy === -1 || gy === WILD_SIZE)) return;
+
+            const wx = (gx - half) * TILE_WORLD_SIZE;
+            const wz = (gy - half) * TILE_WORLD_SIZE;
+            const h = 2.6 + ((Math.abs(gx * 7 + gy * 13) % 4) * 0.45);
+
+            const block = new THREE.Mesh(
+              new THREE.BoxGeometry(TILE_WORLD_SIZE * 1.08, h, TILE_WORLD_SIZE * 1.08),
+              (gx + gy) % 2 === 0 ? cliffMat : darkRockMat
+            );
+            block.position.set(wx, h / 2 - 0.3, wz);
+            block.castShadow = true;
+            block.receiveShadow = true;
+            envGroup.add(block);
+
+            // Topo irregular de rocha
+            const cap = new THREE.Mesh(
+              new THREE.DodecahedronGeometry(1.15, 0),
+              darkRockMat
+            );
+            cap.position.set(wx, h - 0.25, wz);
+            cap.scale.set(1.2, 0.55, 1.2);
+            envGroup.add(cap);
+
+            // Tochas de parede nas bordas internas para iluminar os corredores sombrios
+            if ((edge === 'W' || edge === 'E' || edge === 'N') && i % 4 === 2 && i > 1 && i < WILD_SIZE - 2) {
+              const torch = new THREE.Group();
+              const inwardX = edge === 'W' ? 1.15 : (edge === 'E' ? -1.15 : 0);
+              const inwardZ = edge === 'N' ? 1.15 : 0;
+              torch.position.set(wx + inwardX, 1.55, wz + inwardZ);
+
+              const stick = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.05, 0.07, 0.65, 5),
+                new THREE.MeshStandardMaterial({ color: 0x451a03 })
+              );
+              stick.rotation.z = edge === 'W' ? -0.45 : (edge === 'E' ? 0.45 : 0);
+              stick.rotation.x = edge === 'N' ? 0.45 : 0;
+              torch.add(stick);
+
+              const flame = new THREE.Mesh(
+                new THREE.ConeGeometry(0.18, 0.45, 5),
+                new THREE.MeshBasicMaterial({ color: 0xf97316 })
+              );
+              flame.position.y = 0.35;
+              torch.add(flame);
+
+              const inner = new THREE.Mesh(
+                new THREE.ConeGeometry(0.09, 0.28, 5),
+                new THREE.MeshBasicMaterial({ color: 0xfef08a })
+              );
+              inner.position.y = 0.3;
+              torch.add(inner);
+
+              const tLight = new THREE.PointLight(0xf97316, 0.95, 9.5);
+              tLight.position.set(0, 0.5, 0);
+              torch.add(tLight);
+
+              envGroup.add(torch);
+              campFires.push({ flame, innerFlame: inner, light: tLight, phase: i * 1.7 });
+            }
+          });
         }
       }
 
@@ -1532,20 +1878,24 @@
 
         portalRingOuter = new THREE.Mesh(
           new THREE.TorusGeometry(1.15, 0.14, 10, 28),
-          new THREE.MeshStandardMaterial({ color: ringColor, emissive: ringColor, emissiveIntensity: 0.7 })
+          new THREE.MeshStandardMaterial({ color: ringColor, emissive: ringColor, emissiveIntensity: 0.75 })
         );
         portalRingOuter.position.set(pPos.x, 1.55, pPos.z);
         envGroup.add(portalRingOuter);
 
         portalRingInner = new THREE.Mesh(
           new THREE.CircleGeometry(0.95, 24),
-          new THREE.MeshBasicMaterial({ color: coreColor, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
+          new THREE.MeshBasicMaterial({ color: coreColor, transparent: true, opacity: 0.6, side: THREE.DoubleSide })
         );
         portalRingInner.position.set(pPos.x, 1.55, pPos.z);
         envGroup.add(portalRingInner);
       }
 
       function buildPlazaDecorations() {
+        const crystalLight = new THREE.PointLight(0x38bdf8, 1.25, 22);
+        crystalLight.position.set(0, 3.2, 0);
+        envGroup.add(crystalLight);
+
         const ped = new THREE.Mesh(
           new THREE.CylinderGeometry(0.75, 0.95, 0.45, 8),
           new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 })
@@ -1583,16 +1933,16 @@
         buildPortalAt(7, 1, 0xa855f7, 0x38bdf8);
       }
 
-      function buildWildIslandDecorations() {
+      function buildWildIslandDecorations(tex) {
         // 1. Portal de Retorno no Sul (9, 17)
         buildPortalAt(9, 17, 0x38bdf8, 0xfde047);
 
-        // 2. Cabanas Tribais Goblin (4 estruturas com teto cônico de couro/palha e estacas)
+        // 2. Tendas de Couro Rústicas dos Goblins
         const hutCenters = [
-          { x: 3.5, y: 15, rot: 0.4, roof: 0x7c2d12 },
-          { x: 14.5, y: 15, rot: -0.4, roof: 0x713f12 },
-          { x: 3.5, y: 7, rot: 0.8, roof: 0x7c2d12 },
-          { x: 14.5, y: 7, rot: -0.8, roof: 0x713f12 }
+          { x: 3.5, y: 15, rot: 0.4, roof: 0x451a03 },
+          { x: 14.5, y: 15, rot: -0.4, roof: 0x3f1d0b },
+          { x: 3.5, y: 7, rot: 0.8, roof: 0x451a03 },
+          { x: 14.5, y: 7, rot: -0.8, roof: 0x3f1d0b }
         ];
         hutCenters.forEach((h) => {
           const pos = gridToWorld(h.x, h.y);
@@ -1601,33 +1951,33 @@
           hut.rotation.y = h.rot;
 
           const baseWall = new THREE.Mesh(
-            new THREE.CylinderGeometry(1.35, 1.55, 1.4, 7),
-            new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 })
+            new THREE.CylinderGeometry(1.3, 1.5, 1.35, 7),
+            new THREE.MeshStandardMaterial({ map: tex.woodPlank, roughness: 0.9 })
           );
-          baseWall.position.y = 0.7;
+          baseWall.position.y = 0.67;
           baseWall.castShadow = true;
           hut.add(baseWall);
 
           const roof = new THREE.Mesh(
-            new THREE.ConeGeometry(1.95, 1.9, 7),
-            new THREE.MeshStandardMaterial({ color: h.roof, roughness: 0.85, flatShading: true })
+            new THREE.ConeGeometry(1.9, 1.85, 7),
+            new THREE.MeshStandardMaterial({ color: h.roof, roughness: 0.88, flatShading: true })
           );
-          roof.position.y = 2.25;
+          roof.position.y = 2.2;
           roof.castShadow = true;
           hut.add(roof);
 
           const door = new THREE.Mesh(
             new THREE.BoxGeometry(0.75, 1.1, 0.3),
-            new THREE.MeshBasicMaterial({ color: 0x09090b })
+            new THREE.MeshBasicMaterial({ color: 0x050507 })
           );
-          door.position.set(0, 0.55, 1.38);
+          door.position.set(0, 0.55, 1.35);
           hut.add(door);
 
           envGroup.add(hut);
         });
 
-        // 3. Fogueiras Acesas do Acampamento (6, 11) e (12, 11)
-        const logMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 });
+        // 3. Fogueiras Centrais da Masmorra (6, 11) e (12, 11)
+        const logMat = new THREE.MeshStandardMaterial({ color: 0x3b1a0a, roughness: 0.9 });
         [[6, 11], [12, 11]].forEach(([fx, fy], idx) => {
           const pos = gridToWorld(fx, fy);
           const fg = new THREE.Group();
@@ -1655,7 +2005,7 @@
           innerFlame.position.y = 0.42;
           fg.add(innerFlame);
 
-          const fireLight = new THREE.PointLight(0xf97316, 1.2, 11);
+          const fireLight = new THREE.PointLight(0xf97316, 1.35, 13);
           fireLight.position.set(0, 1.4, 0);
           fg.add(fireLight);
 
@@ -1664,7 +2014,7 @@
         });
 
         // 4. Paliçadas de Espinhos Defensivos
-        const stakeMat = new THREE.MeshStandardMaterial({ color: 0x573314, roughness: 0.85 });
+        const stakeMat = new THREE.MeshStandardMaterial({ map: tex.woodPlank, roughness: 0.88 });
         [[6, 6], [7, 6], [11, 6], [12, 6]].forEach(([px, py]) => {
           const pos = gridToWorld(px, py);
           const pal = new THREE.Group();
@@ -1679,9 +2029,9 @@
           envGroup.add(pal);
         });
 
-        // 5. Totens Tribais & Arco de Ossos do Trono do Rei Goblin
-        const boneMat = new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.5 });
-        const totemMat = new THREE.MeshStandardMaterial({ color: 0x3f3f46, roughness: 0.7 });
+        // 5. Totens de Crânio & Cristais Sombrios
+        const boneMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.55 });
+        const totemMat = new THREE.MeshStandardMaterial({ map: tex.cliffRock, roughness: 0.85 });
         [[7, 15], [11, 15], [6, 2], [12, 2]].forEach(([tx, ty], idx) => {
           const pos = gridToWorld(tx, ty);
           const tot = new THREE.Group();
@@ -1708,28 +2058,31 @@
 
         // Arco Monumental de Presas Gigantes no Trono Norte (9, 1)
         const thronePos = gridToWorld(9, 1);
-        [-1.3, 1.3].forEach((side) => {
-          const tusk = new THREE.Mesh(new THREE.ConeGeometry(0.24, 3.2, 6), boneMat);
-          tusk.position.set(thronePos.x + side, 1.5, thronePos.z - 0.5);
+        [-1.35, 1.35].forEach((side) => {
+          const tusk = new THREE.Mesh(new THREE.ConeGeometry(0.25, 3.3, 6), boneMat);
+          tusk.position.set(thronePos.x + side, 1.55, thronePos.z - 0.5);
           tusk.rotation.z = side > 0 ? 0.28 : -0.28;
           tusk.castShadow = true;
           envGroup.add(tusk);
         });
 
-        // 6. Árvores Retorcidas nas bordas
-        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.95 });
-        const leavesMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.8 });
-        [[1, 1], [17, 1], [1, 9], [17, 9], [1, 17], [17, 17], [1, 4], [17, 4]].forEach(([tx, ty]) => {
+        // 6. Estalagmites & Rochedos Musgosos nas bordas internas
+        const rockBoulderMat = new THREE.MeshStandardMaterial({ map: tex.cliffRock, color: 0x6b7280, roughness: 0.95, flatShading: true });
+        const glowCrystalMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x15803d, emissiveIntensity: 0.8 });
+        [[1, 1], [17, 1], [1, 9], [17, 9], [1, 17], [17, 17], [1, 4], [17, 4]].forEach(([tx, ty], idx) => {
           const pos = gridToWorld(tx, ty);
-          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 1.6, 6), trunkMat);
-          trunk.position.set(pos.x, 0.8, pos.z);
-          trunk.castShadow = true;
-          envGroup.add(trunk);
+          const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 0), rockBoulderMat);
+          boulder.position.set(pos.x, 0.65, pos.z);
+          boulder.scale.set(1.1, 1.4, 1.1);
+          boulder.castShadow = true;
+          envGroup.add(boulder);
 
-          const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 0), leavesMat);
-          crown.position.set(pos.x, 2.25, pos.z);
-          crown.castShadow = true;
-          envGroup.add(crown);
+          if (idx % 2 === 0) {
+            const c = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), glowCrystalMat);
+            c.position.set(pos.x + 0.45, 0.45, pos.z + 0.45);
+            c.scale.set(0.7, 1.6, 0.7);
+            envGroup.add(c);
+          }
         });
       }
 
@@ -1781,9 +2134,11 @@
 
       function createHumanModel(options) {
         const group = new THREE.Group();
-        const skinMat = new THREE.MeshStandardMaterial({ color: 0xfcd34d, roughness: 0.6 });
-        const bodyMat = new THREE.MeshStandardMaterial({ color: options.bodyColor, roughness: 0.5 });
-        const trimMat = new THREE.MeshStandardMaterial({ color: options.trimColor || 0xe2e8f0, metalness: 0.4, roughness: 0.4 });
+        group.add(createContactShadow(0.5));
+
+        const skinMat = new THREE.MeshStandardMaterial({ color: 0xfcd34d, roughness: 0.55 });
+        const bodyMat = new THREE.MeshStandardMaterial({ color: options.bodyColor, roughness: 0.48 });
+        const trimMat = new THREE.MeshStandardMaterial({ color: options.trimColor || 0xe2e8f0, metalness: 0.45, roughness: 0.35 });
         const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
 
         const legGeo = new THREE.BoxGeometry(0.24, 0.58, 0.24);
@@ -1797,10 +2152,17 @@
         rightLeg.castShadow = true;
         group.add(rightLeg);
 
-        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.74, 0.38), bodyMat);
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.74, 0.38), bodyMat);
         torso.position.set(0, 0.94, 0);
         torso.castShadow = true;
         group.add(torso);
+
+        // Ombreiras estilizadas
+        [-0.38, 0.38].forEach((sx) => {
+          const pad = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.42), trimMat);
+          pad.position.set(sx, 1.22, 0);
+          group.add(pad);
+        });
 
         const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.46), skinMat);
         head.position.set(0, 1.56, 0);
@@ -1879,6 +2241,8 @@
 
       function buildDummyModel() {
         const g = new THREE.Group();
+        g.add(createContactShadow(0.48));
+
         const post = new THREE.Mesh(
           new THREE.CylinderGeometry(0.14, 0.2, 1.6, 8),
           new THREE.MeshStandardMaterial({ color: 0x78350f })
@@ -1918,12 +2282,14 @@
 
       function createMonsterMesh(m) {
         const g = new THREE.Group();
+        g.add(createContactShadow(m.isBoss ? 0.65 : 0.48));
+
         const tpl = MONSTER_TEMPLATES[m.kind];
         const scale = tpl ? tpl.scale : 1.0;
 
-        // Paleta de materiais detalhados para os Goblins
+        // Paleta de materiais detalhados para os Goblins na masmorra
         const skinColor = m.isBoss ? 0x15803d : (m.kind === 'goblin_shaman' ? 0x22c55e : 0x4ade80);
-        const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.58 });
+        const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.55 });
         const darkSkinMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.65 });
         const leatherMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.78 });
         const clothMat = new THREE.MeshStandardMaterial({
@@ -1947,14 +2313,13 @@
         rightLeg.castShadow = true;
         g.add(rightLeg);
 
-        // 2. Tronco levemente curvado (postura típica de Goblin)
+        // 2. Tronco levemente curvado
         const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.58, 0.36), clothMat);
         torso.position.set(0, 0.72, 0.03);
         torso.rotation.x = 0.14;
         torso.castShadow = true;
         g.add(torso);
 
-        // Cinto com fivela
         const belt = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.12, 0.4), leatherMat);
         belt.position.set(0, 0.48, 0.02);
         g.add(belt);
@@ -1968,13 +2333,11 @@
         cranium.castShadow = true;
         headGroup.add(cranium);
 
-        // Nariz pontudo de Goblin
         const nose = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.24, 4), darkSkinMat);
         nose.position.set(0, -0.02, 0.3);
         nose.rotation.x = Math.PI / 2.2;
         headGroup.add(nose);
 
-        // Olhos brilhantes
         const eyeGeo = new THREE.BoxGeometry(0.09, 0.06, 0.04);
         [-0.12, 0.12].forEach((ex) => {
           const eye = new THREE.Mesh(eyeGeo, eyeMat);
@@ -1982,7 +2345,6 @@
           headGroup.add(eye);
         });
 
-        // Presas inferiores
         const tuskGeo = new THREE.ConeGeometry(0.03, 0.1, 4);
         [-0.1, 0.1].forEach((tx) => {
           const tusk = new THREE.Mesh(tuskGeo, boneMat);
@@ -1990,7 +2352,6 @@
           headGroup.add(tusk);
         });
 
-        // Orelhas pontudas inclinadas
         const earGeo = new THREE.ConeGeometry(0.09, 0.36, 4);
         const lEar = new THREE.Mesh(earGeo, skinMat);
         lEar.position.set(-0.36, 0.04, -0.02);
@@ -2012,9 +2373,8 @@
         leftArm.position.set(-0.38, 0.76, 0.05);
         g.add(leftArm);
 
-        // 5. Equipamentos & Visual Exclusivo por Arquétipo Goblin
+        // 5. Equipamentos por Arquétipo Goblin
         if (m.kind === 'goblin_scout') {
-          // Bandana vermelha + Adagas gêmeas
           const bandana = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.1, 0.47), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
           bandana.position.set(0, 0.14, 0);
           headGroup.add(bandana);
@@ -2030,7 +2390,6 @@
           lDag.rotation.x = Math.PI / 2.5;
           leftArm.add(lDag);
         } else if (m.kind === 'goblin_archer') {
-          // Capuz de caçador + Aljava nas costas + Arco curto
           const hood = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.42, 6), clothMat);
           hood.position.set(0, 0.3, -0.04);
           headGroup.add(hood);
@@ -2045,7 +2404,6 @@
           bow.rotation.y = Math.PI / 2;
           leftArm.add(bow);
         } else if (m.kind === 'goblin_shaman') {
-          // Máscara tribal de osso + penas + Cajado com cristal tóxico
           const mask = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.08), boneMat);
           mask.position.set(0, 0.02, 0.23);
           headGroup.add(mask);
@@ -2071,7 +2429,6 @@
           orb.position.set(0, 0.72, 0);
           staff.add(orb);
         } else if (m.isBoss) {
-          // Rei Goblin Grak'thar: Ombreiras com espinhos, Capa Carmesim, Coroa de Guerra e Cutelo Gigante
           const helm = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.3, 0.22, 6), goldMat);
           helm.position.set(0, 0.27, 0);
           headGroup.add(helm);
@@ -2140,7 +2497,7 @@
           if (!lootMeshes[bag.id]) {
             const sack = new THREE.Mesh(
               new THREE.DodecahedronGeometry(0.32, 0),
-              new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.65 })
+              new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.75 })
             );
             const pos = gridToWorld(bag.x, bag.y);
             sack.position.set(pos.x, 0.32, pos.z);
@@ -2188,6 +2545,12 @@
         });
         playerGroup = built.group;
         playerParts = built;
+
+        // Luz de lanterna/aura que acompanha o jogador na escuridão da masmorra
+        playerLanternLight = new THREE.PointLight(0xffb74d, currentZone === 'wild_island' ? 1.65 : 0.25, 16);
+        playerLanternLight.position.set(0, 2.2, 0);
+        playerGroup.add(playerLanternLight);
+
         scene.add(playerGroup);
 
         if (player) snapPlayerPosition(player.x, player.y);
@@ -2283,7 +2646,7 @@
             html += `
               <div class="entity-tag" style="left:${pScr.x}px; top:${pScr.y}px;">
                 <div class="px-1.5 py-0.5 rounded bg-purple-950/90 border border-purple-400/60 text-[10px] font-bold text-purple-200">
-                  🌀 Portal: Ilha Selvagem
+                  🕯️ Portal: Masmorra dos Goblins
                 </div>
               </div>
             `;
@@ -2484,7 +2847,7 @@
         if (portalRingOuter) portalRingOuter.rotation.z += dt * 1.4;
         if (portalRingInner) portalRingInner.rotation.z -= dt * 2.1;
 
-        // 2. Cristais inferiores, fogueiras & nuvens ao redor da Ilha Flutuante
+        // 2. Cristais inferiores, tochas, fogueiras & nuvens
         underCrystals.forEach((c) => {
           c.mesh.rotation.y += dt * 0.6;
           c.mesh.position.y = c.baseY + Math.sin(now * 0.002 + c.phase) * 0.35;
@@ -2648,7 +3011,7 @@
         addFloatingTag,
         rotateBy: (d) => { cameraYaw += d; },
         zoomBy: (d) => { cameraDist = Math.max(9, Math.min(30, cameraDist + d)); },
-        resetCam: () => { cameraYaw = Math.PI * 0.25; cameraPitch = 0.78; cameraDist = 18.5; }
+        resetCam: () => { cameraYaw = Math.PI * 0.25; cameraPitch = 0.86; cameraDist = 17.5; }
       };
     })();
 
@@ -2658,7 +3021,7 @@
 
     /**
      * =========================================================================
-     * 5. MOVIMENTAÇÃO, INTERAÇÃO COM NPCS & COMBATE NAS ILHAS FLUTUANTES
+     * 6. MOVIMENTAÇÃO, INTERAÇÃO COM NPCS & COMBATE NA MASMORRA
      * =========================================================================
      */
     let moveCooldown = 0;
@@ -2802,8 +3165,9 @@
         if (wildMonsters.length === 0) initWildMonsters();
         player.x = 9;
         player.y = 16;
+        resetHuntAnalyzer();
         Sfx.play('spell');
-        appendLog('👺 Você atravessou o Portal Dimensional e invadiu o Ninho dos Goblins (Nv. 1-8)!', 'text-emerald-300');
+        appendLog('🕯️ Você desceu às profundezas sombrias da Masmorra dos Goblins (Nv. 1-8)!', 'text-emerald-300');
       } else {
         player.x = 7;
         player.y = 2;
@@ -2816,6 +3180,7 @@
         World3D.snapPlayerPosition(player.x, player.y);
       }
       updateZoneBanner();
+      updateHuntAnalyzerUi();
       updateSideUi();
     }
 
@@ -2838,16 +3203,16 @@
           hudArea.className = 'text-sky-300 font-bold';
           hudArea.textContent = 'Praça da Ilha Flutuante';
         }
-        if (btnTravel) btnTravel.textContent = '👺 Ninho dos Goblins';
+        if (btnTravel) btnTravel.textContent = '🕯️ Masmorra dos Goblins';
         if (tabLabel) tabLabel.textContent = '🏝️ Praça';
       } else {
         if (badge) {
-          badge.className = 'ml-2 px-2 py-0.5 rounded bg-emerald-950 border border-emerald-500/50 text-emerald-200 text-[10px] font-bold';
-          badge.textContent = '👺 Ninho dos Goblins • Acampamento Tribal (Nv. 1-8)';
+          badge.className = 'ml-2 px-2 py-0.5 rounded bg-purple-950 border border-purple-500/50 text-purple-200 text-[10px] font-bold';
+          badge.textContent = '🕯️ Masmorra dos Goblins • Subsolo Sombrio (Nv. 1-8)';
         }
         if (hudArea) {
-          hudArea.className = 'text-emerald-300 font-bold';
-          hudArea.textContent = 'Ninho dos Goblins (3D)';
+          hudArea.className = 'text-amber-300 font-bold';
+          hudArea.textContent = 'Masmorra dos Goblins (Subsolo)';
         }
         if (btnTravel) btnTravel.textContent = '🏝️ Voltar à Praça';
         if (tabLabel) tabLabel.textContent = '⚔️ Battle List';
@@ -2880,6 +3245,7 @@
         currentZone = 'plaza';
         if (World3D.ready) World3D.rebuildZoneEnvironment('plaza');
         updateZoneBanner();
+        updateHuntAnalyzerUi();
       }
       player.x = ISLAND_CENTER.x;
       player.y = ISLAND_CENTER.y + 1;
@@ -3115,6 +3481,9 @@
       const greedMult = 1 + getTalentRank('greed_2') * 0.15;
       const finalXp = Math.max(1, Math.floor(amount * greedMult));
       player.xp += finalXp;
+      if (currentZone === 'wild_island') {
+        huntStats.xp += finalXp;
+      }
       World3D.addFloatingTag(player.x, player.y, `+${finalXp} XP`, '#facc15');
       let xpNeed = Math.floor(50 * Math.pow(player.level, 1.45));
       while (player.xp >= xpNeed) {
@@ -3143,6 +3512,7 @@
         mon.respawnTimer = mon.isBoss ? 25 : 14;
         if (selectedMonsterId === mon.id) selectedMonsterId = null;
 
+        huntStats.kills += 1;
         appendLog(`⚔️ Você derrotou ${mon.name} (+${mon.xp} XP)!`, 'text-emerald-300');
         gainPlayerXp(mon.xp);
 
@@ -3177,6 +3547,7 @@
 
       nearby.forEach((bag) => {
         player.gold += bag.gold;
+        huntStats.gold += bag.gold;
         bag.items.forEach((it) => {
           if (it.isEquip) {
             const cur = player.equipment[it.slot];
@@ -3185,6 +3556,7 @@
               appendLog(`✨ Novo equipamento equipado do saque: ${it.name}!`, 'text-amber-300');
             } else {
               player.gold += 35;
+              huntStats.gold += 35;
               appendLog(`Você converteu ${it.name} repetido em +35 gp.`, 'text-zinc-300');
             }
           } else {
@@ -3205,7 +3577,7 @@
       player.gold = Math.max(0, player.gold - lostGold);
       player.hp = getEffectiveMaxHp();
       player.mp = getEffectiveMaxMp();
-      appendLog(`💀 Você caiu na Ilha Selvagem e foi resgatado ao Cristal Central (-${lostGold} gp).`, 'text-rose-400');
+      appendLog(`💀 Você caiu na Masmorra dos Goblins e foi resgatado ao Cristal Central (-${lostGold} gp).`, 'text-rose-400');
       teleportCenter();
     }
 
@@ -3259,7 +3631,7 @@
         }
       }
 
-      // Combate na Praça (Boneco de Treino) ou na Ilha Selvagem (Auto-Caça Idle)
+      // Combate na Praça (Boneco de Treino) ou na Masmorra (Auto-Caça Idle)
       if (currentZone === 'plaza' && targetDummySelected) {
         const dist = Math.max(Math.abs(trainingDummy.x - player.x), Math.abs(trainingDummy.y - player.y));
         const maxRange = player.vocation === 'Knight' ? 1 : 4;
@@ -3357,7 +3729,6 @@
             }
           }
         } else if (autoHunt && lootBags.length > 0 && walkPath.length === 0 && moveCooldown <= 0) {
-          // Se não houver monstros vivos no momento, caminha até a sacola de loot mais próxima
           const bag = lootBags[0];
           const bx = Math.sign(bag.x - player.x);
           const by = Math.sign(bag.y - player.y);
@@ -3368,7 +3739,7 @@
           }
         }
 
-        // 2. IA & Respawn dos Monstros da Ilha Selvagem
+        // 2. IA & Respawn dos Goblins na Masmorra
         let respawnedAny = false;
         wildMonsters.forEach((m) => {
           if (!m.alive) {
@@ -3421,6 +3792,7 @@
           }
         });
         if (respawnedAny) World3D.syncMonsterMeshes();
+        updateHuntAnalyzerUi();
       }
 
       updateSideUi();
@@ -3442,7 +3814,7 @@
       const size = getZoneSize();
       const grid = getZoneGrid();
 
-      ctx.fillStyle = '#0c192c';
+      ctx.fillStyle = currentZone === 'plaza' ? '#0c192c' : '#050608';
       ctx.fillRect(0, 0, W, H);
 
       const pad = 10;
@@ -3451,11 +3823,11 @@
       for (let y = 0; y < size; y++) {
         for (let x = 0; x < size; x++) {
           const code = grid[y][x];
-          if (code === 0) ctx.fillStyle = currentZone === 'plaza' ? '#15803d' : '#1a2e1a';
-          else if (code === 1) ctx.fillStyle = currentZone === 'plaza' ? '#64748b' : '#78350f';
-          else if (code === 2) ctx.fillStyle = currentZone === 'plaza' ? '#38bdf8' : '#3f3f46';
-          else if (code === 3) ctx.fillStyle = '#92400e';
-          else if (code === 5) ctx.fillStyle = '#4d7c0f';
+          if (code === 0) ctx.fillStyle = currentZone === 'plaza' ? '#15803d' : '#141e18';
+          else if (code === 1) ctx.fillStyle = currentZone === 'plaza' ? '#64748b' : '#3a261a';
+          else if (code === 2) ctx.fillStyle = currentZone === 'plaza' ? '#38bdf8' : '#27272a';
+          else if (code === 3) ctx.fillStyle = '#78350f';
+          else if (code === 5) ctx.fillStyle = '#365314';
           else ctx.fillStyle = '#a855f7';
           ctx.fillRect(pad + x * cell, pad + y * cell, Math.ceil(cell), Math.ceil(cell));
         }
@@ -3596,7 +3968,7 @@
       const mNeed = 100 + (player.skills.magic.level - 1) * 28;
       document.getElementById('skill-magic-bar').style.width = `${Math.min(100, (player.skills.magic.progress / mNeed) * 100)}%`;
 
-      // Lista de NPCs (Praça) ou Battle List de Monstros (Ilha Selvagem)
+      // Lista de NPCs (Praça) ou Battle List de Monstros (Masmorra)
       const pList = document.getElementById('plaza-entities-list');
       if (pList) {
         if (currentZone === 'plaza') {
