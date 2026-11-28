@@ -324,7 +324,7 @@
 
           <!-- Dica de Controles 3D -->
           <div class="hidden sm:block absolute bottom-2 left-2 px-2.5 py-1 rounded bg-black/70 border border-zinc-800 text-[10px] text-zinc-300 pointer-events-none z-20">
-            🖱️ Clique no piso para andar • Clique no NPC/Monstro para interagir • Botão direito + arrastar gira a câmera 3D
+            🖱️ Visão Aérea Top-Down • Clique no piso para andar • Clique no NPC/Monstro para interagir • Botão direito gira a câmera
           </div>
 
           <!-- D-Pad Virtual Mobile -->
@@ -1404,13 +1404,12 @@
           forestStream: buildCanvasTexture('forestStream', (ctx, s) => {
             ctx.fillStyle = '#0369a1';
             ctx.fillRect(0, 0, s, s);
-            for (let y = 0; y < s; y += 2) {
-              for (let x = 0; x < s; x += 2) {
-                const r = pRand(x, y, 29);
-                if (r > 0.72) { ctx.fillStyle = '#0ea5e9'; ctx.fillRect(x, y, 4, 2); }
-                else if (r > 0.91) { ctx.fillStyle = '#bae6fd'; ctx.fillRect(x, y, 2, 2); }
-              }
-            }
+            ctx.fillStyle = '#0ea5e9';
+            ctx.fillRect(4, 4, 10, 3);
+            ctx.fillRect(16, 18, 12, 3);
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillRect(6, 5, 4, 1);
+            ctx.fillRect(20, 19, 5, 1);
           }),
           treeBark: buildCanvasTexture('treeBark', (ctx, s) => {
             ctx.fillStyle = '#451a03';
@@ -1418,48 +1417,70 @@
             ctx.fillStyle = '#290f02';
             for (let x = 2; x < s; x += 6) ctx.fillRect(x, 0, 2, s);
             ctx.fillStyle = '#78350f';
-            for (let x = 4; x < s; x += 6) ctx.fillRect(x, 4, 2, s - 8);
+            for (let x = 5; x < s; x += 6) ctx.fillRect(x, 0, 2, s);
           }),
           foliagePine: buildCanvasTexture('foliagePine', (ctx, s) => {
             ctx.fillStyle = '#064e3b';
             ctx.fillRect(0, 0, s, s);
             for (let y = 0; y < s; y += 2) {
               for (let x = 0; x < s; x += 2) {
-                const r = pRand(x, y, 41);
+                const r = pRand(x, y, 29);
                 if (r < 0.35) { ctx.fillStyle = '#022c22'; ctx.fillRect(x, y, 2, 2); }
-                else if (r > 0.68) { ctx.fillStyle = '#059669'; ctx.fillRect(x, y, 2, 2); }
+                else if (r > 0.72) { ctx.fillStyle = '#047857'; ctx.fillRect(x, y, 2, 2); }
               }
             }
           }),
-          // Texturas Pixel-Art Detalhadas para os Sprites 3D dos Goblins Batedores
-          goblinFace: buildCanvasTexture('goblinFace', (ctx, s) => {
+          // Texturas Chibi Idle RPG (Rostos expressivos e auras de chão)
+          heroChibiFace: buildCanvasTexture('heroChibiFace', (ctx, s) => {
+            ctx.fillStyle = '#fde68a';
+            ctx.fillRect(0, 0, s, s);
+            // Sombreamento suave nas bordas
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(0, 0, 2, s);
+            ctx.fillRect(s - 2, 0, 2, s);
+            ctx.fillRect(0, s - 3, s, 3);
+            // Olhos estilo Chibi Idle com brilho
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(6, 12, 6, 8);
+            ctx.fillRect(20, 12, 6, 8);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(7, 13, 3, 3);
+            ctx.fillRect(21, 13, 3, 3);
+            // Rubor leve nas bochechas e sorriso
+            ctx.fillStyle = '#fb7185';
+            ctx.fillRect(4, 21, 4, 2);
+            ctx.fillRect(24, 21, 4, 2);
+            ctx.fillStyle = '#92400e';
+            ctx.fillRect(13, 23, 6, 2);
+          }),
+          goblinChibiFace: buildCanvasTexture('goblinChibiFace', (ctx, s) => {
             ctx.fillStyle = '#4ade80';
             ctx.fillRect(0, 0, s, s);
-            // Sombreamento lateral e sobrancelhas franzidas
             ctx.fillStyle = '#16a34a';
             ctx.fillRect(0, 0, 3, s);
             ctx.fillRect(s - 3, 0, 3, s);
             ctx.fillRect(0, s - 4, s, 4);
+            // Sobrancelhas marcantes e olhos grandes estilo Idle RPG
             ctx.fillStyle = '#14532d';
-            ctx.fillRect(4, 9, 9, 2);
-            ctx.fillRect(19, 9, 9, 2);
-            // Olhos expressivos dourados com pupila vertical
+            ctx.fillRect(4, 9, 9, 3);
+            ctx.fillRect(19, 9, 9, 3);
             ctx.fillStyle = '#fef08a';
-            ctx.fillRect(5, 11, 7, 5);
-            ctx.fillRect(20, 11, 7, 5);
-            ctx.fillStyle = '#991b1b';
-            ctx.fillRect(8, 11, 2, 5);
-            ctx.fillRect(22, 11, 2, 5);
-            // Cicatriz de batalha na bochecha
+            ctx.fillRect(5, 12, 8, 7);
+            ctx.fillRect(19, 12, 8, 7);
+            ctx.fillStyle = '#b91c1c';
+            ctx.fillRect(8, 13, 3, 5);
+            ctx.fillRect(21, 13, 3, 5);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(7, 13, 2, 2);
+            ctx.fillRect(20, 13, 2, 2);
+            // Cicatriz & sorriso maroto com presas
             ctx.fillStyle = '#15803d';
-            ctx.fillRect(22, 18, 2, 6);
-            ctx.fillRect(20, 20, 6, 1);
-            // Boca com sorriso torto e presas
+            ctx.fillRect(23, 20, 2, 5);
             ctx.fillStyle = '#052e16';
-            ctx.fillRect(8, 23, 16, 3);
+            ctx.fillRect(8, 24, 16, 3);
             ctx.fillStyle = '#f8fafc';
-            ctx.fillRect(9, 21, 3, 3);
-            ctx.fillRect(20, 21, 3, 3);
+            ctx.fillRect(9, 22, 3, 3);
+            ctx.fillRect(20, 22, 3, 3);
           }),
           goblinTunic: buildCanvasTexture('goblinTunic', (ctx, s) => {
             ctx.fillStyle = '#5c2d16';
@@ -1512,9 +1533,9 @@
     const World3D = (() => {
       let scene, camera, renderer, raycaster, mouseVec;
       let ready = false;
-      let cameraYaw = Math.PI * 0.25;
-      let cameraPitch = 0.86;
-      let cameraDist = 17.5;
+      let cameraYaw = 0; // Alinhado diretamente com o norte (visão de cima clássica)
+      let cameraPitch = 1.24; // Câmera aérea bem elevada (Top-Down 2.5D)
+      let cameraDist = 19.5;
 
       let isOrbiting = false;
       let prevPointer = { x: 0, y: 0 };
@@ -1643,31 +1664,59 @@
           roughness: 1.0
         });
         for (let i = 0; i < 16; i++) {
-          const cGroup = new THREE.Group();
+          const cg = new THREE.Group();
           const puffCount = 3 + (i % 3);
-          for (let j = 0; j < puffCount; j++) {
-            const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4 + (j % 2) * 0.6, 1), cloudMat);
-            puff.position.set((j - 1) * 1.4, (j % 2) * 0.3, ((i + j) % 2) * 0.5);
+          for (let p = 0; p < puffCount; p++) {
+            const puff = new THREE.Mesh(
+              new THREE.DodecahedronGeometry(1.6 + (p % 2) * 0.7, 1),
+              cloudMat
+            );
+            puff.position.set((p - 1) * 1.4, (p % 2) * 0.35, ((i + p) % 2) * 0.6);
             puff.scale.set(1.3, 0.55, 1.0);
-            cGroup.add(puff);
+            cg.add(puff);
           }
           const angle = (i / 16) * Math.PI * 2;
-          const radius = 23 + (i % 4) * 5.5;
-          const yPos = -4.5 - (i % 5) * 2.2;
-          cGroup.position.set(Math.cos(angle) * radius, yPos, Math.sin(angle) * radius);
-          scene.add(cGroup);
-          skyClouds.push({ group: cGroup, angle, radius, speed: 0.02 + (i % 3) * 0.008, y: yPos });
+          const radius = 24 + (i % 4) * 7;
+          cg.position.set(
+            Math.cos(angle) * radius,
+            -6 - (i % 5) * 2.5,
+            Math.sin(angle) * radius
+          );
+          scene.add(cg);
+          skyClouds.push({
+            group: cg,
+            angle,
+            radius,
+            speed: 0.018 + (i % 3) * 0.008
+          });
         }
       }
 
-      function createContactShadow(radius = 0.52) {
+      function createContactShadow(radius = 0.56, auraColor = null) {
+        const holder = new THREE.Group();
         const sh = new THREE.Mesh(
-          new THREE.CircleGeometry(radius, 16),
-          new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.45 })
+          new THREE.CircleGeometry(radius, 20),
+          new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.48 })
         );
         sh.rotation.x = -Math.PI / 2;
         sh.position.y = 0.015;
-        return sh;
+        holder.add(sh);
+
+        if (auraColor !== null) {
+          const ring = new THREE.Mesh(
+            new THREE.RingGeometry(radius * 0.88, radius * 1.12, 24),
+            new THREE.MeshBasicMaterial({
+              color: auraColor,
+              side: THREE.DoubleSide,
+              transparent: true,
+              opacity: 0.72
+            })
+          );
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.y = 0.022;
+          holder.add(ring);
+        }
+        return holder;
       }
 
       function rebuildZoneEnvironment(zoneId) {
@@ -2090,91 +2139,117 @@
 
       function createHumanModel(options) {
         const group = new THREE.Group();
-        group.add(createContactShadow(0.5));
+        const auraHex = options.isNpc ? 0x38bdf8 : (options.trimColor || 0xfacc15);
+        group.add(createContactShadow(0.62, auraHex));
 
-        const skinMat = new THREE.MeshStandardMaterial({ color: 0xfcd34d, roughness: 0.55 });
-        const bodyMat = new THREE.MeshStandardMaterial({ color: options.bodyColor, roughness: 0.48 });
-        const trimMat = new THREE.MeshStandardMaterial({ color: options.trimColor || 0xe2e8f0, metalness: 0.45, roughness: 0.35 });
-        const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+        const tex = PixelTextures.getTextures();
+        const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.45 });
+        const faceMat = new THREE.MeshStandardMaterial({ map: tex.heroChibiFace, roughness: 0.42 });
+        const bodyMat = new THREE.MeshStandardMaterial({ color: options.bodyColor, roughness: 0.42 });
+        const trimMat = new THREE.MeshStandardMaterial({ color: options.trimColor || 0xe2e8f0, metalness: 0.45, roughness: 0.3 });
+        const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75 });
 
-        const legGeo = new THREE.BoxGeometry(0.24, 0.58, 0.24);
+        // Corpo compacto estilo Chibi Idle RPG (pernas curtas, tronco estilizado e cabeça expressiva bem legível de cima)
+        const legGeo = new THREE.BoxGeometry(0.24, 0.34, 0.24);
         const leftLeg = new THREE.Mesh(legGeo, legMat);
-        leftLeg.position.set(-0.16, 0.29, 0);
+        leftLeg.position.set(-0.16, 0.17, 0);
         leftLeg.castShadow = true;
         group.add(leftLeg);
 
         const rightLeg = new THREE.Mesh(legGeo, legMat);
-        rightLeg.position.set(0.16, 0.29, 0);
+        rightLeg.position.set(0.16, 0.17, 0);
         rightLeg.castShadow = true;
         group.add(rightLeg);
 
-        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.74, 0.38), bodyMat);
-        torso.position.set(0, 0.94, 0);
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.56, 0.44), bodyMat);
+        torso.position.set(0, 0.62, 0);
         torso.castShadow = true;
         group.add(torso);
 
-        // Ombreiras estilizadas
-        [-0.38, 0.38].forEach((sx) => {
-          const pad = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.42), trimMat);
-          pad.position.set(sx, 1.22, 0);
+        // Capa traseira estilizada (dá leitura imediata de silhueta na visão aérea)
+        const cape = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.54, 0.08), trimMat);
+        cape.position.set(0, 0.6, -0.24);
+        cape.rotation.x = 0.18;
+        group.add(cape);
+
+        // Ombreiras arredondadas estilo Idle RPG
+        [-0.42, 0.42].forEach((sx) => {
+          const pad = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 8), trimMat);
+          pad.position.set(sx, 0.86, 0);
+          pad.scale.set(1.0, 0.85, 1.1);
           group.add(pad);
         });
 
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.46), skinMat);
-        head.position.set(0, 1.56, 0);
+        // Cabeça Chibi grande com sprite facial e cabelo/elmo estilizado
+        const headGroup = new THREE.Group();
+        headGroup.position.set(0, 1.24, 0);
+        group.add(headGroup);
+
+        const headMats = [skinMat, skinMat, skinMat, skinMat, faceMat, skinMat];
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.6, 0.62), headMats);
         head.castShadow = true;
-        group.add(head);
+        headGroup.add(head);
 
         if (options.vocation === 'Sorcerer' || options.vocation === 'Druid') {
-          const hat = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.62, 8), bodyMat);
-          hat.position.set(0, 2.02, 0);
-          group.add(hat);
+          const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.54, 0.07, 12), bodyMat);
+          brim.position.set(0, 0.31, 0);
+          headGroup.add(brim);
+
+          const hat = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.62, 10), bodyMat);
+          hat.position.set(0, 0.62, -0.04);
+          hat.rotation.x = -0.14;
+          headGroup.add(hat);
         } else {
-          const helm = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.22, 0.5), trimMat);
-          helm.position.set(0, 1.76, 0);
-          group.add(helm);
+          const helm = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.24, 0.66), trimMat);
+          helm.position.set(0, 0.26, 0);
+          headGroup.add(helm);
+
+          const crest = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 0.56), bodyMat);
+          crest.position.set(0, 0.42, 0);
+          headGroup.add(crest);
         }
 
-        const armGeo = new THREE.BoxGeometry(0.2, 0.62, 0.2);
+        // Braços & Armas maiores para leitura nítida na câmera de cima
+        const armGeo = new THREE.BoxGeometry(0.22, 0.46, 0.22);
         const rightArm = new THREE.Mesh(armGeo, bodyMat);
-        rightArm.position.set(0.44, 0.96, 0);
+        rightArm.position.set(0.46, 0.66, 0.04);
         group.add(rightArm);
 
         if (options.vocation === 'Sorcerer' || options.vocation === 'Druid') {
-          const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.5, 6), trimMat);
-          staff.position.set(0, -0.1, 0.22);
-          staff.rotation.x = Math.PI / 5;
+          const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.45, 6), trimMat);
+          staff.position.set(0, -0.05, 0.26);
+          staff.rotation.x = Math.PI / 4;
           rightArm.add(staff);
 
           const gem = new THREE.Mesh(
-            new THREE.OctahedronGeometry(0.14, 0),
+            new THREE.OctahedronGeometry(0.2, 0),
             new THREE.MeshBasicMaterial({ color: options.vocation === 'Sorcerer' ? 0xf43f5e : 0x38bdf8 })
           );
-          gem.position.set(0, 0.65, 0);
+          gem.position.set(0, 0.68, 0);
           staff.add(gem);
         } else if (options.vocation === 'Paladin') {
-          const bow = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.04, 6, 14, Math.PI), trimMat);
-          bow.position.set(0, -0.1, 0.25);
+          const bow = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.055, 6, 14, Math.PI), trimMat);
+          bow.position.set(0, -0.06, 0.3);
           bow.rotation.y = Math.PI / 2;
           rightArm.add(bow);
         } else if (!options.isNpc) {
-          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.95, 0.16), trimMat);
-          blade.position.set(0, -0.15, 0.35);
-          blade.rotation.x = Math.PI / 3;
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.05, 0.22), trimMat);
+          blade.position.set(0, -0.1, 0.42);
+          blade.rotation.x = Math.PI / 2.6;
           rightArm.add(blade);
         }
 
         const leftArm = new THREE.Mesh(armGeo, bodyMat);
-        leftArm.position.set(-0.44, 0.96, 0);
+        leftArm.position.set(-0.46, 0.66, 0.04);
         group.add(leftArm);
 
         if (options.vocation === 'Knight') {
-          const shield = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.65, 0.52), trimMat);
-          shield.position.set(-0.12, -0.08, 0.15);
+          const shield = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.68, 0.58), trimMat);
+          shield.position.set(-0.14, -0.04, 0.2);
           leftArm.add(shield);
         }
 
-        return { group, leftLeg, rightLeg, rightArm, leftArm };
+        return { group, headGroup, leftLeg, rightLeg, rightArm, leftArm };
       }
 
       function buildNpcModels() {
@@ -2238,202 +2313,177 @@
 
       function createMonsterMesh(m) {
         const g = new THREE.Group();
-        g.add(createContactShadow(0.54));
+        g.add(createContactShadow(0.6, 0xef4444));
 
         const tex = PixelTextures.getTextures();
         const tpl = MONSTER_TEMPLATES[m.kind];
         const scale = tpl ? tpl.scale : 1.0;
 
-        // Materiais Pixel-Art Detalhados do Goblin Batedor
-        const skinMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.5 });
-        const darkSkinMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.6 });
-        const faceMat = new THREE.MeshStandardMaterial({ map: tex.goblinFace, roughness: 0.48 });
-        const tunicMat = new THREE.MeshStandardMaterial({ map: tex.goblinTunic, roughness: 0.72 });
-        const bandanaMat = new THREE.MeshStandardMaterial({ map: tex.goblinBandana, roughness: 0.65 });
-        const leatherMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.8 });
-        const bootMat = new THREE.MeshStandardMaterial({ color: 0x291509, roughness: 0.85 });
-        const bladeMat = new THREE.MeshStandardMaterial({ map: tex.steelBlade, metalness: 0.72, roughness: 0.25 });
+        // Materiais Chibi Idle RPG do Goblin Batedor (altamente legíveis na câmera superior)
+        const skinMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.45 });
+        const darkSkinMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.55 });
+        const faceMat = new THREE.MeshStandardMaterial({ map: tex.goblinChibiFace, roughness: 0.42 });
+        const tunicMat = new THREE.MeshStandardMaterial({ map: tex.goblinTunic, roughness: 0.68 });
+        const bandanaMat = new THREE.MeshStandardMaterial({ map: tex.goblinBandana, roughness: 0.6 });
+        const leatherMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.78 });
+        const bootMat = new THREE.MeshStandardMaterial({ color: 0x291509, roughness: 0.82 });
+        const bladeMat = new THREE.MeshStandardMaterial({ map: tex.steelBlade, metalness: 0.75, roughness: 0.22 });
         const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.75, roughness: 0.25 });
         const boneMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f4, roughness: 0.45 });
 
-        // 1. Pernas Articuladas com Botas de Couro & Joelheiras
+        // 1. Pernas Chibi Curtas com Botas Reforçadas
         const leftLegGroup = new THREE.Group();
-        leftLegGroup.position.set(-0.16, 0.46, 0);
+        leftLegGroup.position.set(-0.16, 0.34, 0);
         g.add(leftLegGroup);
 
-        const lThigh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.26, 0.2), skinMat);
-        lThigh.position.y = -0.11;
-        lThigh.castShadow = true;
+        const lThigh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.18, 0.22), skinMat);
+        lThigh.position.y = -0.08;
         leftLegGroup.add(lThigh);
 
-        const lBoot = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.24, 0.27), bootMat);
-        lBoot.position.set(0, -0.33, 0.03);
-        lBoot.castShadow = true;
+        const lBoot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.3), bootMat);
+        lBoot.position.set(0, -0.24, 0.03);
         leftLegGroup.add(lBoot);
 
         const rightLegGroup = new THREE.Group();
-        rightLegGroup.position.set(0.16, 0.46, 0);
+        rightLegGroup.position.set(0.16, 0.34, 0);
         g.add(rightLegGroup);
 
-        const rThigh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.26, 0.2), skinMat);
-        rThigh.position.y = -0.11;
-        rThigh.castShadow = true;
+        const rThigh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.18, 0.22), skinMat);
+        rThigh.position.y = -0.08;
         rightLegGroup.add(rThigh);
 
-        const rBoot = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.24, 0.27), bootMat);
-        rBoot.position.set(0, -0.33, 0.03);
-        rBoot.castShadow = true;
+        const rBoot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.3), bootMat);
+        rBoot.position.set(0, -0.24, 0.03);
         rightLegGroup.add(rBoot);
 
-        // 2. Tronco Ágil com Túnica Costurada, Cinto com Fivela Dourada e Mochila de Batedor
-        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.58, 0.36), tunicMat);
-        torso.position.set(0, 0.74, 0.03);
-        torso.rotation.x = 0.14;
+        // 2. Tronco Compacto Chibi com Túnica Costurada, Cinto & Mochila de Batedor
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.48, 0.42), tunicMat);
+        torso.position.set(0, 0.56, 0.02);
         torso.castShadow = true;
         g.add(torso);
 
-        const belt = new THREE.Mesh(new THREE.BoxGeometry(0.61, 0.12, 0.41), leatherMat);
-        belt.position.set(0, 0.49, 0.02);
+        const belt = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.11, 0.46), leatherMat);
+        belt.position.set(0, 0.36, 0.02);
         g.add(belt);
 
-        const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.05), goldMat);
-        buckle.position.set(0, 0.49, 0.22);
+        const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.06), goldMat);
+        buckle.position.set(0, 0.36, 0.25);
         g.add(buckle);
 
-        // Mochila e rolo de acampamento nas costas do batedor
-        const scoutPack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.22), leatherMat);
-        scoutPack.position.set(0, 0.78, -0.24);
-        scoutPack.castShadow = true;
+        const scoutPack = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.38, 0.24), leatherMat);
+        scoutPack.position.set(0, 0.6, -0.28);
         g.add(scoutPack);
 
-        const bedroll = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.46, 7), bandanaMat);
+        const bedroll = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.5, 7), bandanaMat);
         bedroll.rotation.z = Math.PI / 2;
-        bedroll.position.set(0, 1.03, -0.24);
+        bedroll.position.set(0, 0.84, -0.28);
         g.add(bedroll);
 
-        // Ombreira assimétrica de couro no ombro esquerdo
-        const pauldron = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.4), leatherMat);
-        pauldron.position.set(-0.37, 0.99, 0.03);
-        pauldron.rotation.z = 0.22;
+        const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), leatherMat);
+        pauldron.position.set(-0.4, 0.78, 0.02);
         g.add(pauldron);
 
-        // 3. Cabeça Detalhada com Sprite Facial Pixel-Art, Nariz Pontudo, Orelhas com Argola e Bandana
+        // 3. Cabeça Chibi Expressiva com Orelhas Longas e Bandana Vermelha Vibrante
         const headGroup = new THREE.Group();
-        headGroup.position.set(0, 1.26, 0.08);
+        headGroup.position.set(0, 1.12, 0.04);
         g.add(headGroup);
 
-        // Aplica textura de rosto na face frontal (+Z) e pele verde nos demais lados
         const headMats = [skinMat, skinMat, skinMat, skinMat, faceMat, skinMat];
-        const cranium = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.44, 0.46), headMats);
+        const cranium = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.56, 0.58), headMats);
         cranium.castShadow = true;
         headGroup.add(cranium);
 
-        // Nariz pontudo esculpido
-        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.25, 4), darkSkinMat);
-        nose.position.set(0, -0.02, 0.31);
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.28, 4), darkSkinMat);
+        nose.position.set(0, -0.02, 0.37);
         nose.rotation.x = Math.PI / 2.2;
         headGroup.add(nose);
 
-        // Presas inferiores salientes
-        const tuskGeo = new THREE.ConeGeometry(0.028, 0.09, 4);
-        [-0.1, 0.1].forEach((tx) => {
+        const tuskGeo = new THREE.ConeGeometry(0.035, 0.11, 4);
+        [-0.13, 0.13].forEach((tx) => {
           const tusk = new THREE.Mesh(tuskGeo, boneMat);
-          tusk.position.set(tx, -0.14, 0.24);
+          tusk.position.set(tx, -0.17, 0.3);
           headGroup.add(tusk);
         });
 
-        // Orelhas pontudas longas + Argola dourada na orelha esquerda
-        const earGeo = new THREE.ConeGeometry(0.095, 0.4, 4);
+        const earGeo = new THREE.ConeGeometry(0.12, 0.48, 4);
         const lEar = new THREE.Mesh(earGeo, skinMat);
-        lEar.position.set(-0.39, 0.04, -0.02);
-        lEar.rotation.z = Math.PI / 2.35;
+        lEar.position.set(-0.5, 0.04, -0.02);
+        lEar.rotation.z = Math.PI / 2.3;
         headGroup.add(lEar);
 
-        const earring = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.015, 6, 12), goldMat);
-        earring.position.set(-0.46, -0.04, 0.02);
+        const earring = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.018, 6, 12), goldMat);
+        earring.position.set(-0.58, -0.06, 0.02);
         headGroup.add(earring);
 
         const rEar = new THREE.Mesh(earGeo, skinMat);
-        rEar.position.set(0.39, 0.04, -0.02);
-        rEar.rotation.z = -Math.PI / 2.35;
+        rEar.position.set(0.5, 0.04, -0.02);
+        rEar.rotation.z = -Math.PI / 2.3;
         headGroup.add(rEar);
 
-        // Bandana Vermelha Tribal com Nó e Pontas Esvoaçantes atrás
-        const bandana = new THREE.Mesh(new THREE.BoxGeometry(0.51, 0.13, 0.49), bandanaMat);
-        bandana.position.set(0, 0.15, 0);
+        // Bandana Vermelha com Topo Visível de Cima e Pontas Esvoaçantes
+        const bandana = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.18, 0.62), bandanaMat);
+        bandana.position.set(0, 0.21, 0);
         headGroup.add(bandana);
 
-        const knot = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.12), bandanaMat);
-        knot.position.set(0, 0.14, -0.27);
+        const knot = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.15), bandanaMat);
+        knot.position.set(0, 0.18, -0.34);
         headGroup.add(knot);
 
-        const bandanaTailL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.26, 0.04), bandanaMat);
-        bandanaTailL.position.set(-0.06, 0.02, -0.32);
-        bandanaTailL.rotation.x = 0.35;
-        bandanaTailL.rotation.z = 0.18;
+        const bandanaTailL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.3, 0.05), bandanaMat);
+        bandanaTailL.position.set(-0.08, 0.04, -0.4);
+        bandanaTailL.rotation.x = 0.4;
+        bandanaTailL.rotation.z = 0.22;
         headGroup.add(bandanaTailL);
 
-        const bandanaTailR = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.26, 0.04), bandanaMat);
-        bandanaTailR.position.set(0.06, 0.02, -0.32);
-        bandanaTailR.rotation.x = 0.35;
-        bandanaTailR.rotation.z = -0.18;
+        const bandanaTailR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.3, 0.05), bandanaMat);
+        bandanaTailR.position.set(0.08, 0.04, -0.4);
+        bandanaTailR.rotation.x = 0.4;
+        bandanaTailR.rotation.z = -0.22;
         headGroup.add(bandanaTailR);
 
-        // 4. Braços Articulados com Braçadeiras de Couro & Adagas Gêmeas com Guarda
+        // 4. Braços Chibi & Adagas Gêmeas com Brilho Metálico
         const rightArm = new THREE.Group();
-        rightArm.position.set(0.38, 0.94, 0.04);
+        rightArm.position.set(0.42, 0.64, 0.04);
         g.add(rightArm);
 
-        const rArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.16), skinMat);
-        rArmMesh.position.y = -0.2;
-        rArmMesh.castShadow = true;
+        const rArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.4, 0.18), skinMat);
+        rArmMesh.position.y = -0.16;
         rightArm.add(rArmMesh);
 
-        const rBracer = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.18), leatherMat);
-        rBracer.position.y = -0.32;
-        rightArm.add(rBracer);
-
-        // Adaga Direita (Cabo + Guarda + Lâmina de Aço)
         const rDaggerGroup = new THREE.Group();
-        rDaggerGroup.position.set(0, -0.44, 0.16);
-        rDaggerGroup.rotation.x = Math.PI / 2.2;
+        rDaggerGroup.position.set(0, -0.34, 0.22);
+        rDaggerGroup.rotation.x = Math.PI / 2.1;
         rightArm.add(rDaggerGroup);
 
-        const rHilt = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.18, 6), leatherMat);
+        const rHilt = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.2, 6), leatherMat);
         rDaggerGroup.add(rHilt);
-        const rGuard = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 0.06), goldMat);
-        rGuard.position.y = 0.1;
+        const rGuard = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.08), goldMat);
+        rGuard.position.y = 0.11;
         rDaggerGroup.add(rGuard);
-        const rBlade = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.44, 0.11), bladeMat);
-        rBlade.position.y = 0.33;
+        const rBlade = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.52, 0.14), bladeMat);
+        rBlade.position.y = 0.38;
         rDaggerGroup.add(rBlade);
 
         const leftArm = new THREE.Group();
-        leftArm.position.set(-0.38, 0.94, 0.04);
+        leftArm.position.set(-0.42, 0.64, 0.04);
         g.add(leftArm);
 
-        const lArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.16), skinMat);
-        lArmMesh.position.y = -0.2;
-        lArmMesh.castShadow = true;
+        const lArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.4, 0.18), skinMat);
+        lArmMesh.position.y = -0.16;
         leftArm.add(lArmMesh);
 
-        const lBracer = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.18), leatherMat);
-        lBracer.position.y = -0.32;
-        leftArm.add(lBracer);
-
-        // Adaga Esquerda (Invertida estilo batedor furtivo)
         const lDaggerGroup = new THREE.Group();
-        lDaggerGroup.position.set(0, -0.44, 0.16);
-        lDaggerGroup.rotation.x = Math.PI / 2.2;
+        lDaggerGroup.position.set(0, -0.34, 0.22);
+        lDaggerGroup.rotation.x = Math.PI / 2.1;
         leftArm.add(lDaggerGroup);
 
-        const lHilt = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.18, 6), leatherMat);
+        const lHilt = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.2, 6), leatherMat);
         lDaggerGroup.add(lHilt);
-        const lGuard = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 0.06), goldMat);
-        lGuard.position.y = 0.1;
+        const lGuard = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.08), goldMat);
+        lGuard.position.y = 0.11;
         lDaggerGroup.add(lGuard);
-        const lBlade = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.44, 0.11), bladeMat);
-        lBlade.position.y = 0.33;
+        const lBlade = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.52, 0.14), bladeMat);
+        lBlade.position.y = 0.38;
         lDaggerGroup.add(lBlade);
 
         g.scale.set(scale, scale, scale);
@@ -2844,13 +2894,14 @@
           cf.innerFlame.scale.set(1, 0.85 + Math.cos(now * 0.02 + cf.phase) * 0.25, 1);
           cf.light.intensity = 1.0 + Math.sin(now * 0.018 + cf.phase) * 0.35;
         });
-        skyClouds.forEach((cl) => {
-          cl.angle += cl.speed * dt;
-          cl.group.position.x = Math.cos(cl.angle) * cl.radius;
-          cl.group.position.z = Math.sin(cl.angle) * cl.radius;
+        skyClouds.forEach((c) => {
+          if (!c.group.visible) return;
+          c.angle += dt * c.speed;
+          c.group.position.x = Math.cos(c.angle) * c.radius;
+          c.group.position.z = Math.sin(c.angle) * c.radius;
         });
 
-        // 3. Suavização do movimento e animações do Jogador 3D
+        // 3. Suavização do movimento e animações Idle Chibi do Jogador 3D
         if (player && playerGroup) {
           const targetWorld = gridToWorld(player.x, player.y);
           const dx = targetWorld.x - playerVisualPos.x;
@@ -2861,33 +2912,40 @@
             const step = Math.min(1, dt * 12);
             playerVisualPos.x += dx * step;
             playerVisualPos.z += dz * step;
-            walkBobPhase += dt * 16;
+            walkBobPhase += dt * 18;
+            const hopY = Math.abs(Math.sin(walkBobPhase)) * 0.14;
+            playerGroup.position.set(playerVisualPos.x, hopY, playerVisualPos.z);
             if (playerParts.leftLeg && playerParts.rightLeg) {
-              playerParts.leftLeg.rotation.x = Math.sin(walkBobPhase) * 0.55;
-              playerParts.rightLeg.rotation.x = -Math.sin(walkBobPhase) * 0.55;
+              playerParts.leftLeg.rotation.x = Math.sin(walkBobPhase) * 0.65;
+              playerParts.rightLeg.rotation.x = -Math.sin(walkBobPhase) * 0.65;
             }
           } else {
             playerVisualPos.x = targetWorld.x;
             playerVisualPos.z = targetWorld.z;
+            // Respiração/balanço Idle contínuo quando parado
+            const idleBounce = Math.abs(Math.sin(now * 0.0045)) * 0.05;
+            playerGroup.position.set(playerVisualPos.x, idleBounce, playerVisualPos.z);
+            if (playerParts.headGroup) {
+              playerParts.headGroup.rotation.z = Math.sin(now * 0.003) * 0.06;
+            }
             if (playerParts.leftLeg && playerParts.rightLeg) {
               playerParts.leftLeg.rotation.x *= 0.8;
               playerParts.rightLeg.rotation.x *= 0.8;
             }
           }
 
-          playerGroup.position.set(playerVisualPos.x, 0, playerVisualPos.z);
           playerGroup.rotation.y = player.facingAngle;
 
           if (attackAnimTimer > 0) {
             attackAnimTimer = Math.max(0, attackAnimTimer - dt);
             if (playerParts.rightArm) {
-              playerParts.rightArm.rotation.x = -Math.sin((attackAnimTimer / 0.28) * Math.PI) * 1.35;
+              playerParts.rightArm.rotation.x = -Math.sin((attackAnimTimer / 0.28) * Math.PI) * 1.45;
             }
           } else if (playerParts.rightArm) {
-            playerParts.rightArm.rotation.x = 0;
+            playerParts.rightArm.rotation.x = Math.sin(now * 0.0045) * 0.08;
           }
 
-          // Câmera orbital acompanhando o jogador
+          // Câmera aérea top-down acompanhando o jogador
           const horizDist = Math.cos(cameraPitch) * cameraDist;
           const camY = Math.sin(cameraPitch) * cameraDist;
           camera.position.set(
@@ -2895,7 +2953,7 @@
             camY,
             playerVisualPos.z + Math.cos(cameraYaw) * horizDist
           );
-          camera.lookAt(playerVisualPos.x, 0.9, playerVisualPos.z);
+          camera.lookAt(playerVisualPos.x, 0.6, playerVisualPos.z);
         }
 
         // 4. Anel de alvo & movimentação suave dos monstros / boneco
@@ -2922,25 +2980,28 @@
 
               entry.visualX += moveDx * Math.min(1, dt * 10);
               entry.visualZ += moveDz * Math.min(1, dt * 10);
-              entry.group.position.set(entry.visualX, 0, entry.visualZ);
+              const goblinBounce = moveDist > 0.03
+                ? Math.abs(Math.sin(now * 0.02)) * 0.14
+                : Math.abs(Math.sin(now * 0.005 + m.x)) * 0.055;
+              entry.group.position.set(entry.visualX, goblinBounce, entry.visualZ);
               entry.group.rotation.y = m.facingAngle;
 
               const parts = entry.group.userData.parts;
               if (parts) {
                 if (parts.bandanaTailL && parts.bandanaTailR) {
-                  const flutter = Math.sin(now * 0.012) * 0.16;
-                  parts.bandanaTailL.rotation.x = 0.38 + flutter;
-                  parts.bandanaTailR.rotation.x = 0.38 - flutter;
+                  const flutter = Math.sin(now * 0.014) * 0.2;
+                  parts.bandanaTailL.rotation.x = 0.4 + flutter;
+                  parts.bandanaTailR.rotation.x = 0.4 - flutter;
                 }
                 if (moveDist > 0.03) {
-                  const stride = Math.sin(now * 0.019) * 0.62;
+                  const stride = Math.sin(now * 0.02) * 0.68;
                   parts.leftLeg.rotation.x = stride;
                   parts.rightLeg.rotation.x = -stride;
-                  if (parts.headGroup) parts.headGroup.position.y = 1.26 + Math.abs(Math.cos(now * 0.019)) * 0.05;
+                  if (parts.headGroup) parts.headGroup.rotation.z = Math.sin(now * 0.02) * 0.08;
                 } else {
                   parts.leftLeg.rotation.x *= 0.8;
                   parts.rightLeg.rotation.x *= 0.8;
-                  if (parts.headGroup) parts.headGroup.position.y = 1.26 + Math.sin(now * 0.005) * 0.025;
+                  if (parts.headGroup) parts.headGroup.rotation.z = Math.sin(now * 0.004 + m.y) * 0.07;
                 }
 
                 if (m.atkAnim > 0) {
@@ -2949,8 +3010,9 @@
                   parts.rightArm.rotation.x = -swing * 1.45;
                   parts.leftArm.rotation.x = -swing * 1.15;
                 } else {
-                  parts.rightArm.rotation.x = 0;
-                  parts.leftArm.rotation.x = 0;
+                  const idleArm = Math.sin(now * 0.005 + m.x) * 0.1;
+                  parts.rightArm.rotation.x = idleArm;
+                  parts.leftArm.rotation.x = -idleArm;
                 }
               }
 
@@ -3006,8 +3068,8 @@
         triggerAttackSwing,
         addFloatingTag,
         rotateBy: (d) => { cameraYaw += d; },
-        zoomBy: (d) => { cameraDist = Math.max(9, Math.min(30, cameraDist + d)); },
-        resetCam: () => { cameraYaw = Math.PI * 0.25; cameraPitch = 0.86; cameraDist = 17.5; }
+        zoomBy: (d) => { cameraDist = Math.max(10, Math.min(32, cameraDist + d)); },
+        resetCam: () => { cameraYaw = 0; cameraPitch = 1.24; cameraDist = 19.5; }
       };
     })();
 
