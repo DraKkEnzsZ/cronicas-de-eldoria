@@ -1,0 +1,3730 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crônicas de Eldoria: Idle — RPG Dark Fantasy Online Grátis</title>
+
+  <!-- SEO & Google Search Indexing Meta Tags -->
+  <meta name="description" content="Jogue Crônicas de Eldoria: Idle gratuitamente no navegador. Um RPG Dark Fantasy em português com combate automático em tempo real, forja de equipamentos míticos, alquimia e ascensão." />
+  <meta name="keywords" content="RPG de navegador, RPG idle, jogo RPG online grátis, Crônicas de Eldoria, RPG dark fantasy, browser RPG português, jogo incremental" />
+  <meta name="author" content="Crônicas de Eldoria" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#07090e" />
+
+  <!-- Open Graph / Social Sharing Tags -->
+  <meta property="og:title" content="Crônicas de Eldoria: Idle — RPG Dark Fantasy de Navegador" />
+  <meta property="og:description" content="Enfrente chefes épicos, evolua atributos, forje armas míticas e prepare poções em tempo real direto no seu navegador, sem precisar baixar nada." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+
+  <!-- Twitter Card Tags -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Crônicas de Eldoria: Idle — RPG Dark Fantasy" />
+  <meta name="twitter:description" content="RPG incremental gratuito em português. Jogue direto no navegador no PC ou celular." />
+
+  <!-- Structured Data (JSON-LD) for Google Rich Results -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Crônicas de Eldoria: Idle",
+    "description": "RPG Dark Fantasy incremental gratuito de navegador com combate automático em tempo real, forja de equipamentos, alquimia com 3 caldeirões e sistema de ascensão.",
+    "genre": ["RPG", "Idle Game", "Dark Fantasy"],
+    "inLanguage": "pt-BR",
+    "playMode": "SinglePlayer",
+    "applicationCategory": "Game",
+    "operatingSystem": "Web Browser",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "BRL",
+      "availability": "https://schema.org/InStock"
+    }
+  }
+  </script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel (Dark Fantasy Headers) & Inter (Crisp UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            fantasy: ['Cinzel', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#080a0f',
+            slateDark: '#0e121a',
+            panel: '#141a24',
+            gold: {
+              DEFAULT: '#d4af37',
+              light: '#f3d06b',
+              dark: '#9c7c1c'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ===================================================================== */
+    /* BASE DARK FANTASY AESTHETIC & SCROLLBARS                              */
+    /* ===================================================================== */
+    body {
+      background-color: #07090e;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(212, 175, 55, 0.06) 0%, transparent 42%),
+        radial-gradient(circle at 88% 85%, rgba(124, 58, 237, 0.06) 0%, transparent 45%),
+        linear-gradient(180deg, #07090e 0%, #0b0f17 100%);
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0e14; }
+    ::-webkit-scrollbar-thumb { background: #283142; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+
+    /* Ornate RPG Panel Surface */
+    .rpg-panel {
+      background: linear-gradient(180deg, rgba(20, 26, 38, 0.93) 0%, rgba(12, 16, 24, 0.96) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.88), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(8px);
+    }
+
+    .rpg-gold-glow {
+      box-shadow: 0 0 26px rgba(212, 175, 55, 0.24);
+    }
+
+    /* ===================================================================== */
+    /* CHARACTER & MONSTER ANIMATIONS (BOBBING, LUNGE, FLASH, SPAWN/DISSOLVE)*/
+    /* ===================================================================== */
+    @keyframes idle-bob {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-4px) scale(1.025); }
+    }
+    .animate-idle-bob {
+      animation: idle-bob 2.5s ease-in-out infinite;
+    }
+    .animate-idle-bob-delayed {
+      animation: idle-bob 2.7s ease-in-out 0.6s infinite;
+    }
+
+    @keyframes lunge-right {
+      0%, 100% { transform: translateX(0) scale(1); }
+      38% { transform: translateX(18px) scale(1.08) rotate(3deg); }
+      65% { transform: translateX(6px) scale(1.02); }
+    }
+    @keyframes lunge-left {
+      0%, 100% { transform: translateX(0) scale(1); }
+      38% { transform: translateX(-18px) scale(1.08) rotate(-3deg); }
+      65% { transform: translateX(-6px) scale(1.02); }
+    }
+    .animate-lunge-right { animation: lunge-right 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    .animate-lunge-left { animation: lunge-left 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes shake-hit {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px) rotate(-1.5deg); }
+      40% { transform: translateX(7px) rotate(1.5deg); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake { animation: shake-hit 0.3s cubic-bezier(.36,.07,.19,.97) both; }
+
+    /* Screen Shake on Crits & Boss Hits */
+    @keyframes arena-screen-shake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-5px, 3px) rotate(-0.4deg); }
+      30% { transform: translate(5px, -3px) rotate(0.4deg); }
+      45% { transform: translate(-4px, -2px) rotate(-0.3deg); }
+      60% { transform: translate(4px, 2px) rotate(0.3deg); }
+      80% { transform: translate(-2px, 1px); }
+    }
+    .animate-screen-shake { animation: arena-screen-shake 0.34s ease-out; }
+
+    /* White/Red Impact Flash Overlay */
+    @keyframes hit-flash {
+      0% { opacity: 0.9; transform: scale(1.12); }
+      100% { opacity: 0; transform: scale(1); }
+    }
+    .animate-hit-flash { animation: hit-flash 0.26s ease-out forwards; }
+
+    /* Slash Arc Sweep Animation */
+    @keyframes slash-sweep {
+      0% { opacity: 0; transform: scale(0.55) rotate(-35deg); }
+      25% { opacity: 1; transform: scale(1.08) rotate(0deg); }
+      100% { opacity: 0; transform: scale(1.22) rotate(22deg); }
+    }
+    .animate-slash-sweep { animation: slash-sweep 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    /* Enemy Spawn & Defeat Dissolve */
+    @keyframes enemy-spawn {
+      0% { opacity: 0; transform: scale(0.6) translateY(-10px); filter: brightness(2); }
+      100% { opacity: 1; transform: scale(1) translateY(0); filter: brightness(1); }
+    }
+    .animate-enemy-spawn { animation: enemy-spawn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes enemy-dissolve {
+      0% { opacity: 1; transform: scale(1) translateY(0); filter: brightness(1.5) blur(0px); }
+      100% { opacity: 0; transform: scale(1.25) translateY(-16px); filter: brightness(2.5) blur(6px); }
+    }
+    .animate-enemy-dissolve { animation: enemy-dissolve 0.26s ease-in forwards; }
+
+    /* ===================================================================== */
+    /* BUFF AURAS & MOVING ARENA MIST                                        */
+    /* ===================================================================== */
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulse-aura {
+      0%, 100% { opacity: 0.55; transform: scale(0.96); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+    .aura-ring-spin { animation: spin-slow 7s linear infinite; }
+    .aura-ring-pulse { animation: pulse-aura 1.8s ease-in-out infinite; }
+
+    @keyframes heal-burst {
+      0% { opacity: 0.95; transform: scale(0.75); }
+      100% { opacity: 0; transform: scale(1.55); }
+    }
+    .animate-heal-burst { animation: heal-burst 0.55s ease-out forwards; }
+
+    @keyframes fog-drift {
+      0% { transform: translateX(-12%); }
+      50% { transform: translateX(12%); }
+      100% { transform: translateX(-12%); }
+    }
+    .arena-fog-layer {
+      animation: fog-drift 14s ease-in-out infinite;
+    }
+
+    /* ===================================================================== */
+    /* LIQUID SHIMMER PROGRESS BARS                                          */
+    /* ===================================================================== */
+    .bar-smooth { transition: width 0.1s linear; }
+    .bar-ease { transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+
+    .liquid-bar {
+      position: relative;
+      overflow: hidden;
+    }
+    .liquid-bar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.34) 50%,
+        transparent 100%
+      );
+      transform: translateX(-100%);
+      animation: liquid-shimmer 2.1s infinite linear;
+    }
+    @keyframes liquid-shimmer {
+      100% { transform: translateX(100%); }
+    }
+
+    /* ===================================================================== */
+    /* FLOATING COMBAT NUMBERS & LOOT POPUPS                                 */
+    /* ===================================================================== */
+    @keyframes float-up {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.8); }
+      18% { opacity: 1; transform: translate(-50%, -6px) scale(1.08); }
+      80% { opacity: 1; transform: translate(-50%, -36px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50px) scale(0.92); }
+    }
+    @keyframes float-crit {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.65); }
+      15% { opacity: 1; transform: translate(-50%, -10px) scale(1.32); }
+      35% { transform: translate(-50%, -18px) scale(1.12); }
+      85% { opacity: 1; transform: translate(-50%, -44px) scale(1.06); }
+      100% { opacity: 0; transform: translate(-50%, -58px) scale(0.95); }
+    }
+    .floating-number {
+      position: absolute;
+      left: 50%;
+      top: 16%;
+      pointer-events: none;
+      z-index: 40;
+      animation: float-up 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+      white-space: nowrap;
+    }
+    .floating-crit {
+      position: absolute;
+      left: 50%;
+      top: 12%;
+      pointer-events: none;
+      z-index: 45;
+      animation: float-crit 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      text-shadow: 0 0 12px rgba(245, 158, 11, 0.85), 0 2px 8px rgba(0, 0, 0, 0.98);
+      white-space: nowrap;
+    }
+
+    /* ===================================================================== */
+    /* STAGGERED CARDS, RARITY BORDERS, RESOURCE PULSE & FORGE SPARKS        */
+    /* ===================================================================== */
+    @keyframes card-stagger-in {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .stagger-card {
+      opacity: 0;
+      animation: card-stagger-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: calc(var(--stagger-idx, 0) * 45ms);
+    }
+
+    /* Glowing Animated Borders for Epic / Legendary / Mythic Gear */
+    @keyframes glow-epic {
+      0%, 100% { box-shadow: 0 0 10px rgba(168, 85, 247, 0.25), inset 0 0 8px rgba(168, 85, 247, 0.12); }
+      50% { box-shadow: 0 0 20px rgba(168, 85, 247, 0.55), inset 0 0 12px rgba(168, 85, 247, 0.24); }
+    }
+    @keyframes glow-legendary {
+      0%, 100% { box-shadow: 0 0 12px rgba(245, 158, 11, 0.32), inset 0 0 10px rgba(245, 158, 11, 0.16); }
+      50% { box-shadow: 0 0 24px rgba(251, 191, 36, 0.68), inset 0 0 15px rgba(251, 191, 36, 0.28); }
+    }
+    @keyframes glow-mythic {
+      0%, 100% { box-shadow: 0 0 14px rgba(244, 63, 94, 0.42), 0 0 24px rgba(212, 175, 55, 0.25); }
+      50% { box-shadow: 0 0 28px rgba(244, 63, 94, 0.8), 0 0 36px rgba(251, 191, 36, 0.48); }
+    }
+    .rarity-anim-epico { animation: glow-epic 2.4s ease-in-out infinite; }
+    .rarity-anim-lendario { animation: glow-legendary 2.1s ease-in-out infinite; }
+    .rarity-anim-mitico { animation: glow-mythic 1.8s ease-in-out infinite; }
+
+    /* Resource Counter Pop Pulse */
+    @keyframes resource-pop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.26); filter: brightness(1.4); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+    .resource-pulse {
+      display: inline-block;
+      animation: resource-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Forge Sparks Particle Animation */
+    @keyframes forge-spark-fly {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(0.2); }
+    }
+    .forge-spark {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 30;
+      animation: forge-spark-fly 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Alchemy Cauldron Bubbling */
+    @keyframes bubble-rise {
+      0% { transform: translateY(4px) scale(0.6); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateY(-8px) scale(1.1); opacity: 0; }
+    }
+    .cauldron-bubble-1 { animation: bubble-rise 1.4s ease-in infinite; }
+    .cauldron-bubble-2 { animation: bubble-rise 1.7s ease-in 0.5s infinite; }
+    .cauldron-bubble-3 { animation: bubble-rise 1.2s ease-in 0.9s infinite; }
+
+    /* Toast Slide-In */
+    @keyframes toast-slide-in {
+      from { opacity: 0; transform: translateX(24px) scale(0.95); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    .animate-toast-in { animation: toast-slide-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fade-in 0.25s ease-out forwards; }
+
+    /* ===================================================================== */
+    /* FX OFF MODE (ACCESSIBILITY & BATTERY SAVER)                           */
+    /* ===================================================================== */
+    body.fx-off .animate-idle-bob,
+    body.fx-off .animate-idle-bob-delayed,
+    body.fx-off .aura-ring-spin,
+    body.fx-off .aura-ring-pulse,
+    body.fx-off .arena-fog-layer,
+    body.fx-off .liquid-bar::after,
+    body.fx-off .rarity-anim-epico,
+    body.fx-off .rarity-anim-lendario,
+    body.fx-off .rarity-anim-mitico,
+    body.fx-off .cauldron-bubble-1,
+    body.fx-off .cauldron-bubble-2,
+    body.fx-off .cauldron-bubble-3 {
+      animation: none !important;
+    }
+    body.fx-off .stagger-card {
+      opacity: 1 !important;
+      animation: none !important;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200 scroll-smooth">
+
+  <!-- ===================================================================== -->
+  <!-- AMBIENT BIOME PARTICLE CANVAS (EMBERS, MYSTIC SPORES, ANCIENT RUNES)  -->
+  <!-- ===================================================================== -->
+  <canvas id="bg-particles-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+  <!-- ===================================================================== -->
+  <!-- WEBSITE TOP NAVIGATION BAR (PORTAL HEADER)                            -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-[#080b11]/95 backdrop-blur-md border-b border-amber-500/20">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4" aria-label="Navegação Principal">
+      <!-- Site Brand Logo -->
+      <a href="#inicio" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/25 to-amber-900/40 border border-amber-400/50 flex items-center justify-center shadow-inner group-hover:border-amber-300 transition">
+          <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L15 8L21 6L19 17H5L3 6L9 8L12 2Z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 20H19" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-fantasy text-base sm:text-lg font-extrabold tracking-wider text-amber-300 block leading-none">
+            CRÔNICAS DE ELDORIA
+          </span>
+          <span class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold block mt-0.5">
+            Portal Oficial • RPG de Navegador
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Site Navigation Links -->
+      <div class="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-300">
+        <a href="#inicio" class="hover:text-amber-300 transition">Início</a>
+        <a href="#jogar" class="hover:text-amber-300 transition">Jogar Online</a>
+        <a href="#sistemas" class="hover:text-amber-300 transition">Sistemas</a>
+        <a href="#bestiario" class="hover:text-amber-300 transition">Bestiário</a>
+        <a href="#atualizacoes" class="hover:text-amber-300 transition">Atualizações</a>
+        <a href="#faq" class="hover:text-amber-300 transition">FAQ</a>
+      </div>
+
+      <!-- Website Action Buttons -->
+      <div class="flex items-center gap-2">
+        <button onclick="shareWebsite()" title="Copiar endereço do site"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold transition">
+          <span>🔗</span>
+          <span>Compartilhar</span>
+        </button>
+
+        <button onclick="scrollToGame()"
+          class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-fantasy font-extrabold text-xs tracking-wide shadow-lg shadow-amber-950/50 transition active:scale-95">
+          ⚔️ JOGAR AGORA
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button onclick="toggleMobileMenu()" aria-label="Abrir menu"
+          class="lg:hidden p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 hover:text-amber-300 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav-menu" class="hidden lg:hidden border-t border-slate-800 bg-[#0b0e15] px-4 py-3 space-y-2 text-xs font-semibold">
+      <a href="#inicio" onclick="toggleMobileMenu()" class="block py-2 text-slate-200 hover:text-amber-300">🏠 Início</a>
+      <a href="#jogar" onclick="toggleMobileMenu()" class="block py-2 text-amber-300">⚔️ Jogar Online</a>
+      <a href="#sistemas" onclick="toggleMobileMenu()" class="block py-2 text-slate-200 hover:text-amber-300">🛡️ Sistemas do RPG</a>
+      <a href="#bestiario" onclick="toggleMobileMenu()" class="block py-2 text-slate-200 hover:text-amber-300">🐉 Bestiário & Reinos</a>
+      <a href="#atualizacoes" onclick="toggleMobileMenu()" class="block py-2 text-slate-200 hover:text-amber-300">📜 Atualizações</a>
+      <a href="#faq" onclick="toggleMobileMenu()" class="block py-2 text-slate-200 hover:text-amber-300">❓ Perguntas Frequentes</a>
+      <button onclick="shareWebsite(); toggleMobileMenu();" class="w-full mt-2 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 text-center">
+        🔗 Copiar Link do Site
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WEBSITE CONTENT                                                  -->
+  <!-- ===================================================================== -->
+  <div class="relative z-10">
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: HERO BANNER & LIVE PLAYER SUMMARY                        -->
+    <!-- =================================================================== -->
+    <section id="inicio" class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-6 sm:pt-12 sm:pb-10">
+      <div class="rpg-panel rounded-3xl p-6 sm:p-10 border-amber-400/30 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-amber-500/10 via-transparent to-purple-950/25 pointer-events-none"></div>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Left Copy -->
+          <div class="lg:col-span-7 space-y-4 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-bold">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <span>Online no Navegador • Versão 2.4 • 100% Gratuito</span>
+            </div>
+
+            <h1 class="font-fantasy text-3xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-300 leading-tight">
+              Crônicas de Eldoria: Idle
+            </h1>
+
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+              Bem-vindo ao portal oficial de <strong>Crônicas de Eldoria: Idle</strong>. Um RPG Dark Fantasy incremental em português onde seu herói combate continuamente, forja equipamentos míticos, destila poções alquímicas e ascende aos planos eternos direto no seu navegador.
+            </p>
+
+            <div class="pt-1 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+              <button onclick="scrollToGame()"
+                class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-400 hover:from-amber-500 hover:to-yellow-300 text-slate-950 font-fantasy font-extrabold text-xs sm:text-sm tracking-wider shadow-xl shadow-amber-950/60 transition transform hover:scale-[1.02] active:scale-95">
+                ⚔️ JOGAR DIRETO NA PÁGINA
+              </button>
+              <a href="#bestiario"
+                class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-xs sm:text-sm transition text-center">
+                🐉 Explorar Bestiário
+              </a>
+            </div>
+
+            <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-2 text-[11px] text-slate-400">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-800">✅ Sem Instalação</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-800">💾 Auto-Save Local</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-800">📱 Responsivo (PC & Mobile)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-800">⏳ Progresso Offline</span>
+            </div>
+          </div>
+
+          <!-- Right Live Adventurer Profile Card -->
+          <aside class="lg:col-span-5 bg-slate-950/85 border border-amber-500/25 rounded-2xl p-5 space-y-4 shadow-xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-xl">
+                  🛡️
+                </div>
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider text-amber-300 font-bold block">Perfil do Aventureiro</span>
+                  <h2 class="font-fantasy font-bold text-sm text-slate-100">Paladino de Eldoria</h2>
+                </div>
+              </div>
+              <span id="hero-card-level" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold">
+                Nível 1
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+                <span class="text-slate-400 text-[10px] block">🗺️ Estágio Atual</span>
+                <strong id="hero-card-stage" class="text-slate-100 text-sm">Estágio 1</strong>
+              </div>
+              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+                <span class="text-slate-400 text-[10px] block">⚔️ Poder (DPS)</span>
+                <strong id="hero-card-dps" class="text-amber-300 text-sm">10</strong>
+              </div>
+              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+                <span class="text-slate-400 text-[10px] block">🏆 Recorde</span>
+                <strong id="hero-card-maxstage" class="text-emerald-300 text-sm">Estágio 1</strong>
+              </div>
+              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+                <span class="text-slate-400 text-[10px] block">🔮 Almas Ancestrais</span>
+                <strong id="hero-card-souls" class="text-purple-300 text-sm">0</strong>
+              </div>
+            </div>
+
+            <button onclick="scrollToGame()"
+              class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/30 text-amber-300 font-bold text-xs transition">
+              Continuar Sessão Abaixo &darr;
+            </button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: EMBEDDED INTERACTIVE WEB GAME FRAME                      -->
+    <!-- =================================================================== -->
+    <section id="jogar" class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+      <div id="game-window-frame" class="rounded-3xl border-2 border-amber-500/35 bg-[#090c13]/95 shadow-2xl overflow-hidden transition-all duration-300">
+
+        <!-- Embedded Game Frame Top HUD Bar -->
+        <div class="bg-[#0b0f18] border-b border-amber-500/25 px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
+          <!-- Session & Biome Status -->
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span class="font-fantasy text-xs sm:text-sm font-bold text-amber-300 tracking-wide">
+              ARENA DE ELDORIA
+            </span>
+            <span id="hdr-biome-badge" class="hidden md:inline-block text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold transition-colors duration-500">
+              🌲 Floresta Sombria
+            </span>
+          </div>
+
+          <!-- Global Currencies Pill Bar -->
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-slate-950/90 border border-slate-800 px-3 py-1.5 rounded-xl text-xs shadow-inner">
+            <div class="flex items-center gap-1.5" title="Ouro">
+              <span>🪙</span>
+              <span id="hdr-gold" class="font-bold text-amber-300">0</span>
+            </div>
+            <span class="text-slate-700">|</span>
+            <div class="flex items-center gap-1.5" title="Fragmentos de Forja">
+              <span>💠</span>
+              <span id="hdr-shards" class="font-bold text-sky-300">0</span>
+            </div>
+            <span class="text-slate-700">|</span>
+            <div class="flex items-center gap-1.5" title="Ervas Místicas">
+              <span>🌿</span>
+              <span id="hdr-herbs" class="font-bold text-emerald-300">0</span>
+            </div>
+            <span class="text-slate-700">|</span>
+            <div class="flex items-center gap-1.5" title="Almas Ancestrais (Prestígio)">
+              <span>🔮</span>
+              <span id="hdr-souls" class="font-bold text-purple-300">0</span>
+            </div>
+          </div>
+
+          <!-- Game Frame Controls: FX, SFX, Save, Theater Mode, Reset -->
+          <div class="flex items-center gap-1.5">
+            <button id="btn-toggle-fx" onclick="toggleFX()" title="Ativar/Desativar Partículas e Animações"
+              class="px-2.5 py-1.5 rounded-xl bg-purple-950/70 hover:bg-purple-900/80 border border-purple-500/35 text-purple-200 transition flex items-center gap-1 text-xs font-bold">
+              <span id="fx-icon">✨</span>
+              <span id="fx-label">FX ON</span>
+            </button>
+
+            <button id="btn-toggle-sound" onclick="toggleSound()" title="Ativar/Desativar Efeitos Sonoros"
+              class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-amber-300 transition flex items-center gap-1 text-xs font-bold">
+              <span id="sound-icon">🔊</span>
+              <span id="sound-label">SFX ON</span>
+            </button>
+
+            <button onclick="manualSaveGame()" title="Salvar Progresso Agora"
+              class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-500/30 text-emerald-300 transition flex items-center gap-1 text-xs font-semibold">
+              <span>💾</span>
+              <span class="hidden xl:inline">Salvar</span>
+            </button>
+
+            <button id="btn-theater-mode" onclick="toggleTheaterMode()" title="Expandir ou Restaurar Janela do Jogo"
+              class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/45 text-amber-200 transition flex items-center gap-1 text-xs font-bold">
+              <span id="theater-icon">⛶</span>
+              <span id="theater-label" class="hidden sm:inline">Tela Cheia</span>
+            </button>
+
+            <button onclick="openResetModal()" title="Apagar Save e Reiniciar"
+              class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-red-950/60 hover:bg-red-900/70 border border-red-500/30 text-red-300 transition flex items-center gap-1 text-xs font-semibold">
+              <span>↺</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- MAIN TWO-COLUMN IDLE DASHBOARD INSIDE GAME FRAME -->
+        <main id="game-dashboard" class="p-3 sm:p-5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- ============================================================= -->
+            <!-- LEFT COLUMN (5 Cols): ANIMATED COMBAT ARENA (ALWAYS VISIBLE)  -->
+            <!-- ============================================================= -->
+            <section class="lg:col-span-5 space-y-4">
+
+              <!-- 1. STAGE & WAVE PROGRESSION CARD -->
+              <div class="rpg-panel rounded-2xl p-4">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <button id="btn-stage-prev" onclick="changeStage(-1)"
+                    class="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none border border-slate-700 text-xs font-bold text-slate-200 transition active:scale-95">
+                    &lt; Ant.
+                  </button>
+
+                  <div class="text-center min-w-0 flex-1">
+                    <div class="flex items-center justify-center gap-1.5">
+                      <span id="ui-biome-icon" class="text-sm">🌲</span>
+                      <h2 id="ui-stage-title" class="font-fantasy text-sm sm:text-base font-bold text-slate-100 truncate">
+                        Estágio 1 — Floresta Sombria
+                      </h2>
+                    </div>
+                    <p id="ui-wave-subtitle" class="text-xs text-amber-300 font-semibold mt-0.5">
+                      Onda 1 / 5
+                    </p>
+                  </div>
+
+                  <button id="btn-stage-next" onclick="changeStage(1)"
+                    class="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none border border-slate-700 text-xs font-bold text-slate-200 transition active:scale-95">
+                    Próx. &gt;
+                  </button>
+                </div>
+
+                <!-- Wave Progress Pips -->
+                <div id="ui-wave-pips" class="flex items-center justify-center gap-1.5 my-2.5"></div>
+
+                <!-- Auto-Advance Toggle -->
+                <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                  <span class="text-slate-400">Avançar estágio após Chefe</span>
+                  <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                    <input id="chk-auto-advance" type="checkbox" checked onchange="toggleAutoAdvance()"
+                      class="w-4 h-4 rounded accent-amber-500 cursor-pointer">
+                    <span class="font-bold text-amber-300">Auto-Avanço</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- 2. ANIMATED COMBAT ARENA CARD -->
+              <div id="battle-arena-box" class="rpg-panel rounded-2xl p-4 relative overflow-hidden">
+                <!-- Dynamic Biome Background Gradient & Silhouette -->
+                <div id="arena-biome-bg" class="absolute inset-0 bg-gradient-to-b from-emerald-950/65 via-[#0b1316] to-slate-950 pointer-events-none transition-all duration-700"></div>
+                <div id="arena-fog" class="arena-fog-layer absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse at center, rgba(16,185,129,0.14) 0%, transparent 70%);"></div>
+                <div id="arena-biome-silhouette" class="absolute inset-x-0 bottom-0 h-20 opacity-35 pointer-events-none"></div>
+
+                <div class="relative z-10 space-y-3">
+                  <!-- Boss 30s Countdown Bar (Visible on Wave 5) -->
+                  <div id="ui-boss-timer-box" class="hidden bg-red-950/85 border border-red-500/45 rounded-xl px-3 py-2">
+                    <div class="flex items-center justify-between text-xs font-bold text-red-200 mb-1">
+                      <span>⏳ TEMPO DO CHEFE</span>
+                      <span id="ui-boss-timer-text">30.0s</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                      <div id="ui-boss-timer-bar" class="bar-smooth liquid-bar h-full bg-gradient-to-r from-red-600 to-amber-400" style="width: 100%"></div>
+                    </div>
+                  </div>
+
+                  <!-- Combatants Grid: Hero vs Monster -->
+                  <div class="grid grid-cols-2 gap-3 items-stretch">
+                    <!-- HERO CARD -->
+                    <div id="hero-arena-card" class="relative bg-slate-950/80 border border-sky-500/30 rounded-2xl p-3 flex flex-col justify-between overflow-hidden">
+                      <!-- Hit Flash Overlay -->
+                      <div id="hero-hit-flash" class="hidden absolute inset-0 bg-red-500/35 pointer-events-none z-30"></div>
+                      <!-- Slash Arc SVG -->
+                      <svg id="hero-slash-fx" viewBox="0 0 100 100" class="hidden absolute inset-0 w-full h-full pointer-events-none z-30">
+                        <path d="M80 18 Q28 48 20 84" fill="none" stroke="#f87171" stroke-width="5" stroke-linecap="round" />
+                      </svg>
+
+                      <div class="flex items-center justify-between text-[11px] mb-1">
+                        <span class="font-bold text-sky-300 truncate">Paladino</span>
+                        <span id="ui-hero-lvl" class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-sky-200 font-extrabold">Nv. 1</span>
+                      </div>
+
+                      <!-- Hero Sprite + Buff Auras -->
+                      <div class="relative w-20 h-20 mx-auto my-2 flex items-center justify-center">
+                        <!-- Furia Aura -->
+                        <div id="aura-furia" class="hidden absolute inset-0 rounded-full border-2 border-dashed border-rose-500/80 aura-ring-spin"></div>
+                        <!-- Rapidez Aura -->
+                        <div id="aura-rapidez" class="hidden absolute inset-1 rounded-full border border-sky-400/80 aura-ring-pulse"></div>
+                        <!-- Fortuna Aura -->
+                        <div id="aura-fortuna" class="hidden absolute inset-2 rounded-full border border-amber-400/75 aura-ring-spin"></div>
+                        <!-- Heal Burst -->
+                        <div id="aura-heal-burst" class="hidden absolute inset-0 rounded-full bg-emerald-400/35 border-2 border-emerald-300"></div>
+
+                        <div id="hero-sprite-wrap" class="animate-idle-bob relative z-10 w-16 h-16 rounded-2xl bg-gradient-to-b from-sky-900/50 to-slate-900 border border-sky-400/40 flex items-center justify-center shadow-lg">
+                          <svg viewBox="0 0 64 64" class="w-11 h-11 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.4">
+                            <path d="M32 10L46 18V32C46 42 39 50 32 54C25 50 18 42 18 32V18L32 10Z" fill="rgba(56,189,248,0.18)" />
+                            <path d="M32 18V44M23 28H41" stroke="#38bdf8" stroke-linecap="round" />
+                          </svg>
+                        </div>
+                      </div>
+
+                      <!-- Hero HP & Attack Speed Bars -->
+                      <div class="space-y-1.5 text-[10px]">
+                        <div>
+                          <div class="flex justify-between text-slate-300 font-semibold mb-0.5">
+                            <span>HP</span>
+                            <span id="ui-hero-hp-text">120/120</span>
+                          </div>
+                          <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                            <div id="ui-hero-hp-bar" class="bar-ease liquid-bar h-full bg-gradient-to-r from-emerald-600 to-emerald-400" style="width: 100%"></div>
+                          </div>
+                        </div>
+                        <div>
+                          <div class="flex justify-between text-slate-400 mb-0.5">
+                            <span>Ataque</span>
+                            <span id="ui-hero-aspd-mini">1.00/s</span>
+                          </div>
+                          <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                            <div id="ui-hero-atk-bar" class="bar-smooth h-full bg-sky-400" style="width: 0%"></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- ENEMY CARD -->
+                    <div id="enemy-arena-card" class="relative bg-slate-950/80 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between overflow-hidden transition-all">
+                      <!-- Hit Flash Overlay -->
+                      <div id="enemy-hit-flash" class="hidden absolute inset-0 bg-amber-300/35 pointer-events-none z-30"></div>
+                      <!-- Slash Arc SVG -->
+                      <svg id="enemy-slash-fx" viewBox="0 0 100 100" class="hidden absolute inset-0 w-full h-full pointer-events-none z-30">
+                        <path d="M20 18 Q72 48 80 84" fill="none" stroke="#facc15" stroke-width="4.5" stroke-linecap="round" />
+                      </svg>
+
+                      <div class="flex items-center justify-between gap-1 text-[11px] mb-1">
+                        <span id="ui-enemy-name" class="font-bold text-rose-300 truncate">Slime Corrompido</span>
+                        <span id="ui-boss-badge" class="hidden px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[9px] shrink-0">CHEFE</span>
+                      </div>
+
+                      <!-- Enemy Sprite -->
+                      <div class="relative w-20 h-20 mx-auto my-2 flex items-center justify-center">
+                        <div id="enemy-sprite-wrap" class="animate-idle-bob-delayed relative z-10 w-16 h-16 rounded-2xl bg-slate-900/90 border border-slate-700/80 flex items-center justify-center shadow-lg">
+                          <div id="ui-enemy-svg"></div>
+                        </div>
+                      </div>
+
+                      <!-- Enemy HP & Attack Speed Bars -->
+                      <div class="space-y-1.5 text-[10px]">
+                        <div>
+                          <div class="flex justify-between text-slate-300 font-semibold mb-0.5">
+                            <span>HP</span>
+                            <span id="ui-enemy-hp-text">35/35</span>
+                          </div>
+                          <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                            <div id="ui-enemy-hp-bar" class="bar-ease liquid-bar h-full bg-gradient-to-r from-rose-600 to-red-400" style="width: 100%"></div>
+                          </div>
+                        </div>
+                        <div>
+                          <div class="flex justify-between text-slate-400 mb-0.5">
+                            <span>Dano</span>
+                            <span id="ui-enemy-atk-mini">5 Dano</span>
+                          </div>
+                          <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                            <div id="ui-enemy-atk-bar" class="bar-smooth h-full bg-rose-400" style="width: 0%"></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Active Buffs Strip -->
+                  <div id="ui-active-buffs" class="flex flex-wrap gap-1.5 min-h-[22px]"></div>
+
+                  <!-- 3 Tactical Active Skills + Auto-Skills Toggle -->
+                  <div class="pt-2 border-t border-slate-800/80 space-y-2">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="font-bold text-slate-300">Habilidades Ativas</span>
+                      <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                        <input id="chk-auto-skills" type="checkbox" checked onchange="toggleAutoSkills()"
+                          class="w-4 h-4 rounded accent-amber-500 cursor-pointer">
+                        <span class="font-bold text-amber-300">Auto-Habilidades</span>
+                      </label>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                      <button onclick="triggerSkill(0)" class="relative overflow-hidden rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/35 p-2 text-center transition active:scale-95">
+                        <span class="text-base block">⚔️</span>
+                        <span class="text-[11px] font-bold text-amber-300 block truncate">Golpe 260%</span>
+                        <div id="cd-overlay-0" class="hidden absolute inset-0 bg-slate-950/85 flex items-center justify-center text-xs font-extrabold text-amber-300">8.0s</div>
+                      </button>
+
+                      <button onclick="triggerSkill(1)" class="relative overflow-hidden rounded-xl bg-slate-900 hover:bg-slate-800 border border-rose-500/35 p-2 text-center transition active:scale-95">
+                        <span class="text-base block">🔥</span>
+                        <span class="text-[11px] font-bold text-rose-300 block truncate">Fúria 6s</span>
+                        <div id="cd-overlay-1" class="hidden absolute inset-0 bg-slate-950/85 flex items-center justify-center text-xs font-extrabold text-rose-300">18.0s</div>
+                      </button>
+
+                      <button onclick="triggerSkill(2)" class="relative overflow-hidden rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/35 p-2 text-center transition active:scale-95">
+                        <span class="text-base block">💚</span>
+                        <span class="text-[11px] font-bold text-emerald-300 block truncate">Cura 35%</span>
+                        <div id="cd-overlay-2" class="hidden absolute inset-0 bg-slate-950/85 flex items-center justify-center text-xs font-extrabold text-emerald-300">14.0s</div>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. HERO XP & COMBAT ATTRIBUTES SUMMARY -->
+              <div class="rpg-panel rounded-2xl p-4 space-y-3">
+                <div>
+                  <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="font-bold text-purple-300">✨ Nível <span id="ui-xp-lvl">1</span></span>
+                    <span id="ui-xp-text" class="text-slate-400">0 / 50 XP (0%)</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                    <div id="ui-xp-bar" class="bar-ease liquid-bar h-full bg-gradient-to-r from-purple-600 to-fuchsia-400" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2 text-xs pt-1">
+                  <div class="bg-slate-950/80 border border-slate-800/90 rounded-xl px-2.5 py-2 flex justify-between">
+                    <span class="text-slate-400">DPS Médio</span>
+                    <strong id="stat-dps" class="text-amber-300">10</strong>
+                  </div>
+                  <div class="bg-slate-950/80 border border-slate-800/90 rounded-xl px-2.5 py-2 flex justify-between">
+                    <span class="text-slate-400">Ataque</span>
+                    <strong id="stat-atk" class="text-slate-100">15</strong>
+                  </div>
+                  <div class="bg-slate-950/80 border border-slate-800/90 rounded-xl px-2.5 py-2 flex justify-between">
+                    <span class="text-slate-400">Vel. Ataque</span>
+                    <strong id="stat-aspd" class="text-sky-300">1.00/s</strong>
+                  </div>
+                  <div class="bg-slate-950/80 border border-slate-800/90 rounded-xl px-2.5 py-2 flex justify-between">
+                    <span class="text-slate-400">Chance Crít</span>
+                    <strong id="stat-crit-chance" class="text-amber-300">6.5%</strong>
+                  </div>
+                  <div class="bg-slate-950/80 border border-slate-800/90 rounded-xl px-2.5 py-2 flex justify-between">
+                    <span class="text-slate-400">Dano Crít</span>
+                    <strong id="stat-crit-dmg" class="text-rose-300">155%</strong>
+                  </div>
+                  <div class="bg-slate-950/80 border border-slate-800/90 rounded-xl px-2.5 py-2 flex justify-between">
+                    <span class="text-slate-400">Def (Esq)</span>
+                    <strong id="stat-def" class="text-slate-200">5 (3%)</strong>
+                  </div>
+                  <div class="col-span-2 bg-slate-950/80 border border-slate-800/90 rounded-xl px-2.5 py-2 flex justify-between">
+                    <span class="text-slate-400">Regeneração HP</span>
+                    <strong id="stat-regen" class="text-emerald-300">+2,5/s</strong>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- RIGHT COLUMN (7 Cols): 4-TAB PROGRESSION DASHBOARD            -->
+            <!-- ============================================================= -->
+            <section class="lg:col-span-7 space-y-4">
+              <!-- Sliding Navigation Tabs -->
+              <div class="rpg-panel rounded-2xl p-1.5 relative">
+                <div class="relative grid grid-cols-4">
+                  <div id="tab-slider" class="absolute inset-y-0 left-0 w-1/4 rounded-xl bg-amber-500/15 border border-amber-400/45 transition-transform duration-300 pointer-events-none"></div>
+
+                  <button id="tab-btn-training" onclick="switchTab('training')"
+                    class="relative z-10 py-2.5 px-2 rounded-xl text-xs font-extrabold text-amber-300 bg-slate-900/60 transition flex items-center justify-center gap-1.5">
+                    <span>💪</span>
+                    <span>Treino</span>
+                  </button>
+
+                  <button id="tab-btn-equipment" onclick="switchTab('equipment')"
+                    class="relative z-10 py-2.5 px-2 rounded-xl text-xs font-extrabold text-slate-400 hover:text-slate-200 transition flex items-center justify-center gap-1.5">
+                    <span>⚔️</span>
+                    <span>Forja</span>
+                    <span id="badge-inv-count" class="px-1.5 py-0.2 rounded-full bg-slate-800 text-[10px] text-amber-300">0</span>
+                  </button>
+
+                  <button id="tab-btn-alchemy" onclick="switchTab('alchemy')"
+                    class="relative z-10 py-2.5 px-2 rounded-xl text-xs font-extrabold text-slate-400 hover:text-slate-200 transition flex items-center justify-center gap-1.5">
+                    <span>⚗️</span>
+                    <span>Alquimia</span>
+                  </button>
+
+                  <button id="tab-btn-ascension" onclick="switchTab('ascension')"
+                    class="relative z-10 py-2.5 px-2 rounded-xl text-xs font-extrabold text-slate-400 hover:text-slate-200 transition flex items-center justify-center gap-1.5">
+                    <span>🔮</span>
+                    <span>Ascensão</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- TAB 1: TRAINING UPGRADES -->
+              <div id="tab-panel-training" class="rpg-panel rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                  <div>
+                    <h3 class="font-fantasy font-bold text-base text-amber-300">Treinamento de Atributos</h3>
+                    <p class="text-xs text-slate-400">A cada 25 níveis, o atributo recebe um multiplicador permanente de 1.5x.</p>
+                  </div>
+
+                  <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                    <button id="mult-btn-1" onclick="setBuyMultiplier(1)" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 transition">1x</button>
+                    <button id="mult-btn-10" onclick="setBuyMultiplier(10)" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition">10x</button>
+                    <button id="mult-btn-100" onclick="setBuyMultiplier(100)" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition">100x</button>
+                    <button id="mult-btn-MAX" onclick="setBuyMultiplier('MAX')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition">MAX</button>
+                  </div>
+                </div>
+
+                <div id="ui-training-list" class="space-y-2.5"></div>
+              </div>
+
+              <!-- TAB 2: EQUIPMENT & FORGE -->
+              <div id="tab-panel-equipment" class="hidden rpg-panel rounded-2xl p-4 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                  <div>
+                    <h3 class="font-fantasy font-bold text-base text-amber-300">Equipamentos & Forja</h3>
+                    <p class="text-xs text-slate-400">Refine cada slot permanentemente com 💠 <strong id="tab-shards-count" class="text-sky-300">0</strong> Fragmentos.</p>
+                  </div>
+
+                  <label class="inline-flex items-center gap-2 text-xs cursor-pointer select-none bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800">
+                    <input id="chk-auto-dismantle" type="checkbox" onchange="toggleAutoDismantle()" class="w-4 h-4 rounded accent-sky-500 cursor-pointer">
+                    <span class="font-semibold text-sky-300">Auto-Desmontar Inferiores</span>
+                  </label>
+                </div>
+
+                <!-- 4 Equipped Slots -->
+                <div id="ui-equipped-slots" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+                <!-- Bag Actions & Inventory -->
+                <div class="pt-2 border-t border-slate-800 space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-slate-300">Mochila (Máx. 30 itens)</span>
+                    <div class="flex items-center gap-2">
+                      <button onclick="equipBestGear()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition active:scale-95">
+                        ⚡ Equipar Melhores
+                      </button>
+                      <button onclick="dismantleAllBag()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-300 font-bold text-xs transition active:scale-95">
+                        💠 Desmontar Tudo
+                      </button>
+                    </div>
+                  </div>
+
+                  <div id="ui-inventory-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[340px] overflow-y-auto pr-1"></div>
+                </div>
+              </div>
+
+              <!-- TAB 3: ALCHEMY -->
+              <div id="tab-panel-alchemy" class="hidden rpg-panel rounded-2xl p-4 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                  <div>
+                    <h3 class="font-fantasy font-bold text-base text-emerald-300">Laboratório de Alquimia</h3>
+                    <p class="text-xs text-slate-400">Ervas Místicas disponíveis: 🌿 <strong id="tab-herbs-count" class="text-emerald-300">0</strong></p>
+                  </div>
+
+                  <label class="inline-flex items-center gap-2 text-xs cursor-pointer select-none bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800">
+                    <input id="chk-auto-drink" type="checkbox" checked onchange="toggleAutoDrink()" class="w-4 h-4 rounded accent-emerald-500 cursor-pointer">
+                    <span class="font-semibold text-emerald-300">Auto-Beber Poções</span>
+                  </label>
+                </div>
+
+                <!-- 3 Simultaneous Brewing Queues -->
+                <div>
+                  <span class="text-xs font-bold text-slate-300 block mb-2">3 Caldeirões Simultâneos</span>
+                  <div id="ui-alchemy-queues" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+                </div>
+
+                <!-- Potion Recipes -->
+                <div class="pt-2 border-t border-slate-800">
+                  <span class="text-xs font-bold text-slate-300 block mb-2">Receitas Alquímicas</span>
+                  <div id="ui-alchemy-recipes" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+                </div>
+              </div>
+
+              <!-- TAB 4: ASCENSION -->
+              <div id="tab-panel-ascension" class="hidden rpg-panel rounded-2xl p-4 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <div>
+                    <h3 class="font-fantasy font-bold text-base text-purple-300">Ascensão & Relíquias Eternas</h3>
+                    <p class="text-xs text-slate-400">Almas Ancestrais acumuladas: 🔮 <strong id="tab-souls-count" class="text-purple-300">0</strong></p>
+                  </div>
+                </div>
+
+                <div id="ui-ascension-banner" class="bg-purple-950/30 border border-purple-500/35 rounded-2xl p-4"></div>
+
+                <div>
+                  <span class="text-xs font-bold text-slate-300 block mb-2">Relíquias Permanentes</span>
+                  <div id="ui-relics-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                </div>
+              </div>
+            </section>
+
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 3: GAME SYSTEMS OVERVIEW                                    -->
+    <!-- =================================================================== -->
+    <section id="sistemas" class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+      <div class="text-center max-w-2xl mx-auto">
+        <span class="text-[11px] uppercase tracking-widest text-amber-300 font-bold">Mecânicas & Progressão</span>
+        <h2 class="font-fantasy text-2xl sm:text-3xl font-bold text-slate-100 mt-1">Como Funciona o RPG</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1.5">
+          Combine estratégia de atributos, refino de equipamentos e alquimia para alcançar os estágios mais profundos de Eldoria.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <article class="rpg-panel rounded-2xl p-5 space-y-2.5">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-center text-xl">⚔️</div>
+          <h3 class="font-fantasy font-bold text-base text-amber-300">Combate Automático</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Batalhas contínuas em tempo real com 3 habilidades táticas, golpes críticos, esquiva e chefes guardiões cronometrados a cada 5 ondas.
+          </p>
+        </article>
+
+        <article class="rpg-panel rounded-2xl p-5 space-y-2.5">
+          <div class="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-xl">🔨</div>
+          <h3 class="font-fantasy font-bold text-base text-sky-300">Forja & 5 Raridades</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Colete Armas, Armaduras, Elmos e Amuletos de raridade Comum até Mítica. Desmonte sobras e refine cada slot permanentemente.
+          </p>
+        </article>
+
+        <article class="rpg-panel rounded-2xl p-5 space-y-2.5">
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center text-xl">⚗️</div>
+          <h3 class="font-fantasy font-bold text-base text-emerald-300">3 Caldeirões de Alquimia</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Use Ervas Místicas para destilar poções de Fúria, Fortuna e Rapidez simultaneamente, com opção de consumo automático durante a luta.
+          </p>
+        </article>
+
+        <article class="rpg-panel rounded-2xl p-5 space-y-2.5">
+          <div class="w-11 h-11 rounded-xl bg-purple-500/15 border border-purple-400/35 flex items-center justify-center text-xl">🔮</div>
+          <h3 class="font-fantasy font-bold text-base text-purple-300">Ascensão & Relíquias</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            A partir do Estágio 10, renasça em planos superiores para conquistar Almas Ancestrais e desbloquear multiplicadores eternos.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 4: INTERACTIVE BESTIARY & REALMS WIKI                       -->
+    <!-- =================================================================== -->
+    <section id="bestiario" class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div class="rpg-panel rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <span class="text-[11px] uppercase tracking-widest text-amber-300 font-bold">Enciclopédia do Mundo</span>
+            <h2 class="font-fantasy text-2xl font-bold text-slate-100 mt-0.5">Bestiário & Reinos de Eldoria</h2>
+            <p class="text-xs text-slate-400 mt-1">Conheça as criaturas, chefes guardiões e biomas que você enfrentará na jornada.</p>
+          </div>
+
+          <!-- Filter Buttons -->
+          <div class="flex flex-wrap gap-1.5 bg-slate-950/90 p-1.5 rounded-xl border border-slate-800 self-start">
+            <button onclick="renderWebsiteBestiary('all')" id="bestiary-tab-all"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">
+              Todos
+            </button>
+            <button onclick="renderWebsiteBestiary('monsters')" id="bestiary-tab-monsters"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition">
+              Criaturas
+            </button>
+            <button onclick="renderWebsiteBestiary('bosses')" id="bestiary-tab-bosses"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition">
+              Chefes
+            </button>
+            <button onclick="renderWebsiteBestiary('biomes')" id="bestiary-tab-biomes"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition">
+              4 Reinos
+            </button>
+          </div>
+        </div>
+
+        <div id="website-bestiary-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 5: PATCH NOTES & FAQ                                        -->
+    <!-- =================================================================== -->
+    <section id="atualizacoes" class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Changelog Column -->
+        <div class="lg:col-span-5 rpg-panel rounded-3xl p-6 space-y-4">
+          <div class="border-b border-slate-800 pb-3">
+            <span class="text-[11px] uppercase tracking-widest text-emerald-300 font-bold">Diário de Desenvolvimento</span>
+            <h2 class="font-fantasy text-xl font-bold text-slate-100 mt-0.5">Notas de Atualização</h2>
+          </div>
+
+          <div class="space-y-4 text-xs">
+            <div class="bg-slate-950/80 border border-amber-500/30 rounded-2xl p-4 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-fantasy font-bold text-amber-300">v2.4 — Portal Web & Bestiário</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold text-[10px]">Atual</span>
+              </div>
+              <p class="text-slate-300 leading-relaxed">
+                Lançamento da estrutura completa de site com arena embutida, modo Tela Cheia, enciclopédia do bestiário e otimização SEO para buscadores.
+              </p>
+            </div>
+
+            <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-fantasy font-bold text-slate-200">v2.3 — Efeitos Visuais & Biomas</span>
+                <span class="text-slate-500 text-[10px]">Anterior</span>
+              </div>
+              <p class="text-slate-400 leading-relaxed">
+                Adição de partículas ambientais em Canvas por bioma, arcos de corte luminosos, auras de habilidades e faíscas de refinamento na forja.
+              </p>
+            </div>
+
+            <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-fantasy font-bold text-slate-200">v2.0 — Motor Idle em Tempo Real</span>
+                <span class="text-slate-500 text-[10px]">Base</span>
+              </div>
+              <p class="text-slate-400 leading-relaxed">
+                Combate automático contínuo, 3 filas simultâneas de alquimia, sistema de Ascensão e cálculo de recompensas offline por até 8 horas.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ Column -->
+        <div id="faq" class="lg:col-span-7 rpg-panel rounded-3xl p-6 space-y-4">
+          <div class="border-b border-slate-800 pb-3">
+            <span class="text-[11px] uppercase tracking-widest text-amber-300 font-bold">Central de Ajuda</span>
+            <h2 class="font-fantasy text-xl font-bold text-slate-100 mt-0.5">Perguntas Frequentes (FAQ)</h2>
+          </div>
+
+          <div class="space-y-3">
+            <details class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4" open>
+              <summary class="font-bold text-sm text-slate-100 cursor-pointer list-none flex items-center justify-between">
+                <span>Preciso baixar ou criar conta para jogar?</span>
+                <span class="text-amber-300 text-xs">▼</span>
+              </summary>
+              <p class="text-xs text-slate-300 mt-2.5 leading-relaxed">
+                Não! <strong>Crônicas de Eldoria: Idle</strong> roda 100% diretamente no seu navegador (Google Chrome, Edge, Safari, Firefox) tanto no computador quanto no celular, sem downloads e sem cadastro obrigatório.
+              </p>
+            </details>
+
+            <details class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4">
+              <summary class="font-bold text-sm text-slate-100 cursor-pointer list-none flex items-center justify-between">
+                <span>Como funciona o salvamento e o progresso offline?</span>
+                <span class="text-amber-300 text-xs">▼</span>
+              </summary>
+              <p class="text-xs text-slate-300 mt-2.5 leading-relaxed">
+                Seu progresso é salvo automaticamente no navegador a cada 5 segundos (ou manualmente pelo botão <strong>💾 Salvar</strong>). Quando você fecha o site e retorna mais tarde, o jogo calcula até <strong>8 horas</strong> de batalhas e entrega Ouro, XP e Ervas Místicas acumuladas.
+              </p>
+            </details>
+
+            <details class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4">
+              <summary class="font-bold text-sm text-slate-100 cursor-pointer list-none flex items-center justify-between">
+                <span>Quando devo fazer a Ascensão?</span>
+                <span class="text-amber-300 text-xs">▼</span>
+              </summary>
+              <p class="text-xs text-slate-300 mt-2.5 leading-relaxed">
+                A Ascensão é desbloqueada ao alcançar o <strong>Estágio 10</strong>. Quando sentir que os monstros estão ficando muito resistentes, ascenda na aba <strong>Ascensão</strong> para ganhar Almas Ancestrais e comprar Relíquias permanentes que multiplicam seu Dano, Ouro e XP.
+              </p>
+            </details>
+
+            <details class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4">
+              <summary class="font-bold text-sm text-slate-100 cursor-pointer list-none flex items-center justify-between">
+                <span>Posso jogar em tela cheia?</span>
+                <span class="text-amber-300 text-xs">▼</span>
+              </summary>
+              <p class="text-xs text-slate-300 mt-2.5 leading-relaxed">
+                Sim! Clique no botão <strong>⛶ Tela Cheia</strong> no canto superior direito da janela do jogo para expandir a arena para toda a tela do seu dispositivo.
+              </p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- WEBSITE FOOTER                                                      -->
+    <!-- =================================================================== -->
+    <footer class="mt-10 border-t border-amber-500/20 bg-[#06080d]/95">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-xs">
+        <div class="space-y-2.5">
+          <div class="font-fantasy text-base font-extrabold text-amber-300">CRÔNICAS DE ELDORIA: IDLE</div>
+          <p class="text-slate-400 leading-relaxed">
+            Um RPG Dark Fantasy incremental gratuito criado para navegador. Evolua seu herói, domine a forja e conquiste os reinos sombrios de Eldoria.
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="font-fantasy font-bold text-slate-200 uppercase tracking-wider">Navegação Rápida</div>
+          <ul class="space-y-1.5 text-slate-400">
+            <li><a href="#inicio" class="hover:text-amber-300 transition">Início do Portal</a></li>
+            <li><a href="#jogar" class="hover:text-amber-300 transition">Arena do Jogo Online</a></li>
+            <li><a href="#sistemas" class="hover:text-amber-300 transition">Sistemas & Mecânicas</a></li>
+            <li><a href="#bestiario" class="hover:text-amber-300 transition">Bestiário & Reinos</a></li>
+          </ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="font-fantasy font-bold text-slate-200 uppercase tracking-wider">Compartilhe com Amigos</div>
+          <p class="text-slate-400">Envie este site para outros aventureiros jogarem direto no navegador:</p>
+          <button onclick="shareWebsite()"
+            class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 font-bold transition">
+            🔗 Copiar Link do Site
+          </button>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-900 py-4 text-center text-[11px] text-slate-500">
+        © 2026 Crônicas de Eldoria: Idle • Todos os direitos reservados • RPG Web HTML5.
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: OFFLINE PROGRESS REPORT                                      -->
+  <!-- ===================================================================== -->
+  <div id="modal-offline" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="rpg-panel rounded-2xl max-w-md w-full p-6 animate-fade-in border-amber-400/50 rpg-gold-glow">
+      <div class="text-center mb-4">
+        <div class="w-12 h-12 mx-auto mb-2 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-2xl">
+          ⏳
+        </div>
+        <h3 class="font-fantasy text-xl font-bold text-amber-300">Progresso Offline</h3>
+        <p id="offline-duration-text" class="text-xs text-slate-400 mt-1">Você esteve ausente por 0m</p>
+      </div>
+
+      <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-4 space-y-2.5 text-sm mb-5">
+        <div class="flex justify-between">
+          <span class="text-slate-400">⚔️ Inimigos Derrotados</span>
+          <strong id="offline-kills" class="text-slate-100">0</strong>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">🪙 Ouro Coletado</span>
+          <strong id="offline-gold" class="text-amber-300">+0</strong>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">✨ Experiência Ganha</span>
+          <strong id="offline-xp" class="text-purple-300">+0</strong>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">🌿 Ervas Místicas</span>
+          <strong id="offline-herbs" class="text-emerald-300">+0</strong>
+        </div>
+      </div>
+
+      <button onclick="closeOfflineModal()"
+        class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-yellow-400 text-slate-950 font-fantasy font-bold text-sm tracking-wider shadow-lg transition">
+        COLETAR RECOMPENSAS
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: ASCENSION CONFIRMATION                                       -->
+  <!-- ===================================================================== -->
+  <div id="modal-ascend" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="rpg-panel rounded-2xl max-w-md w-full p-6 animate-fade-in border-purple-500/50">
+      <div class="flex items-center gap-3 text-purple-300 mb-3">
+        <span class="text-2xl">🔮</span>
+        <h3 class="font-fantasy text-lg font-bold">Realizar Ascensão?</h3>
+      </div>
+      <p class="text-sm text-slate-300 leading-relaxed mb-4">
+        Você ascenderá aos planos superiores e receberá <strong id="modal-ascend-souls" class="text-purple-300">0 Almas Ancestrais</strong>.
+      </p>
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs space-y-1.5 mb-5">
+        <p class="text-rose-300">• <strong>Reinicia:</strong> Estágio atual (volta ao 1), Ouro, Nível, Treinamento, Ervas e Mochila.</p>
+        <p class="text-emerald-300">• <strong>Mantém:</strong> Almas Ancestrais, Relíquias Permanentes, Refinamento da Forja (+X) e Poções prontas.</p>
+      </div>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeAscendModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
+          Cancelar
+        </button>
+        <button onclick="confirmAscension()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold shadow-lg transition">
+          Ascender Agora
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: HARD RESET CONFIRMATION                                      -->
+  <!-- ===================================================================== -->
+  <div id="modal-reset" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="rpg-panel rounded-2xl max-w-md w-full p-6 animate-fade-in border-red-500/40">
+      <div class="flex items-center gap-3 text-red-400 mb-3">
+        <span class="text-2xl">⚠️</span>
+        <h3 class="font-fantasy text-lg font-bold">Resetar Todo o Progresso?</h3>
+      </div>
+      <p class="text-sm text-slate-300 leading-relaxed mb-6">
+        Isso apagará permanentemente todo o seu progresso salvo, incluindo Almas Ancestrais e Relíquias. Deseja começar do zero?
+      </p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
+          Cancelar
+        </button>
+        <button onclick="confirmHardReset()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-lg transition">
+          Sim, Apagar Tudo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION CONTAINER                                          -->
+  <!-- ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- IDLE RPG ENGINE, PARTICLE CANVAS & ANIMATION CONTROLLER               -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. NUMBER FORMATTING & UTILITY HELPERS
+     * =========================================================================
+     */
+    const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+
+    function formatNumber(num) {
+      if (!isFinite(num) || isNaN(num)) return '0';
+      if (num < 0) return '-' + formatNumber(-num);
+      if (num < 1000) return Math.floor(num).toLocaleString('pt-BR');
+
+      const tier = Math.floor(Math.log10(num) / 3);
+      if (tier < SUFFIXES.length) {
+        const scaled = num / Math.pow(10, tier * 3);
+        const decimals = scaled >= 100 ? 1 : 2;
+        return scaled.toFixed(decimals).replace('.', ',') + SUFFIXES[tier];
+      }
+      return num.toExponential(2).replace('+', '');
+    }
+
+    function uid() {
+      return Math.random().toString(36).substring(2, 10);
+    }
+
+    /**
+     * =========================================================================
+     * 2. PROCEDURAL WEB AUDIO SYNTHESIZER (NO EXTERNAL AUDIO URLS)
+     * =========================================================================
+     */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function init() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+      }
+
+      function setEnabled(val) { enabled = val; }
+      function isEnabled() { return enabled; }
+
+      function play(type) {
+        if (!enabled) return;
+        try {
+          init();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          switch (type) {
+            case 'slash':
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(195, now);
+              osc.frequency.exponentialRampToValueAtTime(55, now + 0.11);
+              gain.gain.setValueAtTime(0.08, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+              osc.start(now);
+              osc.stop(now + 0.11);
+              break;
+
+            case 'crit':
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(780, now);
+              osc.frequency.exponentialRampToValueAtTime(135, now + 0.24);
+              gain.gain.setValueAtTime(0.14, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+              osc.start(now);
+              osc.stop(now + 0.24);
+              break;
+
+            case 'dodge':
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(360, now);
+              osc.frequency.exponentialRampToValueAtTime(640, now + 0.09);
+              gain.gain.setValueAtTime(0.06, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+              osc.start(now);
+              osc.stop(now + 0.09);
+              break;
+
+            case 'coin':
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(1046.5, now);
+              osc.frequency.setValueAtTime(1318.5, now + 0.06);
+              gain.gain.setValueAtTime(0.07, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+              osc.start(now);
+              osc.stop(now + 0.18);
+              break;
+
+            case 'potion':
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(420, now);
+              osc.frequency.exponentialRampToValueAtTime(860, now + 0.22);
+              gain.gain.setValueAtTime(0.1, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+              osc.start(now);
+              osc.stop(now + 0.24);
+              break;
+
+            case 'levelup':
+              osc.type = 'triangle';
+              [440, 554.37, 659.25, 880].forEach((freq, i) => {
+                osc.frequency.setValueAtTime(freq, now + i * 0.08);
+              });
+              gain.gain.setValueAtTime(0.13, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+              osc.start(now);
+              osc.stop(now + 0.42);
+              break;
+
+            case 'click':
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(520, now);
+              osc.frequency.exponentialRampToValueAtTime(280, now + 0.045);
+              gain.gain.setValueAtTime(0.06, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+              osc.start(now);
+              osc.stop(now + 0.045);
+              break;
+          }
+        } catch (e) {
+          // Ignore autoplay restrictions
+        }
+      }
+
+      return { play, setEnabled, isEnabled };
+    })();
+
+    /**
+     * =========================================================================
+     * 3. BIOME DEFINITIONS & AMBIENT <CANVAS> PARTICLE ENGINE
+     * =========================================================================
+     */
+    const BIOMES = [
+      {
+        id: 'floresta',
+        name: 'Floresta Sombria',
+        icon: '🌲',
+        badgeClass: 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300',
+        arenaGradient: 'from-emerald-950/65 via-[#0b1316] to-slate-950',
+        fogGradient: 'radial-gradient(ellipse at center, rgba(16,185,129,0.14) 0%, transparent 70%)',
+        particleType: 'spore',
+        colors: ['rgba(16, 185, 129, 0.6)', 'rgba(52, 211, 153, 0.48)', 'rgba(167, 243, 208, 0.35)'],
+        silhouette: `<svg viewBox="0 0 400 80" preserveAspectRatio="none" class="w-full h-full fill-emerald-950">
+          <path d="M0 80 L25 25 L50 80 L75 15 L105 80 L140 30 L170 80 L210 10 L245 80 L285 28 L315 80 L355 18 L400 80 Z"/>
+        </svg>`
+      },
+      {
+        id: 'ruinas',
+        name: 'Ruínas Antigas',
+        icon: '🏛️',
+        badgeClass: 'bg-amber-500/15 border-amber-500/35 text-amber-300',
+        arenaGradient: 'from-amber-950/60 via-[#14110e] to-slate-950',
+        fogGradient: 'radial-gradient(ellipse at center, rgba(212,175,55,0.13) 0%, transparent 70%)',
+        particleType: 'rune',
+        colors: ['rgba(212, 175, 55, 0.55)', 'rgba(245, 158, 11, 0.45)', 'rgba(253, 224, 71, 0.35)'],
+        silhouette: `<svg viewBox="0 0 400 80" preserveAspectRatio="none" class="w-full h-full fill-amber-950">
+          <rect x="20" y="20" width="18" height="60"/><rect x="14" y="14" width="30" height="6"/>
+          <rect x="95" y="34" width="16" height="46"/><rect x="270" y="16" width="20" height="64"/>
+          <rect x="262" y="10" width="36" height="6"/><rect x="345" y="28" width="16" height="52"/>
+        </svg>`
+      },
+      {
+        id: 'abismo',
+        name: 'Abismo Vulcânico',
+        icon: '🌋',
+        badgeClass: 'bg-red-500/15 border-red-500/35 text-red-300',
+        arenaGradient: 'from-red-950/70 via-[#180b0d] to-slate-950',
+        fogGradient: 'radial-gradient(ellipse at center, rgba(239,68,68,0.15) 0%, transparent 70%)',
+        particleType: 'ember',
+        colors: ['rgba(249, 115, 22, 0.72)', 'rgba(239, 68, 68, 0.62)', 'rgba(250, 204, 21, 0.5)'],
+        silhouette: `<svg viewBox="0 0 400 80" preserveAspectRatio="none" class="w-full h-full fill-red-950">
+          <path d="M0 80 L45 20 L80 60 L130 12 L185 80 L235 24 L290 70 L345 14 L400 80 Z"/>
+        </svg>`
+      },
+      {
+        id: 'astral',
+        name: 'Cidadela Astral',
+        icon: '🌌',
+        badgeClass: 'bg-purple-500/15 border-purple-500/35 text-purple-300',
+        arenaGradient: 'from-purple-950/70 via-[#100c1d] to-slate-950',
+        fogGradient: 'radial-gradient(ellipse at center, rgba(168,85,247,0.16) 0%, transparent 70%)',
+        particleType: 'astral',
+        colors: ['rgba(168, 85, 247, 0.65)', 'rgba(56, 189, 248, 0.55)', 'rgba(232, 121, 249, 0.45)'],
+        silhouette: `<svg viewBox="0 0 400 80" preserveAspectRatio="none" class="w-full h-full fill-purple-950">
+          <path d="M35 80 L45 12 L55 80 Z M125 80 L135 22 L145 80 Z M255 80 L268 8 L281 80 Z M345 80 L355 24 L365 80 Z"/>
+        </svg>`
+      }
+    ];
+
+    const RUNE_GLYPHS = ['ᛟ', 'ᚦ', 'ᚱ', 'ᚨ', 'ᛊ', '✦', '◈'];
+    let fxEnabled = true;
+
+    function getCurrentBiome(stage) {
+      const idx = Math.floor((Math.max(1, stage) - 1) / 5) % BIOMES.length;
+      return BIOMES[idx];
+    }
+
+    const ParticleSystem = (() => {
+      let canvas = null;
+      let ctx = null;
+      let particles = [];
+      let w = 0;
+      let h = 0;
+      let animId = null;
+
+      function resize() {
+        if (!canvas) return;
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+
+      function createParticle(biome, randomY = false) {
+        const color = biome.colors[Math.floor(Math.random() * biome.colors.length)];
+        return {
+          x: Math.random() * (w || window.innerWidth),
+          y: randomY ? Math.random() * (h || window.innerHeight) : (h || window.innerHeight) + 12,
+          size: biome.particleType === 'rune' ? (10 + Math.random() * 6) : (1.8 + Math.random() * 3.2),
+          vy: biome.particleType === 'ember' ? -(0.8 + Math.random() * 1.4) : -(0.28 + Math.random() * 0.55),
+          vx: (Math.random() - 0.5) * 0.45,
+          phase: Math.random() * Math.PI * 2,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.02,
+          glyph: RUNE_GLYPHS[Math.floor(Math.random() * RUNE_GLYPHS.length)],
+          color
+        };
+      }
+
+      function init() {
+        canvas = document.getElementById('bg-particles-canvas');
+        if (!canvas) return;
+        ctx = canvas.getContext('2d');
+        resize();
+        window.addEventListener('resize', resize);
+
+        const biome = getCurrentBiome(state ? state.stage : 1);
+        particles = Array.from({ length: 46 }, () => createParticle(biome, true));
+        loop();
+      }
+
+      function loop() {
+        animId = requestAnimationFrame(loop);
+        if (!ctx || !canvas) return;
+
+        if (!fxEnabled) {
+          ctx.clearRect(0, 0, w, h);
+          return;
+        }
+
+        ctx.clearRect(0, 0, w, h);
+        const biome = getCurrentBiome(state ? state.stage : 1);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.phase += 0.022;
+          p.y += p.vy;
+          p.x += p.vx + Math.sin(p.phase) * 0.35;
+          p.rot += p.vrot;
+
+          if (p.y < -20 || p.x < -30 || p.x > w + 30) {
+            particles[i] = createParticle(biome, false);
+            continue;
+          }
+
+          ctx.save();
+          ctx.fillStyle = p.color;
+
+          if (biome.particleType === 'rune' || (biome.particleType === 'astral' && i % 3 === 0)) {
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.font = `${Math.round(p.size)}px Cinzel, serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(p.glyph, 0, 0);
+          } else {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
+      return { init };
+    })();
+
+    /**
+     * =========================================================================
+     * 4. STATIC GAME DATABASES (MONSTERS, RARITIES, POTIONS, RELICS)
+     * =========================================================================
+     */
+    const MONSTER_ARCHETYPES = [
+      {
+        name: 'Slime Corrompido',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M12 46C12 28 20 18 32 18C44 18 52 28 52 46C52 51 44 54 32 54C20 54 12 51 12 46Z" fill="rgba(16,185,129,0.22)"/>
+                <circle cx="25" cy="36" r="2.6" fill="currentColor"/><circle cx="39" cy="36" r="2.6" fill="currentColor"/>
+              </svg>`
+      },
+      {
+        name: 'Esqueleto Errante',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 text-slate-300" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M20 26C20 17 25 12 32 12C39 12 44 17 44 26C44 32 40 36 38 38V46H26V38C24 36 20 32 20 26Z" fill="rgba(226,232,240,0.16)"/>
+                <circle cx="27" cy="25" r="2.6" fill="#ef4444" stroke="none"/><circle cx="37" cy="25" r="2.6" fill="#ef4444" stroke="none"/>
+              </svg>`
+      },
+      {
+        name: 'Lobo Sombrio',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 text-purple-400" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M16 14L24 26H40L48 14L50 34L32 52L14 34L16 14Z" fill="rgba(168,85,247,0.2)" stroke-linejoin="round"/>
+                <circle cx="25" cy="32" r="2.6" fill="#facc15" stroke="none"/><circle cx="39" cy="32" r="2.6" fill="#facc15" stroke="none"/>
+              </svg>`
+      },
+      {
+        name: 'Cultista do Abismo',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 text-rose-400" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M32 10L48 52H16L32 10Z" fill="rgba(244,63,94,0.18)" stroke-linejoin="round"/>
+                <circle cx="32" cy="28" r="5" fill="#080a0f"/>
+                <circle cx="30" cy="28" r="1.4" fill="#f43f5e"/><circle cx="34" cy="28" r="1.4" fill="#f43f5e"/>
+              </svg>`
+      },
+      {
+        name: 'Gárgula de Obsidiana',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M8 22L22 30L32 16L42 30L56 22L48 44L32 52L16 44L8 22Z" fill="rgba(245,158,11,0.18)" stroke-linejoin="round"/>
+              </svg>`
+      }
+    ];
+
+    const BOSS_ARCHETYPES = [
+      {
+        name: 'Guarda de Ferro',
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.5">
+                <rect x="16" y="12" width="32" height="40" rx="6" fill="rgba(212,175,55,0.24)"/>
+                <path d="M22 24H42M24 34H40M28 12V6M36 12V6" stroke-linecap="round"/>
+              </svg>`
+      },
+      {
+        name: 'Lich Arquimago',
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 text-purple-300" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M18 22L32 8L46 22L42 48H22L18 22Z" fill="rgba(168,85,247,0.26)"/>
+                <circle cx="27" cy="26" r="3" fill="#38bdf8" stroke="none"/><circle cx="37" cy="26" r="3" fill="#38bdf8" stroke="none"/>
+              </svg>`
+      },
+      {
+        name: 'Dragão das Cinzas',
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 text-red-400" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M6 20L22 28L32 10L42 28L58 20L48 48L32 56L16 48L6 20Z" fill="rgba(239,68,68,0.26)"/>
+                <circle cx="26" cy="28" r="2.6" fill="#facc15" stroke="none"/><circle cx="38" cy="28" r="2.6" fill="#facc15" stroke="none"/>
+              </svg>`
+      }
+    ];
+
+    const TRAINING_DEFS = [
+      {
+        key: 'forca',
+        name: 'Força',
+        icon: '💪',
+        color: 'text-amber-300',
+        desc: 'Aumenta o Dano de Ataque Base do herói.',
+        statPreview: (lvl) => `+${formatNumber(getAttrEffectiveness(lvl, 3.5))} Dano Base`
+      },
+      {
+        key: 'vitalidade',
+        name: 'Vitalidade',
+        icon: '❤️',
+        color: 'text-rose-300',
+        desc: 'Aumenta Vida Máxima e Regeneração de HP/s.',
+        statPreview: (lvl) => `+${formatNumber(getAttrEffectiveness(lvl, 35))} HP Máx | +${formatNumber(getAttrEffectiveness(lvl, 2.4))}/s Regen`
+      },
+      {
+        key: 'agilidade',
+        name: 'Agilidade',
+        icon: '⚡',
+        color: 'text-sky-300',
+        desc: 'Aumenta Velocidade de Ataque, Crítico e Esquiva.',
+        statPreview: (lvl) => `+${(lvl * 0.025).toFixed(2)}/s Vel | +${Math.min(70, lvl * 0.25).toFixed(1)}% Crít | +${Math.min(25, lvl * 0.1).toFixed(1)}% Esq`
+      },
+      {
+        key: 'sabedoria',
+        name: 'Sabedoria',
+        icon: '🧠',
+        color: 'text-purple-300',
+        desc: 'Aumenta Dano Crítico e bônus de Ouro e XP.',
+        statPreview: (lvl) => `+${Math.round(getAttrEffectiveness(lvl, 6))}% Dano Crít | +${Math.round(getAttrEffectiveness(lvl, 4))}% Ouro & XP`
+      }
+    ];
+
+    const RARITIES = {
+      comum:    { id: 'comum',    label: 'Comum',    mult: 1.0,  text: 'text-slate-300',  border: 'border-slate-700',      bg: 'bg-slate-900/75',      anim: '',                     shards: 2 },
+      raro:     { id: 'raro',     label: 'Raro',     mult: 1.65, text: 'text-sky-400',    border: 'border-sky-500/50',     bg: 'bg-sky-950/35',        anim: '',                     shards: 5 },
+      epico:    { id: 'epico',    label: 'Épico',    mult: 2.75, text: 'text-purple-400', border: 'border-purple-500/60',  bg: 'bg-purple-950/35',     anim: 'rarity-anim-epico',    shards: 14 },
+      lendario: { id: 'lendario', label: 'Lendário', mult: 4.6,  text: 'text-amber-300',  border: 'border-amber-400/70',   bg: 'bg-amber-950/35',      anim: 'rarity-anim-lendario', shards: 35 },
+      mitico:   { id: 'mitico',   label: 'Mítico',   mult: 7.8,  text: 'text-rose-400',   border: 'border-rose-500/80',    bg: 'bg-rose-950/40',       anim: 'rarity-anim-mitico',   shards: 90 }
+    };
+
+    const GEAR_NAMES = {
+      weapon: ['Espada Longa', 'Lâmina Rúnica', 'Machado de Guerra', 'Alabarda Sombria', 'Espada do Eclipse'],
+      armor:  ['Cota de Malha', 'Couraça de Aço', 'Armadura Abissal', 'Placas do Guardião', 'Égide Dracônica'],
+      helmet: ['Elmo de Couro', 'Elmo de Aço', 'Elmo do Abismo', 'Coroa de Obsidiana', 'Elmo Astral'],
+      amulet: ['Anel de Ferro', 'Talismã Arcano', 'Medalhão Carmesim', 'Coração de Rubi', 'Relíquia Eterna']
+    };
+
+    const POTION_DEFS = {
+      furia: {
+        id: 'furia',
+        name: 'Poção de Fúria',
+        icon: '🔥',
+        color: 'text-rose-300',
+        border: 'border-rose-500/45',
+        herbCost: 4,
+        baseTime: 18,
+        duration: 180,
+        desc: '+40% Dano Total por 3 min'
+      },
+      fortuna: {
+        id: 'fortuna',
+        name: 'Elixir de Fortuna',
+        icon: '🪙',
+        color: 'text-amber-300',
+        border: 'border-amber-500/45',
+        herbCost: 4,
+        baseTime: 20,
+        duration: 180,
+        desc: '+50% Ouro e +35% EXP por 3 min'
+      },
+      rapidez: {
+        id: 'rapidez',
+        name: 'Néctar da Rapidez',
+        icon: '⚡',
+        color: 'text-sky-300',
+        border: 'border-sky-500/45',
+        herbCost: 3,
+        baseTime: 15,
+        duration: 180,
+        desc: '+35% Vel. Ataque e +10% Esquiva por 3 min'
+      }
+    };
+
+    const RELIC_DEFS = [
+      {
+        key: 'idoloGuerra',
+        name: 'Ídolo da Guerra',
+        icon: '⚔️',
+        color: 'text-amber-300',
+        desc: '+25% Dano Total por nível.',
+        bonusText: (lvl) => `+${lvl * 25}% Dano Total`,
+        cost: (lvl) => Math.floor(3 * Math.pow(1.45, lvl))
+      },
+      {
+        key: 'caliceDourado',
+        name: 'Cálice Dourado',
+        icon: '🏆',
+        color: 'text-yellow-300',
+        desc: '+25% Ouro obtido por nível.',
+        bonusText: (lvl) => `+${lvl * 25}% Ouro`,
+        cost: (lvl) => Math.floor(3 * Math.pow(1.45, lvl))
+      },
+      {
+        key: 'tomoEterno',
+        name: 'Tomo Eterno',
+        icon: '📘',
+        color: 'text-sky-300',
+        desc: '+25% Experiência obtida por nível.',
+        bonusText: (lvl) => `+${lvl * 25}% Experiência`,
+        cost: (lvl) => Math.floor(3 * Math.pow(1.45, lvl))
+      },
+      {
+        key: 'ampulhetaArcana',
+        name: 'Ampulheta Arcana',
+        icon: '⏳',
+        color: 'text-emerald-300',
+        desc: '-10% Tempo de Alquimia por nível.',
+        bonusText: (lvl) => `-${Math.round((1 - Math.pow(0.9, lvl)) * 100)}% Tempo Alquimia`,
+        cost: (lvl) => Math.floor(4 * Math.pow(1.55, lvl))
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 5. GAME STATE & PERSISTENCE (LOCALSTORAGE + OFFLINE CALCULATOR)
+     * =========================================================================
+     */
+    const SAVE_KEY = 'cronicas_eldoria_idle_v2';
+
+    let state = null;
+    let activeTab = 'training';
+    let buyMultiplier = 1;
+    let lastBiomeId = '';
+
+    function createDefaultState() {
+      return {
+        lastSaveTimestamp: Date.now(),
+        heroLevel: 1,
+        xp: 0,
+        xpToNext: 50,
+        hp: 120,
+        gold: 0,
+        shards: 0,
+        herbs: 3,
+        souls: 0,
+
+        stage: 1,
+        maxStageUnlocked: 1,
+        wave: 1,
+        autoAdvance: true,
+
+        training: {
+          forca: 0,
+          vitalidade: 0,
+          agilidade: 0,
+          sabedoria: 0
+        },
+
+        // 4 Equipment Slots: Arma, Armadura, Elmo, Amuleto
+        equipped: {
+          weapon: { uid: 'init_w', slot: 'weapon', name: 'Espada Longa de Ferro', rarity: 'comum', stage: 1, atk: 5, hp: 0, def: 0, critChance: 1, critDmg: 5, score: 12 },
+          armor:  { uid: 'init_a', slot: 'armor',  name: 'Cota de Malha Gasta',  rarity: 'comum', stage: 1, atk: 0, hp: 25, def: 2, critChance: 0, critDmg: 0, score: 12 },
+          helmet: { uid: 'init_h', slot: 'helmet', name: 'Elmo de Couro Velho',  rarity: 'comum', stage: 1, atk: 0, hp: 14, def: 1, critChance: 0.5, critDmg: 0, score: 8 },
+          amulet: null
+        },
+        slotRefinement: {
+          weapon: 0,
+          armor: 0,
+          helmet: 0,
+          amulet: 0
+        },
+        inventory: [],
+        autoDismantle: false,
+
+        autoSkills: true,
+        skillCooldowns: [0, 0, 0],
+        furiaRemaining: 0,
+
+        // 3 Alchemy Queues for Poção de Fúria, Elixir de Fortuna, Néctar da Rapidez
+        alchemyQueues: [[], [], []],
+        alchemyProgress: [0, 0, 0],
+        potionStock: {
+          furia: 0,
+          fortuna: 0,
+          rapidez: 1
+        },
+        activePotions: {
+          furia: 0,
+          fortuna: 0,
+          rapidez: 0
+        },
+        autoDrink: true,
+
+        relics: {
+          idoloGuerra: 0,
+          caliceDourado: 0,
+          tomoEterno: 0,
+          ampulhetaArcana: 0
+        },
+
+        heroSwingProgress: 0,
+        enemySwingProgress: 0,
+        bossTimer: 30,
+        enemy: null
+      };
+    }
+
+    function saveGame(silent = true) {
+      if (!state) return;
+      state.lastSaveTimestamp = Date.now();
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        localStorage.setItem('eldoria_idle_sound', SoundFX.isEnabled() ? '1' : '0');
+        localStorage.setItem('eldoria_idle_fx', fxEnabled ? '1' : '0');
+        if (!silent) {
+          SoundFX.play('click');
+          showToast('Progresso salvo com sucesso!', 'emerald');
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function manualSaveGame() {
+      saveGame(false);
+    }
+
+    function loadGame() {
+      try {
+        const snd = localStorage.getItem('eldoria_idle_sound');
+        if (snd === '0') SoundFX.setEnabled(false);
+
+        const fx = localStorage.getItem('eldoria_idle_fx');
+        if (fx === '0') fxEnabled = false;
+        applyFxClass();
+        updateHeaderTogglesUI();
+
+        const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem('cronicas_eldoria_idle_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          state = { ...def, ...parsed };
+          state.training = { ...def.training, ...(parsed.training || {}) };
+          state.equipped = { ...def.equipped, ...(parsed.equipped || {}) };
+          state.slotRefinement = { ...def.slotRefinement, ...(parsed.slotRefinement || {}) };
+          state.relics = { ...def.relics, ...(parsed.relics || {}) };
+          state.potionStock = {
+            furia: parsed.potionStock?.furia ?? parsed.potionStock?.poder ?? 0,
+            fortuna: parsed.potionStock?.fortuna ?? 0,
+            rapidez: parsed.potionStock?.rapidez ?? parsed.potionStock?.velocidade ?? 0
+          };
+          state.activePotions = {
+            furia: parsed.activePotions?.furia ?? parsed.activePotions?.poder ?? 0,
+            fortuna: parsed.activePotions?.fortuna ?? 0,
+            rapidez: parsed.activePotions?.rapidez ?? parsed.activePotions?.velocidade ?? 0
+          };
+          if (!Array.isArray(state.alchemyQueues) || state.alchemyQueues.length !== 3) {
+            state.alchemyQueues = [[], [], []];
+            state.alchemyProgress = [0, 0, 0];
+          } else {
+            state.alchemyQueues = state.alchemyQueues.map(q =>
+              q.filter(pid => Boolean(POTION_DEFS[pid]))
+            );
+          }
+          return true;
+        }
+      } catch (e) {
+        console.warn('Falha ao carregar save:', e);
+      }
+      state = createDefaultState();
+      return false;
+    }
+
+    /**
+     * =========================================================================
+     * 6. STAT FORMULAS & EXPONENTIAL SCALING
+     * =========================================================================
+     */
+    function getAttrEffectiveness(level, perLevelValue) {
+      if (level <= 0) return 0;
+      const milestones = Math.floor(level / 25);
+      const mult = Math.pow(1.5, milestones);
+      return level * perLevelValue * mult;
+    }
+
+    function getSlotEffectiveItem(slot) {
+      const item = state.equipped[slot];
+      if (!item) return { atk: 0, hp: 0, def: 0, critChance: 0, critDmg: 0 };
+      const refLvl = state.slotRefinement[slot] || 0;
+      const refMult = 1 + refLvl * 0.15;
+      return {
+        atk: Math.round(item.atk * refMult),
+        hp: Math.round(item.hp * refMult),
+        def: Math.round(item.def * refMult),
+        critChance: +(item.critChance * (1 + refLvl * 0.05)).toFixed(1),
+        critDmg: Math.round(item.critDmg * refMult)
+      };
+    }
+
+    function getHeroStats() {
+      const t = state.training;
+      const w = getSlotEffectiveItem('weapon');
+      const a = getSlotEffectiveItem('armor');
+      const h = getSlotEffectiveItem('helmet');
+      const m = getSlotEffectiveItem('amulet');
+
+      const baseAtk = 10 + (state.heroLevel - 1) * 3 + getAttrEffectiveness(t.forca, 3.5) + w.atk + a.atk + h.atk + m.atk;
+      const relicDmgMult = 1 + state.relics.idoloGuerra * 0.25;
+      const potionDmgMult = state.activePotions.furia > 0 ? 1.40 : 1.0;
+      const totalAtk = Math.max(1, Math.round(baseAtk * relicDmgMult * potionDmgMult));
+
+      const maxHp = Math.max(50, Math.round(110 + (state.heroLevel - 1) * 20 + getAttrEffectiveness(t.vitalidade, 35) + w.hp + a.hp + h.hp + m.hp));
+      const hpRegen = +(2.5 + (state.heroLevel - 1) * 0.6 + getAttrEffectiveness(t.vitalidade, 2.4)).toFixed(1);
+
+      let aspd = 1.0 + Math.min(3.5, t.agilidade * 0.025);
+      if (state.furiaRemaining > 0) aspd *= 1.65;
+      if (state.activePotions.rapidez > 0) aspd *= 1.35;
+      aspd = +Math.min(8.0, aspd).toFixed(2);
+
+      let critChance = 5 + Math.min(70, t.agilidade * 0.25) + w.critChance + a.critChance + h.critChance + m.critChance;
+      if (state.furiaRemaining > 0) critChance += 25;
+      critChance = +Math.min(95, critChance).toFixed(1);
+
+      const critDmgPct = Math.round(150 + getAttrEffectiveness(t.sabedoria, 6) + w.critDmg + a.critDmg + h.critDmg + m.critDmg);
+      const def = Math.round(2 + (state.heroLevel - 1) * 1.2 + t.vitalidade * 0.6 + w.def + a.def + h.def + m.def);
+
+      let dodgeChance = 3 + Math.min(25, t.agilidade * 0.1);
+      if (state.activePotions.rapidez > 0) dodgeChance += 10;
+      dodgeChance = +Math.min(45, dodgeChance).toFixed(1);
+
+      const sabedoriaBonus = getAttrEffectiveness(t.sabedoria, 0.04);
+      const goldMult = (1 + sabedoriaBonus) * (1 + state.relics.caliceDourado * 0.25) * (state.activePotions.fortuna > 0 ? 1.50 : 1.0);
+      const xpMult = (1 + sabedoriaBonus) * (1 + state.relics.tomoEterno * 0.25) * (state.activePotions.fortuna > 0 ? 1.35 : 1.0);
+
+      const critFactor = 1 + (critChance / 100) * ((critDmgPct / 100) - 1);
+      const dps = Math.round(totalAtk * critFactor * aspd);
+
+      return {
+        totalAtk,
+        maxHp,
+        hpRegen,
+        aspd,
+        critChance,
+        critDmgPct,
+        def,
+        dodgeChance,
+        goldMult,
+        xpMult,
+        dps
+      };
+    }
+
+    /**
+     * =========================================================================
+     * 7. OFFLINE PROGRESS CALCULATOR (UP TO 8 HOURS)
+     * =========================================================================
+     */
+    function processOfflineProgress() {
+      const now = Date.now();
+      const elapsedSec = Math.min(8 * 3600, Math.floor((now - state.lastSaveTimestamp) / 1000));
+      if (elapsedSec < 30) return;
+
+      Object.keys(state.activePotions).forEach(k => {
+        if (state.activePotions[k] > 0) {
+          state.activePotions[k] = Math.max(0, state.activePotions[k] - elapsedSec);
+        }
+      });
+
+      const stats = getHeroStats();
+      const s = state.stage;
+      const avgMonsterHp = Math.round(35 * Math.pow(1.38, s - 1) * 1.12);
+      const avgMonsterAtk = Math.round(5 * Math.pow(1.30, s - 1));
+      const monsterDps = Math.max(0, (avgMonsterAtk - stats.def * 0.65) * 0.65 * (1 - stats.dodgeChance / 100));
+
+      const survivability = monsterDps <= stats.hpRegen ? 1.0 : Math.max(0.35, Math.min(1.0, (stats.maxHp / (monsterDps * 12))));
+      const timeToKill = Math.max(1.2, avgMonsterHp / Math.max(1, stats.dps));
+      const kills = Math.floor((elapsedSec / timeToKill) * survivability);
+
+      if (kills <= 0) return;
+
+      const baseGoldPerKill = Math.round(8 * Math.pow(1.32, s - 1));
+      const baseXpPerKill = Math.round(12 * Math.pow(1.28, s - 1));
+
+      const goldEarned = Math.round(kills * baseGoldPerKill * stats.goldMult);
+      const xpEarned = Math.round(kills * baseXpPerKill * stats.xpMult);
+      const herbsEarned = Math.floor(kills * 0.24);
+
+      state.gold += goldEarned;
+      state.herbs += herbsEarned;
+      grantXP(xpEarned, true);
+
+      const hrs = Math.floor(elapsedSec / 3600);
+      const mins = Math.floor((elapsedSec % 3600) / 60);
+      const secs = elapsedSec % 60;
+      const timeStr = hrs > 0 ? `${hrs}h ${mins}m` : (mins > 0 ? `${mins}m ${secs}s` : `${secs}s`);
+
+      document.getElementById('offline-duration-text').textContent = `Você esteve ausente por ${timeStr} (Estágio ${s})`;
+      document.getElementById('offline-kills').textContent = formatNumber(kills);
+      document.getElementById('offline-gold').textContent = `+${formatNumber(goldEarned)}`;
+      document.getElementById('offline-xp').textContent = `+${formatNumber(xpEarned)}`;
+      document.getElementById('offline-herbs').textContent = `+${formatNumber(herbsEarned)}`;
+      document.getElementById('modal-offline').classList.remove('hidden');
+    }
+
+    function closeOfflineModal() {
+      SoundFX.play('coin');
+      document.getElementById('modal-offline').classList.add('hidden');
+      saveGame();
+    }
+
+    /**
+     * =========================================================================
+     * 8. MONSTER SPAWNING & STAGE/WAVE PROGRESSION
+     * =========================================================================
+     */
+    function spawnEnemy(animateEntry = true) {
+      const s = state.stage;
+      const w = state.wave;
+      const isBoss = (w === 5);
+
+      const baseHp = Math.round(35 * Math.pow(1.38, s - 1) * (1 + (w - 1) * 0.08));
+      const maxHp = isBoss ? Math.round(baseHp * 4.2) : baseHp;
+      const atk = Math.round(5 * Math.pow(1.30, s - 1) * (isBoss ? 1.55 : 1.0));
+      const aspd = isBoss ? 0.80 : 0.65;
+      const gold = Math.round(8 * Math.pow(1.32, s - 1) * (isBoss ? 3.5 : 1.0));
+      const xp = Math.round(12 * Math.pow(1.28, s - 1) * (isBoss ? 3.0 : 1.0));
+
+      let archetype;
+      if (isBoss) {
+        archetype = BOSS_ARCHETYPES[(Math.floor(s / 5) + s) % BOSS_ARCHETYPES.length];
+      } else {
+        archetype = MONSTER_ARCHETYPES[(s + w) % MONSTER_ARCHETYPES.length];
+      }
+
+      state.enemy = {
+        name: archetype.name,
+        svg: archetype.svg,
+        isBoss,
+        maxHp,
+        hp: maxHp,
+        atk,
+        aspd,
+        gold,
+        xp
+      };
+
+      state.enemySwingProgress = 0;
+      if (isBoss) {
+        state.bossTimer = 30.0;
+      }
+
+      if (animateEntry && fxEnabled) {
+        const wrap = document.getElementById('enemy-sprite-wrap');
+        if (wrap) {
+          wrap.classList.remove('animate-enemy-dissolve', 'animate-enemy-spawn');
+          void wrap.offsetWidth;
+          wrap.classList.add('animate-enemy-spawn');
+        }
+      }
+    }
+
+    function changeStage(delta) {
+      const target = state.stage + delta;
+      if (target < 1 || target > state.maxStageUnlocked) return;
+      SoundFX.play('click');
+      state.stage = target;
+      state.wave = 1;
+      state.hp = getHeroStats().maxHp;
+      spawnEnemy(true);
+      refreshAllStaticPanels();
+    }
+
+    function toggleAutoAdvance() {
+      state.autoAdvance = document.getElementById('chk-auto-advance').checked;
+      SoundFX.play('click');
+    }
+
+    function toggleAutoSkills() {
+      state.autoSkills = document.getElementById('chk-auto-skills').checked;
+      SoundFX.play('click');
+    }
+
+    /**
+     * =========================================================================
+     * 9. REAL-TIME 100MS TICK ENGINE (COMBAT, REGEN, SKILLS, ALCHEMY)
+     * =========================================================================
+     */
+    let lastTickTime = Date.now();
+    let saveAccumulator = 0;
+
+    function gameTick() {
+      if (!state) return;
+
+      const now = Date.now();
+      const dt = Math.min(1.0, (now - lastTickTime) / 1000);
+      lastTickTime = now;
+
+      saveAccumulator += dt;
+      if (saveAccumulator >= 5.0) {
+        saveAccumulator = 0;
+        saveGame(true);
+      }
+
+      if (!state.enemy) spawnEnemy(false);
+
+      const stats = getHeroStats();
+
+      // 1. Update Active Buff Timers
+      let buffExpired = false;
+      if (state.furiaRemaining > 0) {
+        state.furiaRemaining = Math.max(0, state.furiaRemaining - dt);
+        if (state.furiaRemaining === 0) buffExpired = true;
+      }
+      Object.keys(state.activePotions).forEach(key => {
+        if (state.activePotions[key] > 0) {
+          state.activePotions[key] = Math.max(0, state.activePotions[key] - dt);
+          if (state.activePotions[key] === 0) buffExpired = true;
+        }
+      });
+
+      if (state.autoDrink) {
+        Object.keys(POTION_DEFS).forEach(pid => {
+          if (state.potionStock[pid] > 0 && state.activePotions[pid] <= 2) {
+            drinkPotion(pid, true);
+          }
+        });
+      }
+
+      // 2. Update Skill Cooldowns & Auto-Cast Skills
+      for (let i = 0; i < 3; i++) {
+        if (state.skillCooldowns[i] > 0) {
+          state.skillCooldowns[i] = Math.max(0, state.skillCooldowns[i] - dt);
+        }
+        if (state.autoSkills && state.skillCooldowns[i] === 0) {
+          if (i === 2 && state.hp > stats.maxHp * 0.75) continue;
+          triggerSkill(i, true);
+        }
+      }
+
+      // 3. Passive Hero HP Regeneration
+      if (state.hp < stats.maxHp) {
+        state.hp = Math.min(stats.maxHp, state.hp + stats.hpRegen * dt);
+      }
+
+      // 4. Advance Alchemy Crafting Queues
+      tickAlchemyQueues(dt);
+
+      // 5. Boss 30-Second Countdown Timer
+      if (state.enemy.isBoss) {
+        state.bossTimer = Math.max(0, state.bossTimer - dt);
+        if (state.bossTimer <= 0) {
+          state.autoAdvance = false;
+          document.getElementById('chk-auto-advance').checked = false;
+          state.wave = 1;
+          state.hp = stats.maxHp;
+          spawnEnemy(true);
+          showToast(`Tempo do Chefe esgotado! Farmando Estágio ${state.stage}.`, 'amber');
+          refreshAllStaticPanels();
+          return;
+        }
+      }
+
+      // 6. Hero Real-Time Attack Progress Bar
+      state.heroSwingProgress += stats.aspd * 100 * dt;
+      if (state.heroSwingProgress >= 100) {
+        state.heroSwingProgress %= 100;
+        performHeroAttack(stats);
+      }
+
+      // 7. Enemy Real-Time Attack Progress Bar
+      if (state.enemy && state.enemy.hp > 0) {
+        state.enemySwingProgress += state.enemy.aspd * 100 * dt;
+        if (state.enemySwingProgress >= 100) {
+          state.enemySwingProgress %= 100;
+          performEnemyAttack(stats);
+        }
+      }
+
+      // 8. Smooth Live UI Update
+      updateLiveCombatBars(stats);
+      if (buffExpired) {
+        refreshAllStaticPanels();
+      }
+    }
+
+    function performHeroAttack(stats) {
+      if (!state.enemy) return;
+
+      const isCrit = Math.random() * 100 < stats.critChance;
+      const variance = 0.92 + Math.random() * 0.16;
+      let dmg = Math.max(1, Math.round(stats.totalAtk * variance * (isCrit ? stats.critDmgPct / 100 : 1)));
+
+      state.enemy.hp = Math.max(0, state.enemy.hp - dmg);
+
+      if (fxEnabled) {
+        triggerCardAnim('hero-sprite-wrap', 'animate-lunge-right');
+        triggerCardAnim('enemy-arena-card', 'animate-shake');
+        triggerHitFlash('enemy-hit-flash');
+        triggerSlashArc('enemy-slash-fx', isCrit);
+      }
+
+      if (isCrit) {
+        SoundFX.play('crit');
+        if (fxEnabled) triggerScreenShake();
+        spawnFloatingBadge('enemy-arena-card', `💥 -${formatNumber(dmg)}!`, 'text-amber-300 font-extrabold text-base sm:text-lg', true);
+      } else {
+        SoundFX.play('slash');
+        spawnFloatingBadge('enemy-arena-card', `-${formatNumber(dmg)}`, 'text-slate-100 font-bold text-xs sm:text-sm', false);
+      }
+
+      if (state.enemy.hp <= 0) {
+        handleEnemyDefeated(stats);
+      }
+    }
+
+    function performEnemyAttack(stats) {
+      if (!state.enemy) return;
+
+      // Dodge check
+      if (Math.random() * 100 < stats.dodgeChance) {
+        if (fxEnabled) {
+          triggerCardAnim('enemy-sprite-wrap', 'animate-lunge-left');
+          triggerCardAnim('hero-sprite-wrap', 'animate-lunge-right');
+        }
+        SoundFX.play('dodge');
+        spawnFloatingBadge('hero-arena-card', `💨 ESQUIVA!`, 'text-sky-300 font-extrabold text-xs sm:text-sm', false);
+        return;
+      }
+
+      const mitigated = Math.max(1, Math.round(state.enemy.atk - stats.def * 0.65));
+      state.hp = Math.max(0, state.hp - mitigated);
+
+      if (fxEnabled) {
+        triggerCardAnim('enemy-sprite-wrap', 'animate-lunge-left');
+        triggerCardAnim('hero-arena-card', 'animate-shake');
+        triggerHitFlash('hero-hit-flash');
+        triggerSlashArc('hero-slash-fx', false);
+        if (state.enemy.isBoss) triggerScreenShake();
+      }
+
+      spawnFloatingBadge('hero-arena-card', `-${formatNumber(mitigated)}`, 'text-red-400 font-bold text-xs sm:text-sm', false);
+
+      if (state.hp <= 0) {
+        state.autoAdvance = false;
+        document.getElementById('chk-auto-advance').checked = false;
+        state.wave = 1;
+        state.hp = stats.maxHp;
+        spawnEnemy(true);
+        showToast(`Você foi derrotado! Recuando para farmar Estágio ${state.stage}.`, 'red');
+        refreshAllStaticPanels();
+      }
+    }
+
+    function triggerSkill(index, isAuto = false) {
+      if (state.skillCooldowns[index] > 0 || !state.enemy) return;
+      const stats = getHeroStats();
+
+      if (index === 0) {
+        // Golpe Devastador (260% Attack Damage)
+        state.skillCooldowns[0] = 8;
+        const isCrit = Math.random() * 100 < stats.critChance;
+        const dmg = Math.max(1, Math.round(stats.totalAtk * 2.6 * (isCrit ? stats.critDmgPct / 100 : 1)));
+        state.enemy.hp = Math.max(0, state.enemy.hp - dmg);
+
+        if (fxEnabled) {
+          triggerCardAnim('hero-sprite-wrap', 'animate-lunge-right');
+          triggerCardAnim('enemy-arena-card', 'animate-shake');
+          triggerHitFlash('enemy-hit-flash');
+          triggerSlashArc('enemy-slash-fx', true);
+          triggerScreenShake();
+        }
+        if (!isAuto) SoundFX.play('crit');
+        spawnFloatingBadge('enemy-arena-card', `⚔️ -${formatNumber(dmg)}!`, 'text-amber-300 font-extrabold text-base sm:text-lg', true);
+
+        if (state.enemy.hp <= 0) {
+          handleEnemyDefeated(stats);
+        }
+      } else if (index === 1) {
+        // Fúria Carmesim (+65% Vel / +25% Crít for 6s)
+        state.skillCooldowns[1] = 18;
+        state.furiaRemaining = 6.0;
+        if (!isAuto) SoundFX.play('potion');
+        spawnFloatingBadge('hero-arena-card', `🔥 FÚRIA!`, 'text-rose-300 font-extrabold text-sm', false);
+        refreshAllStaticPanels();
+      } else if (index === 2) {
+        // Luz Restauradora (Heal 35% Max HP)
+        state.skillCooldowns[2] = 14;
+        const healAmt = Math.round(stats.maxHp * 0.35);
+        state.hp = Math.min(stats.maxHp, state.hp + healAmt);
+        if (!isAuto) SoundFX.play('potion');
+        if (fxEnabled) {
+          const burst = document.getElementById('aura-heal-burst');
+          if (burst) {
+            burst.classList.remove('hidden', 'animate-heal-burst');
+            void burst.offsetWidth;
+            burst.classList.add('animate-heal-burst');
+            setTimeout(() => burst.classList.add('hidden'), 550);
+          }
+        }
+        spawnFloatingBadge('hero-arena-card', `💚 +${formatNumber(healAmt)}`, 'text-emerald-400 font-extrabold text-sm', false);
+      }
+    }
+
+    function handleEnemyDefeated(stats) {
+      const defeated = state.enemy;
+      const goldGain = Math.max(1, Math.round(defeated.gold * stats.goldMult));
+      const xpGain = Math.max(1, Math.round(defeated.xp * stats.xpMult));
+
+      state.gold += goldGain;
+      pulseResource('hdr-gold');
+      spawnFloatingBadge('enemy-arena-card', `+🪙 ${formatNumber(goldGain)}`, 'text-amber-300 font-bold text-xs', false);
+
+      grantXP(xpGain);
+
+      // Herb Drop
+      if (defeated.isBoss) {
+        const herbQty = 2 + Math.floor(Math.random() * 3);
+        state.herbs += herbQty;
+        pulseResource('hdr-herbs');
+      } else if (Math.random() < 0.32) {
+        state.herbs += 1;
+        pulseResource('hdr-herbs');
+      }
+
+      // Equipment Drop (4 slots)
+      const dropChance = defeated.isBoss ? 0.78 : 0.17;
+      if (Math.random() < dropChance) {
+        const gear = generateRandomGear(state.stage, defeated.isBoss);
+        handleGearDrop(gear);
+      }
+
+      // Enemy Dissolve Visual Feedback
+      if (fxEnabled) {
+        const wrap = document.getElementById('enemy-sprite-wrap');
+        if (wrap) {
+          wrap.classList.remove('animate-enemy-spawn');
+          wrap.classList.add('animate-enemy-dissolve');
+        }
+      }
+
+      // Advance Wave / Stage
+      if (defeated.isBoss) {
+        SoundFX.play('levelup');
+        if (fxEnabled) triggerScreenShake();
+        const nextStage = state.stage + 1;
+        if (nextStage > state.maxStageUnlocked) {
+          state.maxStageUnlocked = nextStage;
+        }
+        if (state.autoAdvance) {
+          state.stage = nextStage;
+          state.wave = 1;
+          showToast(`👑 Chefe derrotado! Avançou para Estágio ${state.stage}!`, 'gold');
+        } else {
+          state.wave = 1;
+          showToast(`👑 Chefe derrotado! Farmando Estágio ${state.stage}.`, 'emerald');
+        }
+      } else {
+        state.wave += 1;
+      }
+
+      spawnEnemy(true);
+      refreshAllStaticPanels();
+    }
+
+    function grantXP(amount, silent = false) {
+      state.xp += amount;
+      let leveled = false;
+      while (state.xp >= state.xpToNext) {
+        state.xp -= state.xpToNext;
+        state.heroLevel += 1;
+        state.xpToNext = Math.floor(50 * Math.pow(1.24, state.heroLevel - 1));
+        leveled = true;
+      }
+      if (leveled && !silent) {
+        state.hp = getHeroStats().maxHp;
+        SoundFX.play('levelup');
+        showToast(`⭐ Subiu para o Nível ${state.heroLevel}!`, 'gold');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 9. TAB 1: TRAINING UPGRADES (1X, 10X, 100X, MAX)
+     * =========================================================================
+     */
+    function getTrainingSingleCost(key, level) {
+      const base = key === 'sabedoria' ? 14 : 10;
+      return Math.floor(base * Math.pow(1.16, level));
+    }
+
+    function getTrainingBulkInfo(key) {
+      const currentLvl = state.training[key];
+      let targetCount = buyMultiplier === 'MAX' ? 10000 : buyMultiplier;
+      let totalCost = 0;
+      let count = 0;
+
+      for (let i = 0; i < targetCount; i++) {
+        const nextCost = getTrainingSingleCost(key, currentLvl + i);
+        if (buyMultiplier === 'MAX') {
+          if (totalCost + nextCost <= state.gold) {
+            totalCost += nextCost;
+            count++;
+          } else {
+            break;
+          }
+        } else {
+          totalCost += nextCost;
+          count++;
+        }
+      }
+
+      if (buyMultiplier === 'MAX' && count === 0) {
+        totalCost = getTrainingSingleCost(key, currentLvl);
+        count = 1;
+      }
+
+      return { count, totalCost, canAfford: state.gold >= totalCost };
+    }
+
+    function setBuyMultiplier(mult) {
+      buyMultiplier = mult;
+      SoundFX.play('click');
+      [1, 10, 100, 'MAX'].forEach(m => {
+        const btn = document.getElementById(`mult-btn-${m}`);
+        if (!btn) return;
+        if (m === mult) {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 transition';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition';
+        }
+      });
+      renderTrainingTab();
+    }
+
+    function buyTraining(key) {
+      const info = getTrainingBulkInfo(key);
+      if (!info.canAfford) return;
+
+      const prevMaxHp = getHeroStats().maxHp;
+      state.gold -= info.totalCost;
+      state.training[key] += info.count;
+
+      // Increase current HP proportionally if Vitality increased
+      const newMaxHp = getHeroStats().maxHp;
+      if (newMaxHp > prevMaxHp) {
+        state.hp += (newMaxHp - prevMaxHp);
+      }
+
+      SoundFX.play('coin');
+      refreshAllStaticPanels();
+    }
+
+    /**
+     * =========================================================================
+     * 10. TAB 2: EQUIPMENT DROPS (4 SLOTS), DISMANTLING & FORGE SPARKS
+     * =========================================================================
+     */
+    function generateRandomGear(stage, isBoss = false) {
+      const slots = ['weapon', 'armor', 'helmet', 'amulet'];
+      const slot = slots[Math.floor(Math.random() * slots.length)];
+
+      const roll = Math.random() * 100 + (isBoss ? 18 : 0);
+      let rarityKey = 'comum';
+      if (roll > 98.5 && stage >= 8) rarityKey = 'mitico';
+      else if (roll > 92 && stage >= 4) rarityKey = 'lendario';
+      else if (roll > 78) rarityKey = 'epico';
+      else if (roll > 48) rarityKey = 'raro';
+
+      const rar = RARITIES[rarityKey];
+      const stageScale = Math.pow(1.28, stage - 1) * rar.mult;
+
+      let atk = 0, hp = 0, def = 0, critChance = 0, critDmg = 0;
+
+      if (slot === 'weapon') {
+        atk = Math.max(2, Math.round((5 + Math.random() * 3) * stageScale));
+        critChance = +(1 + Math.random() * 2.5 * Math.sqrt(rar.mult)).toFixed(1);
+        critDmg = Math.round((5 + Math.random() * 6) * Math.sqrt(rar.mult));
+      } else if (slot === 'armor') {
+        hp = Math.max(15, Math.round((28 + Math.random() * 12) * stageScale));
+        def = Math.max(1, Math.round((2.5 + Math.random() * 1.5) * stageScale));
+      } else if (slot === 'helmet') {
+        hp = Math.max(10, Math.round((18 + Math.random() * 8) * stageScale));
+        def = Math.max(1, Math.round((1.8 + Math.random() * 1.2) * stageScale));
+        critChance = +(0.8 + Math.random() * 1.6 * Math.sqrt(rar.mult)).toFixed(1);
+      } else {
+        atk = Math.max(1, Math.round((2.5 + Math.random() * 2) * stageScale));
+        hp = Math.max(10, Math.round((16 + Math.random() * 8) * stageScale));
+        critChance = +(1.5 + Math.random() * 2 * Math.sqrt(rar.mult)).toFixed(1);
+        critDmg = Math.round((8 + Math.random() * 8) * Math.sqrt(rar.mult));
+      }
+
+      const nameList = GEAR_NAMES[slot];
+      const rarityIdx = ['comum', 'raro', 'epico', 'lendario', 'mitico'].indexOf(rarityKey);
+      const baseName = nameList[Math.min(nameList.length - 1, rarityIdx)];
+
+      const score = Math.round(atk * 2.2 + hp * 0.35 + def * 2.0 + critChance * 4 + critDmg * 0.8);
+
+      return {
+        uid: uid(),
+        slot,
+        name: `${baseName} (Est. ${stage})`,
+        rarity: rarityKey,
+        stage,
+        atk,
+        hp,
+        def,
+        critChance,
+        critDmg,
+        score
+      };
+    }
+
+    function handleGearDrop(gear) {
+      const currentEquipped = state.equipped[gear.slot];
+      const currentScore = currentEquipped ? currentEquipped.score : 0;
+
+      if (state.autoDismantle && gear.score <= currentScore) {
+        const shardsGain = RARITIES[gear.rarity].shards;
+        state.shards += shardsGain;
+        pulseResource('hdr-shards');
+        spawnFloatingBadge('hero-arena-card', `+💠 ${shardsGain}`, 'text-sky-300 font-bold text-xs', false);
+        return;
+      }
+
+      if (state.inventory.length >= 30) {
+        state.inventory.sort((a, b) => b.score - a.score);
+        const removed = state.inventory.pop();
+        state.shards += RARITIES[removed.rarity].shards;
+        pulseResource('hdr-shards');
+      }
+
+      state.inventory.push(gear);
+      if (gear.rarity === 'lendario' || gear.rarity === 'mitico') {
+        showToast(`✨ Drop ${RARITIES[gear.rarity].label}: ${gear.name}!`, 'purple');
+      }
+    }
+
+    function equipGear(gearUid) {
+      const idx = state.inventory.findIndex(g => g.uid === gearUid);
+      if (idx === -1) return;
+
+      const newItem = state.inventory[idx];
+      const oldItem = state.equipped[newItem.slot];
+
+      state.equipped[newItem.slot] = newItem;
+      state.inventory.splice(idx, 1);
+      if (oldItem) state.inventory.push(oldItem);
+
+      state.hp = Math.min(getHeroStats().maxHp, state.hp);
+      SoundFX.play('click');
+      refreshAllStaticPanels();
+    }
+
+    function equipBestGear() {
+      let changed = false;
+      ['weapon', 'armor', 'helmet', 'amulet'].forEach(slot => {
+        const candidates = state.inventory.filter(g => g.slot === slot);
+        if (candidates.length === 0) return;
+        candidates.sort((a, b) => b.score - a.score);
+        const best = candidates[0];
+        const currentScore = state.equipped[slot] ? state.equipped[slot].score : -1;
+        if (best.score > currentScore) {
+          equipGear(best.uid);
+          changed = true;
+        }
+      });
+      if (changed) {
+        showToast('Melhores equipamentos equipados!', 'gold');
+      } else {
+        showToast('Você já está usando os melhores itens.', 'sky');
+      }
+    }
+
+    function dismantleGear(gearUid) {
+      const idx = state.inventory.findIndex(g => g.uid === gearUid);
+      if (idx === -1) return;
+      const item = state.inventory[idx];
+      const shardsGain = RARITIES[item.rarity].shards;
+      state.inventory.splice(idx, 1);
+      state.shards += shardsGain;
+      pulseResource('hdr-shards');
+      SoundFX.play('coin');
+      refreshAllStaticPanels();
+    }
+
+    function dismantleAllBag() {
+      if (state.inventory.length === 0) return;
+      let totalShards = 0;
+      state.inventory.forEach(item => {
+        totalShards += RARITIES[item.rarity].shards;
+      });
+      state.inventory = [];
+      state.shards += totalShards;
+      pulseResource('hdr-shards');
+      SoundFX.play('coin');
+      showToast(`+${formatNumber(totalShards)} Fragmentos de Forja obtidos!`, 'sky');
+      refreshAllStaticPanels();
+    }
+
+    function toggleAutoDismantle() {
+      state.autoDismantle = document.getElementById('chk-auto-dismantle').checked;
+      SoundFX.play('click');
+    }
+
+    function getRefineCost(slot) {
+      const lvl = state.slotRefinement[slot] || 0;
+      return Math.floor(8 * Math.pow(1.45, lvl));
+    }
+
+    function refineSlot(slot) {
+      const cost = getRefineCost(slot);
+      if (state.shards < cost) return;
+      state.shards -= cost;
+      state.slotRefinement[slot] = (state.slotRefinement[slot] || 0) + 1;
+      SoundFX.play('crit');
+      showToast(`🔨 Slot refinado para +${state.slotRefinement[slot]}!`, 'sky');
+      refreshAllStaticPanels();
+      if (fxEnabled) spawnForgeSparks(`eq-slot-card-${slot}`);
+    }
+
+    function spawnForgeSparks(cardId) {
+      const card = document.getElementById(cardId);
+      if (!card) return;
+      const colors = ['#facc15', '#38bdf8', '#fb923c', '#ffffff'];
+      for (let i = 0; i < 12; i++) {
+        const spark = document.createElement('span');
+        const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.4;
+        const dist = 36 + Math.random() * 44;
+        spark.className = 'forge-spark';
+        spark.style.backgroundColor = colors[i % colors.length];
+        spark.style.boxShadow = `0 0 6px ${colors[i % colors.length]}`;
+        spark.style.setProperty('--sx', `${Math.cos(angle) * dist}px`);
+        spark.style.setProperty('--sy', `${Math.sin(angle) * dist}px`);
+        card.appendChild(spark);
+        setTimeout(() => spark.remove(), 560);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 11. TAB 3: ALCHEMY CRAFTING QUEUES & POTIONS
+     * =========================================================================
+     */
+    function getPotionCraftDuration(potionId) {
+      const base = POTION_DEFS[potionId].baseTime;
+      const reduction = Math.pow(0.9, state.relics.ampulhetaArcana || 0);
+      return Math.max(1.5, +(base * reduction).toFixed(1));
+    }
+
+    function queuePotionCraft(potionId) {
+      const def = POTION_DEFS[potionId];
+      if (state.herbs < def.herbCost) {
+        showToast('Ervas Místicas insuficientes!', 'red');
+        return;
+      }
+
+      // Find the queue with fewest items (max 5 items per queue)
+      let bestQueueIdx = -1;
+      let minLen = 5;
+      for (let i = 0; i < 3; i++) {
+        if (state.alchemyQueues[i].length < minLen) {
+          minLen = state.alchemyQueues[i].length;
+          bestQueueIdx = i;
+        }
+      }
+
+      if (bestQueueIdx === -1) {
+        showToast('Todas as 3 filas de alquimia estão cheias (máx. 5 cada)!', 'amber');
+        return;
+      }
+
+      state.herbs -= def.herbCost;
+      state.alchemyQueues[bestQueueIdx].push(potionId);
+      SoundFX.play('click');
+      refreshAllStaticPanels();
+    }
+
+    function tickAlchemyQueues(dt) {
+      let completedAny = false;
+
+      for (let i = 0; i < 3; i++) {
+        const queue = state.alchemyQueues[i];
+        if (queue.length === 0) {
+          state.alchemyProgress[i] = 0;
+          continue;
+        }
+
+        const currentPotionId = queue[0];
+        const neededTime = getPotionCraftDuration(currentPotionId);
+        state.alchemyProgress[i] += dt;
+
+        if (state.alchemyProgress[i] >= neededTime) {
+          state.alchemyProgress[i] -= neededTime;
+          queue.shift();
+          state.potionStock[currentPotionId] = (state.potionStock[currentPotionId] || 0) + 1;
+          completedAny = true;
+
+          if (state.autoDrink && state.activePotions[currentPotionId] <= 2) {
+            drinkPotion(currentPotionId, true);
+          } else {
+            SoundFX.play('potion');
+          }
+        }
+      }
+
+      if (completedAny) {
+        refreshAllStaticPanels();
+      }
+    }
+
+    function drinkPotion(potionId, isAuto = false) {
+      if ((state.potionStock[potionId] || 0) <= 0) return;
+      state.potionStock[potionId] -= 1;
+      state.activePotions[potionId] = POTION_DEFS[potionId].duration;
+      if (!isAuto) {
+        SoundFX.play('potion');
+        showToast(`${POTION_DEFS[potionId].name} ativada por 3 min!`, 'emerald');
+      }
+      refreshAllStaticPanels();
+    }
+
+    function toggleAutoDrink() {
+      state.autoDrink = document.getElementById('chk-auto-drink').checked;
+      SoundFX.play('click');
+    }
+
+    /**
+     * =========================================================================
+     * 12. TAB 4: ASCENSION (PRESTIGE) & PERMANENT RELICS
+     * =========================================================================
+     */
+    function calculatePendingSouls() {
+      if (state.maxStageUnlocked < 10) return 0;
+      return Math.floor(Math.pow(state.maxStageUnlocked - 8, 1.48) * 5);
+    }
+
+    function openAscendModal() {
+      const pending = calculatePendingSouls();
+      if (pending <= 0) return;
+      SoundFX.play('click');
+      document.getElementById('modal-ascend-souls').textContent = `${formatNumber(pending)} Almas Ancestrais`;
+      document.getElementById('modal-ascend').classList.remove('hidden');
+    }
+
+    function closeAscendModal() {
+      SoundFX.play('click');
+      document.getElementById('modal-ascend').classList.add('hidden');
+    }
+
+    function confirmAscension() {
+      const pending = calculatePendingSouls();
+      if (pending <= 0) return;
+
+      closeAscendModal();
+
+      const keptSouls = state.souls + pending;
+      const keptRelics = { ...state.relics };
+      const keptRefinement = { ...state.slotRefinement };
+      const keptPotions = { ...state.potionStock };
+      const keptAutoAdv = state.autoAdvance;
+      const keptAutoSkills = state.autoSkills;
+      const keptAutoDismantle = state.autoDismantle;
+      const keptAutoDrink = state.autoDrink;
+
+      state = createDefaultState();
+      state.souls = keptSouls;
+      state.relics = keptRelics;
+      state.slotRefinement = keptRefinement;
+      state.potionStock = keptPotions;
+      state.autoAdvance = keptAutoAdv;
+      state.autoSkills = keptAutoSkills;
+      state.autoDismantle = keptAutoDismantle;
+      state.autoDrink = keptAutoDrink;
+      state.hp = getHeroStats().maxHp;
+
+      spawnEnemy(true);
+      SoundFX.play('levelup');
+      pulseResource('hdr-souls');
+      showToast(`🔮 Ascensão completa! +${formatNumber(pending)} Almas Ancestrais!`, 'purple');
+      saveGame(true);
+      refreshAllStaticPanels();
+    }
+
+    function buyRelic(relicKey) {
+      const def = RELIC_DEFS.find(r => r.key === relicKey);
+      if (!def) return;
+      const lvl = state.relics[relicKey] || 0;
+      const cost = def.cost(lvl);
+      if (state.souls < cost) return;
+
+      state.souls -= cost;
+      state.relics[relicKey] = lvl + 1;
+      SoundFX.play('levelup');
+      refreshAllStaticPanels();
+    }
+
+    /**
+     * =========================================================================
+     * 13. UI RENDERING ENGINE (LIVE 100MS BARS + ANIMATED PANELS)
+     * =========================================================================
+     */
+    function updateLiveCombatBars(stats) {
+      if (!state || !state.enemy) return;
+
+      document.getElementById('hdr-gold').textContent = formatNumber(state.gold);
+      document.getElementById('hdr-shards').textContent = formatNumber(state.shards);
+      document.getElementById('hdr-herbs').textContent = formatNumber(state.herbs);
+      document.getElementById('hdr-souls').textContent = formatNumber(state.souls);
+
+      const heroHpPct = Math.max(0, Math.min(100, (state.hp / stats.maxHp) * 100));
+      document.getElementById('ui-hero-hp-text').textContent = `${formatNumber(state.hp)}/${formatNumber(stats.maxHp)}`;
+      document.getElementById('ui-hero-hp-bar').style.width = `${heroHpPct}%`;
+      document.getElementById('ui-hero-atk-bar').style.width = `${Math.min(100, state.heroSwingProgress)}%`;
+      document.getElementById('ui-hero-aspd-mini').textContent = `${stats.aspd.toFixed(2)}/s`;
+
+      const enemyHpPct = Math.max(0, Math.min(100, (state.enemy.hp / state.enemy.maxHp) * 100));
+      document.getElementById('ui-enemy-hp-text').textContent = `${formatNumber(state.enemy.hp)}/${formatNumber(state.enemy.maxHp)}`;
+      document.getElementById('ui-enemy-hp-bar').style.width = `${enemyHpPct}%`;
+      document.getElementById('ui-enemy-atk-bar').style.width = `${Math.min(100, state.enemySwingProgress)}%`;
+
+      // Hero Active Buff Auras
+      const hasFuria = state.furiaRemaining > 0 || state.activePotions.furia > 0;
+      const hasRapidez = state.activePotions.rapidez > 0;
+      const hasFortuna = state.activePotions.fortuna > 0;
+      document.getElementById('aura-furia').classList.toggle('hidden', !hasFuria);
+      document.getElementById('aura-rapidez').classList.toggle('hidden', !hasRapidez);
+      document.getElementById('aura-fortuna').classList.toggle('hidden', !hasFortuna);
+
+      // Boss Countdown Timer Bar
+      const bossBox = document.getElementById('ui-boss-timer-box');
+      if (state.enemy.isBoss) {
+        bossBox.classList.remove('hidden');
+        document.getElementById('ui-boss-timer-text').textContent = `${state.bossTimer.toFixed(1)}s`;
+        document.getElementById('ui-boss-timer-bar').style.width = `${(state.bossTimer / 30) * 100}%`;
+      } else {
+        bossBox.classList.add('hidden');
+      }
+
+      // Skill Cooldown Overlays
+      for (let i = 0; i < 3; i++) {
+        const overlay = document.getElementById(`cd-overlay-${i}`);
+        const cd = state.skillCooldowns[i];
+        if (cd > 0) {
+          overlay.classList.remove('hidden');
+          overlay.textContent = `${cd.toFixed(1)}s`;
+        } else {
+          overlay.classList.add('hidden');
+        }
+      }
+
+      // Active Buffs Strip
+      const buffsEl = document.getElementById('ui-active-buffs');
+      let buffsHtml = '';
+      if (state.furiaRemaining > 0) {
+        buffsHtml += `<span class="text-[11px] px-2 py-0.5 rounded-lg bg-rose-950/85 border border-rose-500/45 text-rose-300 font-semibold">🔥 Fúria (${state.furiaRemaining.toFixed(1)}s)</span>`;
+      }
+      Object.entries(state.activePotions).forEach(([pid, rem]) => {
+        if (rem > 0) {
+          const def = POTION_DEFS[pid];
+          if (!def) return;
+          const mins = Math.floor(rem / 60);
+          const secs = Math.floor(rem % 60).toString().padStart(2, '0');
+          buffsHtml += `<span class="text-[11px] px-2 py-0.5 rounded-lg bg-slate-900/90 border ${def.border} ${def.color} font-semibold">${def.icon} ${def.name} (${mins}:${secs})</span>`;
+        }
+      });
+      buffsEl.innerHTML = buffsHtml;
+
+      // Live Alchemy Progress Bars
+      if (activeTab === 'alchemy') {
+        for (let i = 0; i < 3; i++) {
+          const bar = document.getElementById(`alc-bar-${i}`);
+          const txt = document.getElementById(`alc-time-${i}`);
+          const q = state.alchemyQueues[i];
+          if (bar && txt && q.length > 0) {
+            const totalT = getPotionCraftDuration(q[0]);
+            const pct = Math.min(100, (state.alchemyProgress[i] / totalT) * 100);
+            const rem = Math.max(0, totalT - state.alchemyProgress[i]);
+            bar.style.width = `${pct}%`;
+            txt.textContent = `${rem.toFixed(1)}s`;
+          }
+        }
+      }
+
+      // Training Button Affordability
+      if (activeTab === 'training') {
+        TRAINING_DEFS.forEach(def => {
+          const btn = document.getElementById(`btn-train-${def.key}`);
+          if (btn) {
+            const info = getTrainingBulkInfo(def.key);
+            btn.disabled = !info.canAfford;
+            btn.className = info.canAfford
+              ? 'px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow transition shrink-0 text-right active:scale-95'
+              : 'px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-600 font-bold text-xs cursor-not-allowed shrink-0 text-right';
+          }
+        });
+      }
+    }
+
+    function applyBiomeAtmosphere(biome) {
+      if (lastBiomeId === biome.id) return;
+      lastBiomeId = biome.id;
+
+      const badge = document.getElementById('hdr-biome-badge');
+      if (badge) {
+        badge.textContent = `${biome.icon} ${biome.name}`;
+        badge.className = `hidden md:inline-block text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full border font-bold transition-colors duration-500 ${biome.badgeClass}`;
+      }
+
+      const arenaBg = document.getElementById('arena-biome-bg');
+      if (arenaBg) {
+        arenaBg.className = `absolute inset-0 bg-gradient-to-b ${biome.arenaGradient} pointer-events-none transition-all duration-700`;
+      }
+
+      const fog = document.getElementById('arena-fog');
+      if (fog) {
+        fog.style.background = biome.fogGradient;
+      }
+
+      const sil = document.getElementById('arena-biome-silhouette');
+      if (sil) {
+        sil.innerHTML = biome.silhouette;
+      }
+    }
+
+    function refreshAllStaticPanels() {
+      if (!state) return;
+      const stats = getHeroStats();
+      const biome = getCurrentBiome(state.stage);
+      applyBiomeAtmosphere(biome);
+
+      document.getElementById('chk-auto-advance').checked = state.autoAdvance;
+      document.getElementById('chk-auto-skills').checked = state.autoSkills;
+      document.getElementById('chk-auto-dismantle').checked = state.autoDismantle;
+      document.getElementById('chk-auto-drink').checked = state.autoDrink;
+
+      document.getElementById('ui-biome-icon').textContent = biome.icon;
+      document.getElementById('ui-stage-title').textContent = `Estágio ${state.stage} — ${biome.name}`;
+      document.getElementById('ui-wave-subtitle').textContent = state.wave === 5
+        ? '👑 ONDA 5 / 5 — CHEFE DO ESTÁGIO!'
+        : `Onda ${state.wave} / 5`;
+
+      document.getElementById('btn-stage-prev').disabled = state.stage <= 1;
+      document.getElementById('btn-stage-next').disabled = state.stage >= state.maxStageUnlocked;
+
+      // Animated Wave Pips
+      let pipsHtml = '';
+      for (let w = 1; w <= 5; w++) {
+        const isBossPip = w === 5;
+        const done = w < state.wave;
+        const current = w === state.wave;
+        pipsHtml += `<span class="h-2 rounded-full transition-all duration-300 ${
+          done ? 'w-6 bg-emerald-500' : current ? (isBossPip ? 'w-8 bg-red-500 animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.8)]' : 'w-8 bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]') : 'w-5 bg-slate-800'
+        }" title="${isBossPip ? 'Chefe' : 'Onda ' + w}"></span>`;
+      }
+      document.getElementById('ui-wave-pips').innerHTML = pipsHtml;
+
+      // Hero & Enemy Info
+      document.getElementById('ui-hero-lvl').textContent = `Nv. ${state.heroLevel}`;
+      document.getElementById('ui-xp-lvl').textContent = state.heroLevel;
+      const xpPct = Math.min(100, (state.xp / state.xpToNext) * 100);
+      document.getElementById('ui-xp-text').textContent = `${formatNumber(state.xp)} / ${formatNumber(state.xpToNext)} XP (${xpPct.toFixed(0)}%)`;
+      document.getElementById('ui-xp-bar').style.width = `${xpPct}%`;
+
+      if (state.enemy) {
+        document.getElementById('ui-enemy-name').textContent = state.enemy.name;
+        document.getElementById('ui-enemy-svg').innerHTML = state.enemy.svg;
+        document.getElementById('ui-enemy-atk-mini').textContent = `${formatNumber(state.enemy.atk)} Dano`;
+        const bossBadge = document.getElementById('ui-boss-badge');
+        const enemyCard = document.getElementById('enemy-arena-card');
+        if (state.enemy.isBoss) {
+          bossBadge.classList.remove('hidden');
+          enemyCard.classList.add('border-amber-400/75', 'rpg-gold-glow');
+        } else {
+          bossBadge.classList.add('hidden');
+          enemyCard.classList.remove('border-amber-400/75', 'rpg-gold-glow');
+        }
+      }
+
+      // Stats Summary Card
+      document.getElementById('stat-dps').textContent = formatNumber(stats.dps);
+      document.getElementById('stat-atk').textContent = formatNumber(stats.totalAtk);
+      document.getElementById('stat-aspd').textContent = `${stats.aspd.toFixed(2)}/s`;
+      document.getElementById('stat-crit-chance').textContent = `${stats.critChance}%`;
+      document.getElementById('stat-crit-dmg').textContent = `${stats.critDmgPct}%`;
+      document.getElementById('stat-def').textContent = `${formatNumber(stats.def)} (${stats.dodgeChance}%)`;
+      document.getElementById('stat-regen').textContent = `+${formatNumber(stats.hpRegen)}/s`;
+
+      document.getElementById('badge-inv-count').textContent = state.inventory.length;
+      updateWebsiteHeroCard(stats);
+
+      if (activeTab === 'training') renderTrainingTab();
+      else if (activeTab === 'equipment') renderEquipmentTab();
+      else if (activeTab === 'alchemy') renderAlchemyTab();
+      else if (activeTab === 'ascension') renderAscensionTab();
+    }
+
+    function renderTrainingTab() {
+      const container = document.getElementById('ui-training-list');
+      container.innerHTML = TRAINING_DEFS.map((def, idx) => {
+        const lvl = state.training[def.key];
+        const info = getTrainingBulkInfo(def.key);
+        const nextMilestone = (Math.floor(lvl / 25) + 1) * 25;
+
+        return `
+          <div style="--stagger-idx: ${idx}" class="stagger-card bg-slate-950/85 border border-slate-800/90 hover:border-amber-500/30 transition rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">${def.icon}</span>
+                <h4 class="font-fantasy font-bold text-sm ${def.color}">${def.name}</h4>
+                <span class="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-slate-200 text-xs font-bold">
+                  Nv. ${lvl}
+                </span>
+                <span class="hidden sm:inline text-[10px] text-slate-500">
+                  (Marco 1.5x no Nv. ${nextMilestone})
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">${def.desc}</p>
+              <p class="text-xs font-semibold text-slate-200 mt-1">${def.statPreview(lvl)}</p>
+            </div>
+
+            <button id="btn-train-${def.key}" onclick="buyTraining('${def.key}')" ${!info.canAfford ? 'disabled' : ''}
+              class="${info.canAfford
+                ? 'px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow transition shrink-0 text-right active:scale-95'
+                : 'px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-600 font-bold text-xs cursor-not-allowed shrink-0 text-right'}">
+              <div>+${info.count} Nv</div>
+              <div class="text-[11px] font-bold">🪙 ${formatNumber(info.totalCost)}</div>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderEquipmentTab() {
+      document.getElementById('tab-shards-count').textContent = formatNumber(state.shards);
+
+      const slotsMeta = [
+        { key: 'weapon', label: 'Arma', icon: '⚔️' },
+        { key: 'armor',  label: 'Armadura', icon: '🛡️' },
+        { key: 'helmet', label: 'Elmo', icon: '🪖' },
+        { key: 'amulet', label: 'Amuleto', icon: '📿' }
+      ];
+
+      document.getElementById('ui-equipped-slots').innerHTML = slotsMeta.map((s, idx) => {
+        const eq = state.equipped[s.key];
+        const refLvl = state.slotRefinement[s.key] || 0;
+        const refCost = getRefineCost(s.key);
+        const canRefine = state.shards >= refCost;
+
+        if (!eq) {
+          return `
+            <div id="eq-slot-card-${s.key}" style="--stagger-idx: ${idx}" class="stagger-card relative bg-slate-950/70 border border-dashed border-slate-800 rounded-2xl p-3 flex flex-col justify-between gap-2">
+              <div class="text-xs text-slate-500">
+                <span class="font-bold block text-slate-400">${s.icon} ${s.label} ${refLvl > 0 ? `<span class="text-amber-300">+${refLvl}</span>` : ''}</span>
+                Slot vazio
+              </div>
+              <button onclick="refineSlot('${s.key}')" ${!canRefine ? 'disabled' : ''}
+                class="w-full py-1.5 rounded-lg text-[11px] font-bold transition ${canRefine
+                  ? 'bg-sky-600 hover:bg-sky-500 text-white active:scale-95'
+                  : 'bg-slate-900 text-slate-600 cursor-not-allowed'}">
+                🔨 Refinar Slot (💠 ${formatNumber(refCost)})
+              </button>
+            </div>
+          `;
+        }
+
+        const rar = RARITIES[eq.rarity];
+        const eff = getSlotEffectiveItem(s.key);
+        return `
+          <div id="eq-slot-card-${s.key}" style="--stagger-idx: ${idx}" class="stagger-card relative ${rar.bg} border ${rar.border} ${rar.anim} rounded-2xl p-3 flex flex-col justify-between gap-2.5">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] uppercase font-bold ${rar.text}">${s.icon} ${s.label} • ${rar.label}</span>
+                ${refLvl > 0 ? `<span class="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 text-[10px] font-extrabold">Forja +${refLvl}</span>` : ''}
+              </div>
+              <h4 class="text-xs font-bold text-slate-100 mt-0.5 truncate" title="${eq.name}">${eq.name}</h4>
+              <p class="text-[11px] text-slate-300 mt-1 leading-snug">${formatGearStats(eff)}</p>
+            </div>
+
+            <button onclick="refineSlot('${s.key}')" ${!canRefine ? 'disabled' : ''}
+              class="w-full py-1.5 rounded-lg text-[11px] font-bold transition ${canRefine
+                ? 'bg-sky-600 hover:bg-sky-500 text-white active:scale-95'
+                : 'bg-slate-900 text-slate-600 cursor-not-allowed'}">
+              🔨 Refinar +${refLvl + 1} (💠 ${formatNumber(refCost)})
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const invGrid = document.getElementById('ui-inventory-grid');
+      if (state.inventory.length === 0) {
+        invGrid.innerHTML = `<p class="text-xs text-slate-500 col-span-2 text-center py-8">Sua mochila está vazia. Monstros droparão novos equipamentos automaticamente!</p>`;
+        return;
+      }
+
+      const slotIconMap = { weapon: '⚔️', armor: '🛡️', helmet: '🪖', amulet: '📿' };
+      invGrid.innerHTML = state.inventory.map((item, idx) => {
+        const rar = RARITIES[item.rarity];
+        const eq = state.equipped[item.slot];
+        const isBetter = !eq || item.score > eq.score;
+        const slotIcon = slotIconMap[item.slot] || '⚔️';
+
+        return `
+          <div style="--stagger-idx: ${Math.min(10, idx)}" class="stagger-card ${rar.bg} border ${rar.border} ${rar.anim} rounded-xl p-3 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="text-xs font-bold ${rar.text} truncate">${slotIcon} ${item.name}</span>
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-950/80 ${isBetter ? 'text-emerald-400' : 'text-rose-400'}">
+                  ${isBetter ? '▲ Melhor' : '▼ Inferior'}
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-1">${formatGearStats(item)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="equipGear('${item.uid}')"
+                class="flex-1 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition active:scale-95">
+                Equipar
+              </button>
+              <button onclick="dismantleGear('${item.uid}')"
+                class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-300 text-xs font-semibold transition active:scale-95">
+                💠 +${rar.shards}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAlchemyTab() {
+      document.getElementById('tab-herbs-count').textContent = formatNumber(state.herbs);
+
+      document.getElementById('ui-alchemy-queues').innerHTML = state.alchemyQueues.map((q, idx) => {
+        if (q.length === 0) {
+          return `
+            <div style="--stagger-idx: ${idx}" class="stagger-card bg-slate-950/70 border border-dashed border-slate-800 rounded-xl p-3 text-center flex flex-col items-center justify-center">
+              <span class="text-xs font-bold text-slate-500 block">⚗️ Caldeirão #${idx + 1}</span>
+              <span class="text-[11px] text-slate-600 mt-1 block">Aguardando receita...</span>
+            </div>
+          `;
+        }
+
+        const headDef = POTION_DEFS[q[0]];
+        const totalT = getPotionCraftDuration(q[0]);
+        const pct = Math.min(100, (state.alchemyProgress[idx] / totalT) * 100);
+        const rem = Math.max(0, totalT - state.alchemyProgress[idx]);
+
+        return `
+          <div style="--stagger-idx: ${idx}" class="stagger-card bg-slate-950/90 border ${headDef.border} rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <!-- Animated Bubbling Cauldron SVG -->
+                <svg viewBox="0 0 24 24" class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 10H19C19 16 16 20 12 20C8 20 5 16 5 10Z" fill="rgba(16,185,129,0.2)"/>
+                  <circle cx="9" cy="7" r="1.2" class="cauldron-bubble-1" fill="#34d399" stroke="none"/>
+                  <circle cx="13" cy="6" r="1.4" class="cauldron-bubble-2" fill="#facc15" stroke="none"/>
+                  <circle cx="15" cy="8" r="1" class="cauldron-bubble-3" fill="#38bdf8" stroke="none"/>
+                </svg>
+                <span class="font-bold ${headDef.color} truncate">${headDef.name}</span>
+              </div>
+              <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 font-bold shrink-0">${q.length}/5</span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+              <div id="alc-bar-${idx}" class="bar-smooth liquid-bar h-full bg-gradient-to-r from-emerald-600 to-emerald-400" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-slate-400">
+              <span>Fervendo...</span>
+              <span id="alc-time-${idx}" class="font-bold text-slate-200">${rem.toFixed(1)}s</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('ui-alchemy-recipes').innerHTML = Object.values(POTION_DEFS).map((p, idx) => {
+        const stock = state.potionStock[p.id] || 0;
+        const canCraft = state.herbs >= p.herbCost;
+        const craftTime = getPotionCraftDuration(p.id);
+
+        return `
+          <div style="--stagger-idx: ${idx + 3}" class="stagger-card bg-slate-950/85 border ${p.border} rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-bold ${p.color}">${p.icon} ${p.name}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-900 text-slate-200 shrink-0">${stock}</span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-1.5 leading-snug">${p.desc}</p>
+              <p class="text-[10px] text-slate-400 mt-1.5">🌿 ${p.herbCost} Ervas • ⏱️ ${craftTime}s</p>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button onclick="queuePotionCraft('${p.id}')" ${!canCraft ? 'disabled' : ''}
+                class="flex-1 py-2 rounded-lg text-xs font-bold transition ${canCraft
+                  ? 'bg-emerald-600 hover:bg-emerald-500 text-slate-950 active:scale-95'
+                  : 'bg-slate-900 text-slate-600 cursor-not-allowed'}">
+                + Fila (🌿${p.herbCost})
+              </button>
+              <button onclick="drinkPotion('${p.id}')" ${stock <= 0 ? 'disabled' : ''}
+                class="px-2.5 py-2 rounded-lg text-xs font-bold transition ${stock > 0
+                  ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 active:scale-95'
+                  : 'bg-slate-900 text-slate-600 cursor-not-allowed'}">
+                Beber
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAscensionTab() {
+      document.getElementById('tab-souls-count').textContent = formatNumber(state.souls);
+
+      const banner = document.getElementById('ui-ascension-banner');
+      const unlocked = state.maxStageUnlocked >= 10;
+      const pendingSouls = calculatePendingSouls();
+
+      if (!unlocked) {
+        banner.innerHTML = `
+          <div class="text-center py-3">
+            <div class="text-3xl mb-2">🔒</div>
+            <h3 class="font-fantasy text-lg font-bold text-purple-300">Portal da Ascensão Bloqueado</h3>
+            <p class="text-xs text-slate-300 max-w-md mx-auto mt-1 leading-relaxed">
+              Alcance o <strong>Estágio 10</strong> para despertar o poder da Ascensão e converter sua jornada em <strong>Almas Ancestrais</strong> permanentes.
+            </p>
+            <div class="mt-3 inline-block px-3 py-1 rounded-full bg-slate-900 border border-purple-500/30 text-xs text-purple-300 font-semibold">
+              Progresso Atual: Estágio ${state.maxStageUnlocked} / 10
+            </div>
+          </div>
+        `;
+      } else {
+        banner.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <span class="text-[10px] uppercase tracking-widest text-purple-300 font-bold">Renascimento Ancestral</span>
+              <h3 class="font-fantasy text-lg font-bold text-slate-100 mt-0.5">Ascender aos Planos Superiores</h3>
+              <p class="text-xs text-slate-300 mt-1">
+                Baseado no seu maior estágio alcançado (<strong>Estágio ${state.maxStageUnlocked}</strong>), você receberá:
+              </p>
+              <div class="mt-2 text-base font-extrabold text-purple-300">
+                🔮 +${formatNumber(pendingSouls)} Almas Ancestrais
+              </div>
+            </div>
+
+            <button onclick="openAscendModal()"
+              class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-fantasy font-bold text-xs tracking-wider shadow-lg shadow-purple-950/60 transition shrink-0 active:scale-95">
+              🔮 ASCENDER AGORA
+            </button>
+          </div>
+        `;
+      }
+
+      document.getElementById('ui-relics-grid').innerHTML = RELIC_DEFS.map((rel, idx) => {
+        const lvl = state.relics[rel.key] || 0;
+        const cost = rel.cost(lvl);
+        const canBuy = state.souls >= cost;
+
+        return `
+          <div style="--stagger-idx: ${idx}" class="stagger-card bg-slate-950/85 border border-purple-500/25 rounded-2xl p-3.5 flex flex-col justify-between gap-2.5">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-fantasy font-bold text-sm ${rel.color}">${rel.icon} ${rel.name}</span>
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-purple-950/60 border border-purple-500/30 text-purple-200">Nv. ${lvl}</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">${rel.desc}</p>
+              <p class="text-xs font-semibold text-emerald-300 mt-1">Atual: ${rel.bonusText(lvl)}</p>
+            </div>
+
+            <button onclick="buyRelic('${rel.key}')" ${!canBuy ? 'disabled' : ''}
+              class="w-full py-2 rounded-xl text-xs font-bold transition ${canBuy
+                ? 'bg-purple-600 hover:bg-purple-500 text-white shadow active:scale-95'
+                : 'bg-slate-900 text-slate-600 cursor-not-allowed'}">
+              🔮 Aprimorar (🔮 ${formatNumber(cost)} Almas)
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =========================================================================
+     * 14. ANIMATION HELPERS, SLIDING TABS, FX TOGGLE & MODALS
+     * =========================================================================
+     */
+    const TAB_ORDER = ['training', 'equipment', 'alchemy', 'ascension'];
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      SoundFX.play('click');
+
+      const tabIdx = TAB_ORDER.indexOf(tabName);
+      const slider = document.getElementById('tab-slider');
+      if (slider && tabIdx !== -1) {
+        slider.style.transform = `translateX(${tabIdx * 100}%)`;
+      }
+
+      TAB_ORDER.forEach(t => {
+        const panel = document.getElementById(`tab-panel-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.classList.add('text-amber-300', 'bg-slate-900/60');
+          btn.classList.remove('text-slate-400');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('text-amber-300', 'bg-slate-900/60');
+          btn.classList.add('text-slate-400');
+        }
+      });
+
+      refreshAllStaticPanels();
+    }
+
+    function triggerCardAnim(elId, cls) {
+      if (!fxEnabled) return;
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+    }
+
+    function triggerScreenShake() {
+      if (!fxEnabled) return;
+      triggerCardAnim('battle-arena-box', 'animate-screen-shake');
+    }
+
+    function triggerHitFlash(flashId) {
+      if (!fxEnabled) return;
+      const el = document.getElementById(flashId);
+      if (!el) return;
+      el.classList.remove('hidden', 'animate-hit-flash');
+      void el.offsetWidth;
+      el.classList.add('animate-hit-flash');
+      setTimeout(() => el.classList.add('hidden'), 260);
+    }
+
+    function triggerSlashArc(svgId, isCrit) {
+      if (!fxEnabled) return;
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+      const path = svg.querySelector('path');
+      if (path && svgId === 'enemy-slash-fx') {
+        path.setAttribute('stroke', isCrit ? '#f59e0b' : '#facc15');
+        path.setAttribute('stroke-width', isCrit ? '6.5' : '4.2');
+      }
+      svg.classList.remove('hidden', 'animate-slash-sweep');
+      void svg.offsetWidth;
+      svg.classList.add('animate-slash-sweep');
+      setTimeout(() => svg.classList.add('hidden'), 320);
+    }
+
+    function pulseResource(elId) {
+      if (!fxEnabled) return;
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.remove('resource-pulse');
+      void el.offsetWidth;
+      el.classList.add('resource-pulse');
+    }
+
+    function spawnFloatingBadge(targetId, text, colorClasses, isCrit = false) {
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      if (target.querySelectorAll('.floating-number, .floating-crit').length > 7) return;
+
+      const el = document.createElement('div');
+      el.className = `${isCrit ? 'floating-crit' : 'floating-number'} ${colorClasses}`;
+      el.style.left = `${44 + Math.random() * 12}%`;
+      el.textContent = text;
+      target.appendChild(el);
+      setTimeout(() => el.remove(), isCrit ? 1050 : 950);
+    }
+
+    function showToast(msg, theme = 'gold') {
+      const container = document.getElementById('toast-container');
+      const themes = {
+        gold: 'bg-amber-950/95 border-amber-400/60 text-amber-200',
+        emerald: 'bg-emerald-950/95 border-emerald-400/60 text-emerald-200',
+        purple: 'bg-purple-950/95 border-purple-400/60 text-purple-200',
+        red: 'bg-red-950/95 border-red-400/60 text-red-200',
+        sky: 'bg-sky-950/95 border-sky-400/60 text-sky-200',
+        amber: 'bg-amber-950/95 border-amber-400/60 text-amber-200'
+      };
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-2.5 rounded-xl border shadow-xl text-xs font-semibold animate-toast-in ${themes[theme] || themes.gold}`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(16px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2400);
+    }
+
+    function applyFxClass() {
+      document.body.classList.toggle('fx-off', !fxEnabled);
+    }
+
+    function toggleFX() {
+      fxEnabled = !fxEnabled;
+      applyFxClass();
+      updateHeaderTogglesUI();
+      if (fxEnabled) SoundFX.play('click');
+      saveGame(true);
+    }
+
+    function toggleSound() {
+      const next = !SoundFX.isEnabled();
+      SoundFX.setEnabled(next);
+      updateHeaderTogglesUI();
+      if (next) SoundFX.play('click');
+      saveGame(true);
+    }
+
+    function updateHeaderTogglesUI() {
+      const sOn = SoundFX.isEnabled();
+      document.getElementById('sound-icon').textContent = sOn ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = sOn ? 'SFX ON' : 'SFX OFF';
+
+      document.getElementById('fx-icon').textContent = fxEnabled ? '✨' : '💤';
+      document.getElementById('fx-label').textContent = fxEnabled ? 'FX ON' : 'FX OFF';
+    }
+
+    function formatGearStats(item) {
+      const parts = [];
+      if (item.atk) parts.push(`+${formatNumber(item.atk)} Atq`);
+      if (item.hp) parts.push(`+${formatNumber(item.hp)} HP`);
+      if (item.def) parts.push(`+${formatNumber(item.def)} Def`);
+      if (item.critChance) parts.push(`+${item.critChance}% Crít`);
+      if (item.critDmg) parts.push(`+${formatNumber(item.critDmg)}% Dano Crít`);
+      return parts.join(' • ') || 'Equipamento básico';
+    }
+
+    function openResetModal() {
+      SoundFX.play('click');
+      document.getElementById('modal-reset').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      SoundFX.play('click');
+      document.getElementById('modal-reset').classList.add('hidden');
+    }
+
+    function confirmHardReset() {
+      closeResetModal();
+      localStorage.removeItem(SAVE_KEY);
+      state = createDefaultState();
+      spawnEnemy(true);
+      refreshAllStaticPanels();
+      showToast('Jogo reiniciado do zero!', 'amber');
+    }
+
+    /**
+     * =========================================================================
+     * 15. WEBSITE PORTAL CONTROLS, BESTIARY & INITIALIZATION ON WINDOW LOAD
+     * =========================================================================
+     */
+    let isTheaterMode = false;
+
+    function scrollToGame() {
+      SoundFX.play('click');
+      const el = document.getElementById('jogar');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-nav-menu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    function toggleTheaterMode() {
+      SoundFX.play('click');
+      isTheaterMode = !isTheaterMode;
+      const frame = document.getElementById('game-window-frame');
+      const icon = document.getElementById('theater-icon');
+      const label = document.getElementById('theater-label');
+
+      if (isTheaterMode) {
+        frame.className = 'fixed inset-0 z-50 bg-[#07090e] overflow-y-auto transition-all duration-300';
+        icon.textContent = '↙';
+        label.textContent = 'Sair Tela Cheia';
+        document.body.style.overflow = 'hidden';
+      } else {
+        frame.className = 'rounded-3xl border-2 border-amber-500/35 bg-[#090c13]/95 shadow-2xl overflow-hidden transition-all duration-300';
+        icon.textContent = '⛶';
+        label.textContent = 'Tela Cheia';
+        document.body.style.overflow = '';
+      }
+    }
+
+    function shareWebsite() {
+      SoundFX.play('click');
+      const url = window.location.href;
+      const tempInput = document.createElement('textarea');
+      tempInput.value = url;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('🔗 Link do site copiado para a área de transferência!', 'gold');
+      } catch (e) {
+        showToast('Copie o endereço na barra do navegador para compartilhar.', 'sky');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function updateWebsiteHeroCard(stats) {
+      if (!state) return;
+      const lvlEl = document.getElementById('hero-card-level');
+      const stgEl = document.getElementById('hero-card-stage');
+      const dpsEl = document.getElementById('hero-card-dps');
+      const maxEl = document.getElementById('hero-card-maxstage');
+      const soulEl = document.getElementById('hero-card-souls');
+
+      if (lvlEl) lvlEl.textContent = `Nível ${state.heroLevel}`;
+      if (stgEl) stgEl.textContent = `Estágio ${state.stage} (Onda ${state.wave}/5)`;
+      if (dpsEl && stats) dpsEl.textContent = formatNumber(stats.dps);
+      if (maxEl) maxEl.textContent = `Estágio ${state.maxStageUnlocked}`;
+      if (soulEl) soulEl.textContent = formatNumber(state.souls);
+    }
+
+    function renderWebsiteBestiary(filter = 'all') {
+      ['all', 'monsters', 'bosses', 'biomes'].forEach(tab => {
+        const btn = document.getElementById(`bestiary-tab-${tab}`);
+        if (!btn) return;
+        btn.className = tab === filter
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition';
+      });
+
+      const grid = document.getElementById('website-bestiary-grid');
+      if (!grid) return;
+
+      const cards = [];
+
+      if (filter === 'all' || filter === 'monsters') {
+        const monsterDescs = [
+          'Criatura gelatinosa corrompida pela névoa sombria. Comum nos primeiros estágios.',
+          'Guerreiro caído reanimado por magia necromântica nas ruínas antigas.',
+          'Predador ágil das sombras que caça em matilhas sob a lua carmesim.',
+          'Seguidor fanático do Abismo que canaliza energia sombria em combate.',
+          'Sentinela de pedra vulcânica com alta resistência física.'
+        ];
+        MONSTER_ARCHETYPES.forEach((m, i) => {
+          cards.push(`
+            <article class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">Criatura</span>
+                  <span class="text-[10px] text-emerald-400 font-semibold">Ondas 1–4</span>
+                </div>
+                <div class="w-16 h-16 mx-auto my-2 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-center">
+                  ${m.svg}
+                </div>
+                <h3 class="font-fantasy font-bold text-sm text-slate-100 text-center">${m.name}</h3>
+                <p class="text-xs text-slate-400 mt-1.5 text-center leading-relaxed">${monsterDescs[i] || ''}</p>
+              </div>
+            </article>
+          `);
+        });
+      }
+
+      if (filter === 'all' || filter === 'bosses') {
+        const bossDescs = [
+          'Colosso blindado que protege a passagem entre os primeiros estágios.',
+          'Feiticeiro imortal mestre das artes arcanas e guardião das relíquias.',
+          'Fera ancestral envolta em brasas que desafia os heróis mais fortes.'
+        ];
+        BOSS_ARCHETYPES.forEach((b, i) => {
+          cards.push(`
+            <article class="bg-slate-950/90 border border-amber-500/40 rounded-2xl p-4 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[10px] uppercase font-extrabold px-2 py-0.5 rounded bg-amber-500 text-slate-950">Chefe</span>
+                  <span class="text-[10px] text-amber-300 font-semibold">Onda 5 • 30s</span>
+                </div>
+                <div class="w-16 h-16 mx-auto my-2 rounded-2xl bg-slate-900 border border-amber-500/35 flex items-center justify-center">
+                  ${b.svg}
+                </div>
+                <h3 class="font-fantasy font-bold text-sm text-amber-300 text-center">${b.name}</h3>
+                <p class="text-xs text-slate-300 mt-1.5 text-center leading-relaxed">${bossDescs[i] || ''}</p>
+              </div>
+            </article>
+          `);
+        });
+      }
+
+      if (filter === 'all' || filter === 'biomes') {
+        const biomeRanges = ['Estágios 1–5', 'Estágios 6–10', 'Estágios 11–15', 'Estágios 16+'];
+        const biomeDescs = [
+          'Mata densa tomada por esporos luminescentes e criaturas corrompidas.',
+          'Templos esquecidos onde runas douradas flutuam entre colunas quebradas.',
+          'Fendas incandescentes cobertas por cinzas e brasas em erupção.',
+          'Plano celestial onde a energia cósmica desafia os limites mortais.'
+        ];
+        BIOMES.forEach((bio, i) => {
+          cards.push(`
+            <article class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded border ${bio.badgeClass}">Reino</span>
+                  <span class="text-[10px] text-slate-400 font-semibold">${biomeRanges[i]}</span>
+                </div>
+                <div class="text-3xl text-center my-2">${bio.icon}</div>
+                <h3 class="font-fantasy font-bold text-sm text-slate-100 text-center">${bio.name}</h3>
+                <p class="text-xs text-slate-400 mt-1.5 text-center leading-relaxed">${biomeDescs[i]}</p>
+              </div>
+            </article>
+          `);
+        });
+      }
+
+      grid.innerHTML = cards.join('');
+    }
+
+    window.onload = function () {
+      const hadSave = loadGame();
+      if (!state.enemy) spawnEnemy(true);
+      ParticleSystem.init();
+      renderWebsiteBestiary('all');
+      if (hadSave) {
+        processOfflineProgress();
+      }
+      refreshAllStaticPanels();
+      lastTickTime = Date.now();
+      setInterval(gameTick, 100);
+    };
+  </script>
+</body>
+</html>
