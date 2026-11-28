@@ -399,35 +399,35 @@
 
           <div>
             <div class="flex justify-between text-[10px] font-bold text-amber-300 mb-0.5">
-              <span>XP</span>
+              <span>XP • Ouro: <span id="side-gold" class="text-yellow-300">80</span> gp</span>
               <span id="side-xp-pct">0%</span>
             </div>
-            <div class="tibia-inset h-2 rounded overflow-hidden">
-              <div id="side-xp-bar" class="h-full bg-amber-500 transition-all duration-150" style="width: 0%"></div>
+            <div class="tibia-inset h-2.5 rounded overflow-hidden p-0.5">
+              <div id="side-xp-bar" class="h-full bg-amber-500 transition-all duration-100" style="width: 0%"></div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Equipamentos -->
-      <div class="tibia-panel rounded p-2.5">
-        <div class="flex items-center justify-between text-[11px] font-bold text-zinc-300 mb-2">
-          <span>🛡️ Equipamentos</span>
-          <span class="text-amber-300 font-mono-retro">🪙 <span id="side-gold">80</span> gp</span>
-        </div>
+      <!-- Equipamentos do Personagem -->
+      <div class="tibia-panel rounded p-2">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Equipamentos</div>
         <div class="grid grid-cols-4 gap-1.5 text-center">
-          <div id="eq-slot-helm" class="tibia-inset p-1.5 rounded"></div>
-          <div id="eq-slot-weapon" class="tibia-inset p-1.5 rounded"></div>
-          <div id="eq-slot-armor" class="tibia-inset p-1.5 rounded"></div>
-          <div id="eq-slot-shield" class="tibia-inset p-1.5 rounded"></div>
+          <div id="eq-slot-helm" class="tibia-inset rounded p-1.5"></div>
+          <div id="eq-slot-weapon" class="tibia-inset rounded p-1.5"></div>
+          <div id="eq-slot-armor" class="tibia-inset rounded p-1.5"></div>
+          <div id="eq-slot-shield" class="tibia-inset rounded p-1.5"></div>
         </div>
       </div>
 
-      <!-- Abas: Praça / Battle List | Skills | Mochila -->
-      <div class="tibia-panel rounded p-2.5 flex-1 flex flex-col min-h-[260px]">
-        <div class="grid grid-cols-3 gap-1 tibia-inset p-1 rounded mb-2">
+      <!-- Abas: Praça / Battle List | Árvore de Skills | Skills | Mochila -->
+      <div class="tibia-panel rounded p-2.5 flex-1 flex flex-col min-h-[280px]">
+        <div class="grid grid-cols-4 gap-1 tibia-inset p-1 rounded mb-2">
           <button type="button" id="rtab-battle" onclick="switchRightTab('battle')" class="rtab-btn py-1 rounded text-[11px] font-bold bg-amber-600 text-white">
             <span id="rtab-battle-label">🏝️ Praça</span>
+          </button>
+          <button type="button" id="rtab-tree" onclick="switchRightTab('tree')" class="rtab-btn py-1 rounded text-[11px] font-bold text-zinc-400">
+            🌳 Árvore
           </button>
           <button type="button" id="rtab-skills" onclick="switchRightTab('skills')" class="rtab-btn py-1 rounded text-[11px] font-bold text-zinc-400">
             📊 Skills
@@ -437,16 +437,41 @@
           </button>
         </div>
 
-        <!-- Painel da Praça (NPCs & Boneco de Treino) ou Battle List -->
+        <!-- Painel da Praça (NPCs & Boneco de Treino) ou Battle List + Auto-Caça -->
         <div id="rpanel-battle" class="rpanel flex-1 flex flex-col justify-between space-y-2">
-          <div id="plaza-entities-list" class="tibia-inset rounded p-1.5 space-y-1.5 flex-1 max-h-56 overflow-y-auto">
+          <div class="flex items-center justify-between gap-1.5 bg-zinc-900/90 border border-zinc-700/80 rounded px-2 py-1.5">
+            <div class="text-[10px] text-zinc-300 leading-tight">
+              <span class="font-bold text-emerald-300">Caça Idle:</span> mira e coleta auto
+            </div>
+            <button type="button" id="btn-auto-hunt" onclick="toggleAutoHunt()" class="px-2.5 py-1 rounded text-[10px] font-extrabold bg-emerald-600 border border-emerald-400/50 text-zinc-950 shadow">
+              🤖 Auto-Caça: ON
+            </button>
+          </div>
+
+          <div id="plaza-entities-list" class="tibia-inset rounded p-1.5 space-y-1.5 flex-1 max-h-52 overflow-y-auto">
             <!-- Lista de NPCs, Boneco de Treino ou Monstros via JS -->
           </div>
           <div class="flex items-center justify-between text-[11px] pt-1 border-t border-zinc-700">
-            <span class="text-zinc-400">Clique para interagir ou travar alvo</span>
+            <span class="text-zinc-400">Ataca o mais próximo auto</span>
             <button type="button" onclick="cancelTarget()" class="tibia-btn px-2 py-0.5 rounded text-[10px] font-bold text-rose-300">
               Parar Alvo
             </button>
+          </div>
+        </div>
+
+        <!-- Painel Árvore de Skills (Talentos por Nível) -->
+        <div id="rpanel-tree" class="rpanel hidden flex-1 flex flex-col justify-between space-y-2">
+          <div class="flex items-center justify-between bg-zinc-900/90 border border-amber-500/30 rounded px-2.5 py-1.5">
+            <div class="text-[11px] font-bold text-amber-200">
+              Pontos Disponíveis: <span id="tree-points-avail" class="text-emerald-400 font-mono-retro text-xs">1</span>
+            </div>
+            <button type="button" onclick="resetTalentPoints()" class="tibia-btn px-2 py-0.5 rounded text-[10px] font-bold text-zinc-300" title="Resetar talentos (50 gp ou grátis até Nv.3)">
+              🔄 Resetar
+            </button>
+          </div>
+
+          <div id="skill-tree-container" class="tibia-inset rounded p-2 space-y-2.5 flex-1 max-h-60 overflow-y-auto">
+            <!-- Ramos da Árvore de Skills via JS -->
           </div>
         </div>
 
@@ -853,6 +878,112 @@
     let targetDummySelected = false;
     let selectedMonsterId = null;
     let walkPath = [];
+    let autoHunt = true;
+
+    // Configuração da Árvore de Skills (3 Ramos: Combate, Defesa & Arcano/Idle)
+    const SKILL_TREE_BRANCHES = [
+      {
+        id: 'combat',
+        title: '⚔️ Ramo da Fúria',
+        color: 'text-rose-300',
+        nodes: [
+          { id: 'atk_1', tier: 1, name: 'Golpe Afiado', icon: '🗡️', max: 5, req: null, desc: '+8% Dano Base por nível' },
+          { id: 'crit_2', tier: 2, name: 'Instinto Crítico', icon: '💥', max: 5, req: 'atk_1', desc: '+6% Chance Crítica (1.75x) por nível' },
+          { id: 'swift_3', tier: 3, name: 'Frenesi Bélico', icon: '⚡', max: 3, req: 'crit_2', desc: '+10% Vel. Ataque e +15% Dano Exori' }
+        ]
+      },
+      {
+        id: 'defense',
+        title: '🛡️ Ramo do Bastião',
+        color: 'text-sky-300',
+        nodes: [
+          { id: 'hp_1', tier: 1, name: 'Vigor Celeste', icon: '❤️', max: 5, req: null, desc: '+30 HP Máximo por nível' },
+          { id: 'leech_2', tier: 2, name: 'Sede Vital', icon: '🩸', max: 5, req: 'hp_1', desc: 'Cura +3% do dano causado como HP' },
+          { id: 'aegis_3', tier: 3, name: 'Égide Sagrada', icon: '🔰', max: 3, req: 'leech_2', desc: '-8% Dano Recebido e +40% Regen' }
+        ]
+      },
+      {
+        id: 'arcane',
+        title: '✨ Ramo da Fortuna',
+        color: 'text-amber-300',
+        nodes: [
+          { id: 'mp_1', tier: 1, name: 'Fonte Arcana', icon: '🔮', max: 5, req: null, desc: '+25 Mana Máx. e +12% Dano Mágico' },
+          { id: 'greed_2', tier: 2, name: 'Olho do Caçador', icon: '💰', max: 5, req: 'mp_1', desc: '+15% Ouro e +15% XP em caçadas' },
+          { id: 'stride_3', tier: 3, name: 'Passo Etéreo', icon: '👟', max: 3, req: 'greed_2', desc: '+12% Vel. Movimento e -10% Custo Mana' }
+        ]
+      }
+    ];
+
+    function getTalentRank(nodeId) {
+      if (!player || !player.talents) return 0;
+      return player.talents[nodeId] || 0;
+    }
+
+    function getSpentTalentPoints() {
+      if (!player || !player.talents) return 0;
+      return Object.values(player.talents).reduce((acc, v) => acc + (v || 0), 0);
+    }
+
+    function getAvailableTalentPoints() {
+      if (!player) return 0;
+      const totalEarned = Math.max(1, player.level);
+      return Math.max(0, totalEarned - getSpentTalentPoints());
+    }
+
+    function getEffectiveMaxHp() {
+      if (!player) return 185;
+      return player.maxHp + getTalentRank('hp_1') * 30;
+    }
+
+    function getEffectiveMaxMp() {
+      if (!player) return 65;
+      return player.maxMp + getTalentRank('mp_1') * 25;
+    }
+
+    function allocateTalentPoint(nodeId) {
+      if (!player) return;
+      if (!player.talents) player.talents = {};
+      if (getAvailableTalentPoints() <= 0) {
+        return appendLog('Sem pontos de talento disponíveis. Suba de nível para ganhar mais!', 'text-zinc-400');
+      }
+
+      let foundNode = null;
+      SKILL_TREE_BRANCHES.forEach((b) => {
+        const n = b.nodes.find((item) => item.id === nodeId);
+        if (n) foundNode = n;
+      });
+      if (!foundNode) return;
+
+      const cur = getTalentRank(nodeId);
+      if (cur >= foundNode.max) return;
+      if (foundNode.req && getTalentRank(foundNode.req) < 1) {
+        return appendLog('Desbloqueie o talento anterior deste ramo primeiro!', 'text-rose-300');
+      }
+
+      player.talents[nodeId] = cur + 1;
+      if (nodeId === 'hp_1') player.hp = Math.min(getEffectiveMaxHp(), player.hp + 30);
+      if (nodeId === 'mp_1') player.mp = Math.min(getEffectiveMaxMp(), player.mp + 25);
+
+      Sfx.play('lvl');
+      appendLog(`🌳 Talento aprimorado: ${foundNode.name} (Nível ${player.talents[nodeId]}/${foundNode.max})!`, 'text-emerald-300');
+      updateSideUi();
+    }
+
+    function resetTalentPoints() {
+      if (!player) return;
+      if (getSpentTalentPoints() === 0) return;
+      const cost = player.level <= 3 ? 0 : 50;
+      if (player.gold < cost) {
+        return appendLog(`Você precisa de ${cost} gp para resetar a Árvore de Skills.`, 'text-rose-300');
+      }
+      player.gold -= cost;
+      player.talents = {};
+      player.hp = Math.min(getEffectiveMaxHp(), player.hp);
+      player.mp = Math.min(getEffectiveMaxMp(), player.mp);
+      Sfx.play('spell');
+      appendLog(`🔄 Árvore de Skills resetada${cost > 0 ? ` (-${cost} gp)` : ' (Grátis)'}!`, 'text-amber-300');
+      updateSideUi();
+    }
 
     function getAccounts() {
       try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}'); } catch (e) { return {}; }
@@ -891,6 +1022,7 @@
           armor: { name: 'Leather Armor', power: 3 },
           shield: { name: 'Wooden Shield', power: 4 }
         },
+        talents: {},
         bag: [
           { id: 'hpPot', name: 'Health Potion', count: 3 },
           { id: 'mpPot', name: 'Mana Potion', count: 3 },
@@ -944,6 +1076,7 @@
       player = loaded ? Object.assign(fresh, loaded) : fresh;
       if (!player.skills) player.skills = fresh.skills;
       if (!player.equipment) player.equipment = fresh.equipment;
+      if (!player.talents) player.talents = {};
       if (!Array.isArray(player.bag)) player.bag = fresh.bag;
 
       currentZone = 'plaza';
@@ -1829,7 +1962,7 @@
         if (player && playerGroup) {
           const pScr = projectToScreen(playerVisualPos.x, 2.35, playerVisualPos.z, w, h);
           if (pScr) {
-            const hpPct = Math.max(0, (player.hp / player.maxHp) * 100);
+            const hpPct = Math.max(0, (player.hp / getEffectiveMaxHp()) * 100);
             html += `
               <div class="entity-tag" style="left:${pScr.x}px; top:${pScr.y}px;">
                 <div class="text-[10px] font-bold text-amber-200 drop-shadow-[0_1px_2px_rgba(0,0,0,1)]">${player.name}</div>
@@ -2264,7 +2397,9 @@
 
       player.x = nx;
       player.y = ny;
-      moveCooldown = player.hasteTimer > 0 ? 0.12 : 0.18;
+      const strideBonus = 1 - getTalentRank('stride_3') * 0.10;
+      const baseStep = player.hasteTimer > 0 ? 0.12 : 0.18;
+      moveCooldown = Math.max(0.08, baseStep * strideBonus);
 
       if (currentZone === 'wild_island' && lootBags.some((b) => b.x === nx && b.y === ny)) {
         collectNearbyLoot();
@@ -2272,6 +2407,44 @@
 
       updateSideUi();
       return true;
+    }
+
+    function toggleAutoHunt() {
+      autoHunt = !autoHunt;
+      const btn = document.getElementById('btn-auto-hunt');
+      if (btn) {
+        if (autoHunt) {
+          btn.className = 'px-2.5 py-1 rounded text-[10px] font-extrabold bg-emerald-600 border border-emerald-400/50 text-zinc-950 shadow';
+          btn.textContent = '🤖 Auto-Caça: ON';
+        } else {
+          btn.className = 'tibia-btn px-2.5 py-1 rounded text-[10px] font-bold text-zinc-300';
+          btn.textContent = '🤖 Auto-Caça: OFF';
+        }
+      }
+      appendLog(
+        autoHunt
+          ? '🤖 Modo Auto-Caça ativado: mirando no monstro mais próximo e coletando saque automaticamente.'
+          : '⏸️ Modo Auto-Caça pausado: controle manual ativo.',
+        autoHunt ? 'text-emerald-300' : 'text-zinc-400'
+      );
+      if (autoHunt && currentZone === 'plaza') {
+        selectTrainingDummy();
+      }
+    }
+
+    function findNearestAliveMonster() {
+      if (!player) return null;
+      let best = null;
+      let bestDist = Infinity;
+      wildMonsters.forEach((m) => {
+        if (!m.alive) return;
+        const d = Math.hypot(m.x - player.x, m.y - player.y);
+        if (d < bestDist) {
+          bestDist = d;
+          best = m;
+        }
+      });
+      return best;
     }
 
     function handleTileClick(gx, gy) {
@@ -2500,8 +2673,8 @@
       Sfx.play('coin');
 
       if (item.type === 'service') {
-        player.hp = player.maxHp;
-        player.mp = player.maxMp;
+        player.hp = getEffectiveMaxHp();
+        player.mp = getEffectiveMaxMp();
         World3D.addFloatingTag(player.x, player.y, 'Cura Total!', '#4ade80');
         appendLog('Bênção do Cristal: Vida e Mana 100% restauradas!', 'text-emerald-300');
       } else if (item.type === 'equip') {
@@ -2528,11 +2701,11 @@
       if (idx === -1) return appendLog('Item não encontrado na mochila.', 'text-zinc-500');
 
       if (id === 'hpPot') {
-        player.hp = Math.min(player.maxHp, player.hp + 110);
+        player.hp = Math.min(getEffectiveMaxHp(), player.hp + 110);
         World3D.addFloatingTag(player.x, player.y, '+110 HP', '#4ade80');
         appendLog('Health Potion usada (+110 HP).', 'text-emerald-300');
       } else if (id === 'mpPot') {
-        player.mp = Math.min(player.maxMp, player.mp + 90);
+        player.mp = Math.min(getEffectiveMaxMp(), player.mp + 90);
         World3D.addFloatingTag(player.x, player.y, '+90 MP', '#38bdf8');
         appendLog('Mana Potion usada (+90 MP).', 'text-sky-300');
       } else if (id === 'meat') {
@@ -2573,23 +2746,29 @@
 
     function castSpell(spellKey) {
       if (!player) return;
+      const manaDiscount = 1 - getTalentRank('stride_3') * 0.10;
+      const magicMult = 1 + getTalentRank('mp_1') * 0.12;
+
       if (spellKey === 'exura') {
-        if (player.mp < 20) return appendLog('Mana insuficiente (20 MP).', 'text-zinc-500');
-        player.mp -= 20;
-        const heal = Math.floor(45 + player.skills.magic.level * 9 + player.level * 4);
-        player.hp = Math.min(player.maxHp, player.hp + heal);
+        const cost = Math.max(8, Math.floor(20 * manaDiscount));
+        if (player.mp < cost) return appendLog(`Mana insuficiente (${cost} MP).`, 'text-zinc-500');
+        player.mp -= cost;
+        const heal = Math.floor((45 + player.skills.magic.level * 9 + player.level * 4) * magicMult);
+        player.hp = Math.min(getEffectiveMaxHp(), player.hp + heal);
         trainSkill(player.skills.magic, 18);
         Sfx.play('spell');
         World3D.addFloatingTag(player.x, player.y, `+${heal}`, '#4ade80');
         appendLog(`${player.name}: Exura (+${heal} HP)`, 'text-emerald-300');
       } else if (spellKey === 'exori') {
-        if (player.mp < 35) return appendLog('Mana insuficiente (35 MP).', 'text-zinc-500');
-        player.mp -= 35;
+        const cost = Math.max(14, Math.floor(35 * manaDiscount));
+        if (player.mp < cost) return appendLog(`Mana insuficiente (${cost} MP).`, 'text-zinc-500');
+        player.mp -= cost;
         trainSkill(player.skills.magic, 25);
         Sfx.play('spell');
         World3D.triggerAttackSwing();
         appendLog(`${player.name}: Exori!`, 'text-rose-300');
-        const dmg = Math.floor(26 + player.skills.primary.level * 2.2 + player.skills.magic.level * 5);
+        const exoriMult = (1 + getTalentRank('swift_3') * 0.15) * magicMult;
+        const dmg = Math.floor((26 + player.skills.primary.level * 2.2 + player.skills.magic.level * 5) * exoriMult);
         if (currentZone === 'plaza') {
           if (Math.abs(trainingDummy.x - player.x) <= 2 && Math.abs(trainingDummy.y - player.y) <= 2) {
             hitTrainingDummy(dmg, '#fb7185');
@@ -2602,8 +2781,9 @@
           });
         }
       } else if (spellKey === 'utani') {
-        if (player.mp < 25) return appendLog('Mana insuficiente (25 MP).', 'text-zinc-500');
-        player.mp -= 25;
+        const cost = Math.max(10, Math.floor(25 * manaDiscount));
+        if (player.mp < cost) return appendLog(`Mana insuficiente (${cost} MP).`, 'text-zinc-500');
+        player.mp -= cost;
         player.hasteTimer = 18;
         trainSkill(player.skills.magic, 16);
         Sfx.play('spell');
@@ -2627,19 +2807,21 @@
 
     function gainPlayerXp(amount) {
       if (!player) return;
-      player.xp += amount;
-      World3D.addFloatingTag(player.x, player.y, `+${amount} XP`, '#facc15');
+      const greedMult = 1 + getTalentRank('greed_2') * 0.15;
+      const finalXp = Math.max(1, Math.floor(amount * greedMult));
+      player.xp += finalXp;
+      World3D.addFloatingTag(player.x, player.y, `+${finalXp} XP`, '#facc15');
       let xpNeed = Math.floor(50 * Math.pow(player.level, 1.45));
       while (player.xp >= xpNeed) {
         player.xp -= xpNeed;
         player.level += 1;
         player.maxHp += player.vocation === 'Knight' ? 22 : 14;
         player.maxMp += (player.vocation === 'Sorcerer' || player.vocation === 'Druid') ? 22 : 10;
-        player.hp = player.maxHp;
-        player.mp = player.maxMp;
+        player.hp = getEffectiveMaxHp();
+        player.mp = getEffectiveMaxMp();
         Sfx.play('lvl');
-        World3D.addFloatingTag(player.x, player.y, `LEVEL ${player.level}!`, '#fde047');
-        appendLog(`🌟 PARABÉNS! Você alcançou o Nível ${player.level}!`, 'text-amber-300');
+        World3D.addFloatingTag(player.x, player.y, `LEVEL ${player.level}! +1 Talento`, '#fde047');
+        appendLog(`🌟 PARABÉNS! Nível ${player.level} alcançado (+1 Ponto na 🌳 Árvore de Skills)!`, 'text-amber-300');
         xpNeed = Math.floor(50 * Math.pow(player.level, 1.45));
       }
     }
@@ -2659,7 +2841,9 @@
         appendLog(`⚔️ Você derrotou ${mon.name} (+${mon.xp} XP)!`, 'text-emerald-300');
         gainPlayerXp(mon.xp);
 
-        const goldDrop = Math.floor(mon.goldRange[0] + Math.random() * (mon.goldRange[1] - mon.goldRange[0] + 1));
+        const greedMult = 1 + getTalentRank('greed_2') * 0.15;
+        const baseGold = Math.floor(mon.goldRange[0] + Math.random() * (mon.goldRange[1] - mon.goldRange[0] + 1));
+        const goldDrop = Math.max(1, Math.floor(baseGold * greedMult));
         const drops = [];
         mon.lootTable.forEach((lt) => {
           if (Math.random() <= lt.chance) drops.push(Object.assign({}, lt));
@@ -2714,8 +2898,8 @@
     function handlePlayerDefeat() {
       const lostGold = Math.floor(player.gold * 0.1);
       player.gold = Math.max(0, player.gold - lostGold);
-      player.hp = player.maxHp;
-      player.mp = player.maxMp;
+      player.hp = getEffectiveMaxHp();
+      player.mp = getEffectiveMaxMp();
       appendLog(`💀 Você caiu na Ilha Selvagem e foi resgatado ao Cristal Central (-${lostGold} gp).`, 'text-rose-400');
       teleportCenter();
     }
@@ -2723,12 +2907,22 @@
     function cancelTarget() {
       targetDummySelected = false;
       selectedMonsterId = null;
+      if (autoHunt) {
+        autoHunt = false;
+        const btn = document.getElementById('btn-auto-hunt');
+        if (btn) {
+          btn.className = 'tibia-btn px-2.5 py-1 rounded text-[10px] font-bold text-zinc-300';
+          btn.textContent = '🤖 Auto-Caça: OFF';
+        }
+      }
       updateSideUi();
     }
 
     function gameLoopTick() {
       if (!player) return;
       const dt = 0.1;
+      const effMaxHp = getEffectiveMaxHp();
+      const effMaxMp = getEffectiveMaxMp();
 
       if (moveCooldown > 0) moveCooldown = Math.max(0, moveCooldown - dt);
       if (playerAtkCd > 0) playerAtkCd = Math.max(0, playerAtkCd - dt);
@@ -2736,14 +2930,15 @@
 
       if (player.foodTimer > 0) {
         player.foodTimer = Math.max(0, player.foodTimer - dt);
-        player.hp = Math.min(player.maxHp, player.hp + 7 * dt);
-        player.mp = Math.min(player.maxMp, player.mp + 7 * dt);
+        player.hp = Math.min(effMaxHp, player.hp + 7 * dt);
+        player.mp = Math.min(effMaxMp, player.mp + 7 * dt);
       }
 
-      // Regeneração natural (mais forte na Zona Segura da Praça)
-      const regenMult = currentZone === 'plaza' ? 1.0 : 0.35;
-      player.hp = Math.min(player.maxHp, player.hp + 5.5 * regenMult * dt);
-      player.mp = Math.min(player.maxMp, player.mp + 6.5 * regenMult * dt);
+      // Regeneração natural (com bônus da Árvore de Skills)
+      const aegisRegen = 1 + getTalentRank('aegis_3') * 0.40;
+      const regenMult = (currentZone === 'plaza' ? 1.0 : 0.35) * aegisRegen;
+      player.hp = Math.min(effMaxHp, player.hp + 5.5 * regenMult * dt);
+      player.mp = Math.min(effMaxMp, player.mp + 6.5 * regenMult * dt);
 
       // Seguir caminho clicado
       if (walkPath.length > 0 && moveCooldown <= 0) {
@@ -2759,28 +2954,56 @@
         }
       }
 
-      // Combate na Praça (Boneco de Treino) ou na Ilha Selvagem (Monstros 3D)
+      // Combate na Praça (Boneco de Treino) ou na Ilha Selvagem (Auto-Caça Idle)
       if (currentZone === 'plaza' && targetDummySelected) {
         const dist = Math.max(Math.abs(trainingDummy.x - player.x), Math.abs(trainingDummy.y - player.y));
         const maxRange = player.vocation === 'Knight' ? 1 : 4;
         if (dist <= maxRange && playerAtkCd <= 0) {
-          playerAtkCd = 1.1;
+          playerAtkCd = Math.max(0.55, 1.1 * (1 - getTalentRank('swift_3') * 0.10));
           player.facingAngle = Math.atan2(trainingDummy.x - player.x, trainingDummy.y - player.y);
           const wPow = player.equipment.weapon ? player.equipment.weapon.power : 10;
-          const skillFactor = (player.vocation === 'Sorcerer' || player.vocation === 'Druid')
-            ? player.skills.magic.level * 2.4
+          const isMage = player.vocation === 'Sorcerer' || player.vocation === 'Druid';
+          const skillFactor = isMage
+            ? player.skills.magic.level * 2.4 * (1 + getTalentRank('mp_1') * 0.12)
             : player.skills.primary.level * 1.4;
-          const dmg = Math.max(2, Math.floor((wPow + skillFactor + player.level * 1.5) * (0.8 + Math.random() * 0.4)));
+          const atkMult = 1 + getTalentRank('atk_1') * 0.08;
+          const isCrit = Math.random() < getTalentRank('crit_2') * 0.06;
+          const dmg = Math.max(2, Math.floor((wPow + skillFactor + player.level * 1.5) * atkMult * (0.8 + Math.random() * 0.4) * (isCrit ? 1.75 : 1)));
 
           Sfx.play('hit');
           World3D.triggerAttackSwing();
-          hitTrainingDummy(dmg, '#f87171');
-          trainSkill(
-            (player.vocation === 'Sorcerer' || player.vocation === 'Druid') ? player.skills.magic : player.skills.primary,
-            14
-          );
+          hitTrainingDummy(dmg, isCrit ? '#facc15' : '#f87171');
+          trainSkill(isMage ? player.skills.magic : player.skills.primary, 14);
         }
       } else if (currentZone === 'wild_island') {
+        // 0. Rotina Idle Automática (Auto-Heal, Auto-Loot e Mira no Monstro Mais Próximo)
+        if (autoHunt) {
+          if (player.hp < effMaxHp * 0.48) {
+            const exuraCost = Math.max(8, Math.floor(20 * (1 - getTalentRank('stride_3') * 0.10)));
+            if (player.mp >= exuraCost) {
+              castSpell('exura');
+            } else if (player.hp < effMaxHp * 0.35 && player.bag.some((b) => b.id === 'hpPot' && b.count > 0)) {
+              useConsumable('hpPot');
+            }
+          }
+
+          if (lootBags.some((b) => Math.max(Math.abs(b.x - player.x), Math.abs(b.y - player.y)) <= 1)) {
+            collectNearbyLoot();
+          }
+
+          const currentTarget = selectedMonsterId ? wildMonsters.find((m) => m.id === selectedMonsterId && m.alive) : null;
+          const nearest = findNearestAliveMonster();
+          if (!currentTarget && nearest) {
+            selectedMonsterId = nearest.id;
+          } else if (currentTarget && nearest && nearest.id !== currentTarget.id) {
+            const curDist = Math.hypot(currentTarget.x - player.x, currentTarget.y - player.y);
+            const nearDist = Math.hypot(nearest.x - player.x, nearest.y - player.y);
+            if (nearDist + 1.2 < curDist) {
+              selectedMonsterId = nearest.id;
+            }
+          }
+        }
+
         // 1. Ataque do Jogador no Monstro Alvo
         if (selectedMonsterId) {
           const mon = wildMonsters.find((m) => m.id === selectedMonsterId && m.alive);
@@ -2791,13 +3014,16 @@
             const maxRange = player.vocation === 'Knight' ? 1 : 4;
             if (dist <= maxRange) {
               if (playerAtkCd <= 0) {
-                playerAtkCd = 1.05;
+                playerAtkCd = Math.max(0.55, 1.05 * (1 - getTalentRank('swift_3') * 0.10));
                 player.facingAngle = Math.atan2(mon.x - player.x, mon.y - player.y);
                 const wPow = player.equipment.weapon ? player.equipment.weapon.power : 10;
-                const skillFactor = (player.vocation === 'Sorcerer' || player.vocation === 'Druid')
-                  ? player.skills.magic.level * 2.5
+                const isMage = player.vocation === 'Sorcerer' || player.vocation === 'Druid';
+                const skillFactor = isMage
+                  ? player.skills.magic.level * 2.5 * (1 + getTalentRank('mp_1') * 0.12)
                   : player.skills.primary.level * 1.5;
-                const rawDmg = (wPow + skillFactor + player.level * 1.6) * (0.82 + Math.random() * 0.4);
+                const atkMult = 1 + getTalentRank('atk_1') * 0.08;
+                const isCrit = Math.random() < getTalentRank('crit_2') * 0.06;
+                const rawDmg = (wPow + skillFactor + player.level * 1.6) * atkMult * (0.82 + Math.random() * 0.4) * (isCrit ? 1.75 : 1);
                 const finalDmg = Math.max(2, Math.floor(rawDmg - mon.def * 0.45));
 
                 Sfx.play('hit');
@@ -2806,11 +3032,16 @@
                 else if (player.vocation === 'Sorcerer') World3D.spawnProjectile(player.x, player.y, mon.x, mon.y, 0xf43f5e);
                 else if (player.vocation === 'Druid') World3D.spawnProjectile(player.x, player.y, mon.x, mon.y, 0x38bdf8);
 
-                damageMonster(mon, finalDmg, '#f87171');
-                trainSkill(
-                  (player.vocation === 'Sorcerer' || player.vocation === 'Druid') ? player.skills.magic : player.skills.primary,
-                  15
-                );
+                damageMonster(mon, finalDmg, isCrit ? '#facc15' : '#f87171');
+
+                // Sede Vital (Lifesteal da Árvore de Skills)
+                const leechPct = getTalentRank('leech_2') * 0.03;
+                if (leechPct > 0) {
+                  const healed = Math.max(1, Math.floor(finalDmg * leechPct));
+                  player.hp = Math.min(effMaxHp, player.hp + healed);
+                }
+
+                trainSkill(isMage ? player.skills.magic : player.skills.primary, 15);
               }
             } else if (walkPath.length === 0 && moveCooldown <= 0) {
               const stepX = player.x + Math.sign(mon.x - player.x);
@@ -2819,6 +3050,16 @@
               else if (isTileWalkable(stepX, player.y)) tryMovePlayer(Math.sign(mon.x - player.x), 0);
               else if (isTileWalkable(player.x, stepY)) tryMovePlayer(0, Math.sign(mon.y - player.y));
             }
+          }
+        } else if (autoHunt && lootBags.length > 0 && walkPath.length === 0 && moveCooldown <= 0) {
+          // Se não houver monstros vivos no momento, caminha até a sacola de loot mais próxima
+          const bag = lootBags[0];
+          const bx = Math.sign(bag.x - player.x);
+          const by = Math.sign(bag.y - player.y);
+          if (bx !== 0 || by !== 0) {
+            if (isTileWalkable(player.x + bx, player.y + by)) tryMovePlayer(bx, by);
+            else if (bx !== 0 && isTileWalkable(player.x + bx, player.y)) tryMovePlayer(bx, 0);
+            else if (by !== 0 && isTileWalkable(player.x, player.y + by)) tryMovePlayer(0, by);
           }
         }
 
@@ -2848,7 +3089,8 @@
                 m.atkCd = 1.55;
                 const armorDef = (player.equipment.helm?.power || 0) + (player.equipment.armor?.power || 0) + (player.equipment.shield?.power || 0);
                 const mit = armorDef * 0.45 + player.skills.shield.level * 0.35;
-                const taken = Math.max(1, Math.floor(m.atk * (0.75 + Math.random() * 0.45) - mit));
+                const aegisRed = 1 - getTalentRank('aegis_3') * 0.08;
+                const taken = Math.max(1, Math.floor((m.atk * (0.75 + Math.random() * 0.45) - mit) * aegisRed));
                 player.hp = Math.max(0, player.hp - taken);
                 trainSkill(player.skills.shield, 12);
                 World3D.addFloatingTag(player.x, player.y, `-${taken}`, '#fb7185');
@@ -2943,6 +3185,8 @@
 
     function updateSideUi() {
       if (!player) return;
+      const effMaxHp = getEffectiveMaxHp();
+      const effMaxMp = getEffectiveMaxMp();
 
       document.getElementById('hud-coords').textContent = `${player.x}, ${player.y}`;
       document.getElementById('side-char-name').textContent = player.name;
@@ -2950,13 +3194,13 @@
       document.getElementById('side-char-voc').textContent = player.vocation;
       document.getElementById('side-gold').textContent = player.gold;
 
-      const hpPct = Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100));
+      const hpPct = Math.max(0, Math.min(100, (player.hp / effMaxHp) * 100));
       document.getElementById('side-hp-bar').style.width = `${hpPct}%`;
-      document.getElementById('side-hp-text').textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
+      document.getElementById('side-hp-text').textContent = `${Math.ceil(player.hp)} / ${effMaxHp}`;
 
-      const mpPct = Math.max(0, Math.min(100, (player.mp / player.maxMp) * 100));
+      const mpPct = Math.max(0, Math.min(100, (player.mp / effMaxMp) * 100));
       document.getElementById('side-mp-bar').style.width = `${mpPct}%`;
-      document.getElementById('side-mp-text').textContent = `${Math.ceil(player.mp)} / ${player.maxMp}`;
+      document.getElementById('side-mp-text').textContent = `${Math.ceil(player.mp)} / ${effMaxMp}`;
 
       const xpNeed = Math.floor(50 * Math.pow(player.level, 1.45));
       const xpPct = Math.min(100, Math.floor((player.xp / xpNeed) * 100));
@@ -2967,6 +3211,55 @@
       document.getElementById('hk-mp-pot').textContent = player.bag.find((b) => b.id === 'mpPot')?.count || 0;
       const lootEl = document.getElementById('hk-loot-count');
       if (lootEl) lootEl.textContent = currentZone === 'wild_island' ? lootBags.length : 0;
+
+      // Renderiza a Árvore de Skills
+      const availPts = getAvailableTalentPoints();
+      const availEl = document.getElementById('tree-points-avail');
+      if (availEl) availEl.textContent = availPts;
+      const treeTabBtn = document.getElementById('rtab-tree');
+      if (treeTabBtn) {
+        treeTabBtn.innerHTML = availPts > 0
+          ? `🌳 Árvore <span class="text-emerald-300">(${availPts})</span>`
+          : `🌳 Árvore`;
+      }
+
+      const treeBox = document.getElementById('skill-tree-container');
+      if (treeBox) {
+        treeBox.innerHTML = SKILL_TREE_BRANCHES.map((branch) => {
+          const nodesHtml = branch.nodes.map((node, idx) => {
+            const rank = getTalentRank(node.id);
+            const unlocked = !node.req || getTalentRank(node.req) >= 1;
+            const maxed = rank >= node.max;
+            const canBuy = unlocked && !maxed && availPts > 0;
+            const connector = idx > 0
+              ? `<div class="h-2.5 w-0.5 mx-auto ${unlocked ? 'bg-amber-400/70' : 'bg-zinc-700'}"></div>`
+              : '';
+            return `
+              ${connector}
+              <div class="p-1.5 rounded border ${
+                rank > 0 ? 'bg-zinc-900 border-amber-500/60' : (unlocked ? 'bg-zinc-900/80 border-zinc-700' : 'bg-zinc-950/80 border-zinc-800 opacity-60')
+              } flex items-center justify-between gap-1.5">
+                <div class="min-w-0">
+                  <div class="text-[11px] font-bold ${rank > 0 ? 'text-amber-200' : 'text-zinc-200'} truncate">
+                    ${unlocked ? node.icon : '🔒'} ${node.name} <span class="font-mono-retro text-[10px] text-zinc-400">(${rank}/${node.max})</span>
+                  </div>
+                  <div class="text-[10px] text-zinc-400 leading-tight">${node.desc}</div>
+                </div>
+                <button type="button" onclick="allocateTalentPoint('${node.id}')" ${canBuy ? '' : 'disabled'} class="tibia-btn w-6 h-6 rounded text-xs font-black text-emerald-300 shrink-0 flex items-center justify-center">
+                  +
+                </button>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="border border-zinc-800 rounded p-2 bg-zinc-950/50">
+              <div class="text-[11px] font-extrabold ${branch.color} mb-1.5">${branch.title}</div>
+              <div>${nodesHtml}</div>
+            </div>
+          `;
+        }).join('');
+      }
 
       // Equipamentos
       const eq = player.equipment;
