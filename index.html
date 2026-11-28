@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Crônicas de Eldoria 3D — MMORPG Clássico na Ilha Flutuante</title>
-  <meta name="description" content="Explore a Ilha Flutuante de Eldoria em 3D, negocie com NPCs na praça central, treine skills e evolua seu personagem no navegador." />
+  <meta name="description" content="Explore a Ilha Flutuante de Eldoria em 3D, negocie com NPCs na praça central, atravesse o portal para a Ilha Selvagem, treine skills e evolua seu personagem no navegador." />
   <meta name="keywords" content="Tibia 3D browser, MMORPG 3D navegador, RPG ilha flutuante, Crônicas de Eldoria" />
   <meta name="robots" content="index, follow" />
 
@@ -107,7 +107,7 @@
     <div class="tibia-panel w-full max-w-3xl rounded-lg p-5 sm:p-6 my-auto">
       <div class="border-b border-zinc-700 pb-3 mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span class="text-[11px] uppercase tracking-widest text-sky-400 font-bold">Eldoria Online • Base 3D • Ilha Flutuante</span>
+          <span class="text-[11px] uppercase tracking-widest text-sky-400 font-bold">Eldoria Online • Base 3D • Ilhas Flutuantes</span>
           <h1 class="font-fantasy text-xl sm:text-2xl font-black text-amber-200">Crônicas de Eldoria 3D</h1>
         </div>
         <span class="px-2.5 py-1 rounded bg-emerald-950 border border-emerald-600/50 text-emerald-300 text-[11px] font-bold">
@@ -246,6 +246,9 @@
     </div>
 
     <div class="flex items-center gap-1.5 text-xs">
+      <button type="button" id="btn-travel-island" onclick="toggleIslandTravel()" class="tibia-btn px-2.5 py-1 rounded font-bold text-purple-200" title="Viajar pelo Portal Dimensional">
+        🌀 Ilha Selvagem
+      </button>
       <button type="button" onclick="teleportCenter()" class="tibia-btn px-2.5 py-1 rounded font-bold text-amber-200" title="Voltar ao Cristal Central">
         🏛️ Cristal Central
       </button>
@@ -277,7 +280,7 @@
 
           <!-- HUD Superior Esquerdo: Coordenadas & Região -->
           <div class="absolute top-2 left-2 px-2.5 py-1 rounded bg-black/70 border border-zinc-700/80 text-[11px] font-mono-retro text-zinc-200 pointer-events-none z-20">
-            Tile: <span id="hud-coords">7, 7</span> • <span id="hud-area-name" class="text-sky-300 font-bold">Praça da Ilha Flutuante</span>
+            Tile: <span id="hud-coords">7, 8</span> • <span id="hud-area-name" class="text-sky-300 font-bold">Praça da Ilha Flutuante</span>
           </div>
 
           <!-- Controles de Câmera 3D no Topo Direito -->
@@ -291,7 +294,7 @@
 
           <!-- Dica de Controles 3D -->
           <div class="hidden sm:block absolute bottom-2 left-2 px-2.5 py-1 rounded bg-black/60 border border-zinc-800 text-[10px] text-zinc-300 pointer-events-none z-20">
-            🖱️ Clique no piso para andar • Clique no NPC para negociar • Botão direito + arrastar gira a câmera 3D
+            🖱️ Clique no piso para andar • Clique no NPC/Monstro para interagir • Botão direito + arrastar gira a câmera 3D
           </div>
 
           <!-- D-Pad Virtual Mobile -->
@@ -308,8 +311,8 @@
           </div>
         </div>
 
-        <!-- Barra de Magias & Poções Rápidas (Hotkeys 1 - 5) -->
-        <div class="grid grid-cols-5 gap-1.5 pt-1.5">
+        <!-- Barra de Magias & Poções Rápidas (Hotkeys 1 - 5 + Loot) -->
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 pt-1.5">
           <button type="button" onclick="castSpell('exura')" class="tibia-btn py-1.5 px-2 rounded text-left">
             <div class="text-[10px] text-amber-300 font-bold">[1] Exura</div>
             <div class="text-[10px] text-zinc-400 truncate">Cura (20 MP)</div>
@@ -329,6 +332,10 @@
           <button type="button" onclick="useConsumable('mpPot')" class="tibia-btn py-1.5 px-2 rounded text-left">
             <div class="text-[10px] text-indigo-300 font-bold">[5] Mana Pot (<span id="hk-mp-pot">3</span>)</div>
             <div class="text-[10px] text-zinc-400 truncate">+90 MP</div>
+          </button>
+          <button type="button" onclick="collectNearbyLoot()" class="tibia-btn py-1.5 px-2 rounded text-left">
+            <div class="text-[10px] text-yellow-300 font-bold">[G] Pegar Loot</div>
+            <div class="text-[10px] text-zinc-400 truncate">Coletar (<span id="hk-loot-count">0</span>)</div>
           </button>
         </div>
       </div>
@@ -406,7 +413,7 @@
       <div class="tibia-panel rounded p-2.5">
         <div class="flex items-center justify-between text-[11px] font-bold text-zinc-300 mb-2">
           <span>🛡️ Equipamentos</span>
-          <span class="text-amber-300 font-mono-retro">🪙 <span id="side-gold">60</span> gp</span>
+          <span class="text-amber-300 font-mono-retro">🪙 <span id="side-gold">80</span> gp</span>
         </div>
         <div class="grid grid-cols-4 gap-1.5 text-center">
           <div id="eq-slot-helm" class="tibia-inset p-1.5 rounded"></div>
@@ -416,11 +423,11 @@
         </div>
       </div>
 
-      <!-- Abas: Praça / Alvos | Skills | Mochila -->
+      <!-- Abas: Praça / Battle List | Skills | Mochila -->
       <div class="tibia-panel rounded p-2.5 flex-1 flex flex-col min-h-[260px]">
         <div class="grid grid-cols-3 gap-1 tibia-inset p-1 rounded mb-2">
           <button type="button" id="rtab-battle" onclick="switchRightTab('battle')" class="rtab-btn py-1 rounded text-[11px] font-bold bg-amber-600 text-white">
-            🏝️ Praça
+            <span id="rtab-battle-label">🏝️ Praça</span>
           </button>
           <button type="button" id="rtab-skills" onclick="switchRightTab('skills')" class="rtab-btn py-1 rounded text-[11px] font-bold text-zinc-400">
             📊 Skills
@@ -430,13 +437,13 @@
           </button>
         </div>
 
-        <!-- Painel da Praça (NPCs & Boneco de Treino) -->
+        <!-- Painel da Praça (NPCs & Boneco de Treino) ou Battle List -->
         <div id="rpanel-battle" class="rpanel flex-1 flex flex-col justify-between space-y-2">
           <div id="plaza-entities-list" class="tibia-inset rounded p-1.5 space-y-1.5 flex-1 max-h-56 overflow-y-auto">
-            <!-- Lista de NPCs & Boneco de Treino via JS -->
+            <!-- Lista de NPCs, Boneco de Treino ou Monstros via JS -->
           </div>
           <div class="flex items-center justify-between text-[11px] pt-1 border-t border-zinc-700">
-            <span class="text-zinc-400">Clique para caminhar até o NPC</span>
+            <span class="text-zinc-400">Clique para interagir ou travar alvo</span>
             <button type="button" onclick="cancelTarget()" class="tibia-btn px-2 py-0.5 rounded text-[10px] font-bold text-rose-300">
               Parar Alvo
             </button>
@@ -477,7 +484,7 @@
             </div>
           </div>
           <p class="text-[10px] text-zinc-400 leading-relaxed">
-            Treine seus golpes no <strong>Boneco de Treino</strong> no sudeste da ilha ou conjure magias para evoluir suas habilidades!
+            Treine seus golpes no <strong>Boneco de Treino</strong> ou enfrente criaturas na <strong>Ilha Selvagem</strong> para evoluir suas habilidades!
           </p>
         </div>
 
@@ -493,7 +500,7 @@
   </main>
 
   <!-- =======================================================================
-       MOTOR 3D (THREE.JS) + ILHA FLUTUANTE ISOLADA + SISTEMAS RPG
+       MOTOR 3D (THREE.JS) + ILHAS FLUTUANTES + SISTEMAS RPG
   ======================================================================== -->
   <script>
     /**
@@ -557,52 +564,79 @@
 
     /**
      * =========================================================================
-     * 2. CONFIGURAÇÃO DA ILHA FLUTUANTE ISOLADA (GRID 15x15 SUSPENSO NO CÉU)
+     * 2. CONFIGURAÇÃO DAS ILHAS FLUTUANTES 3D (PRAÇA CENTRAL & ILHA SELVAGEM)
      * =========================================================================
-     * Códigos de Tile da Ilha:
-     * 0 = Grama Celeste (bordas ajardinadas da ilha)
-     * 1 = Calçamento de Pedra da Praça Central
-     * 2 = Piso Sagrado do Santuário (Centro com Cristal)
-     * 3 = Piso de Madeira das Tendas / Oficina
-     * 4 = Portal Dimensional (Norte da Ilha - bloqueado para travessia, interativo)
+     * Códigos de Tile:
+     * 0 = Grama Celeste / Selvagem
+     * 1 = Calçamento de Pedra / Trilha de Terra
+     * 2 = Piso Sagrado do Santuário / Ruínas Antigas
+     * 3 = Piso de Madeira das Tendas / Pontes
+     * 4 = Portal Dimensional (Teleporte entre Ilhas Flutuantes)
      */
-    const ISLAND_SIZE = 15;
-    const TILE_WORLD_SIZE = 2.0; // Cada tile mede 2x2 unidades 3D
+    const TILE_WORLD_SIZE = 2.0;
+    const PLAZA_SIZE = 15;
+    const WILD_SIZE = 17;
     const ISLAND_CENTER = { x: 7, y: 7 };
-    const islandGrid = [];
+
+    let currentZone = 'plaza'; // 'plaza' | 'wild_island'
+    const plazaGrid = [];
+    const wildGrid = [];
+
+    function getZoneSize() {
+      return currentZone === 'plaza' ? PLAZA_SIZE : WILD_SIZE;
+    }
+
+    function getZoneGrid() {
+      return currentZone === 'plaza' ? plazaGrid : wildGrid;
+    }
 
     function buildFloatingIslandGrid() {
-      for (let y = 0; y < ISLAND_SIZE; y++) {
+      // 1. Praça Central (15x15 - Zona Segura)
+      plazaGrid.length = 0;
+      for (let y = 0; y < PLAZA_SIZE; y++) {
         const row = [];
-        for (let x = 0; x < ISLAND_SIZE; x++) {
-          // Portal Dimensional no extremo Norte (x: 7, y: 1)
-          if (x === 7 && y === 1) {
-            row.push(4);
-            continue;
-          }
-          // Santuário Sagrado Central (5..9, 5..9)
-          if (x >= 5 && x <= 9 && y >= 5 && y <= 9) {
-            row.push(2);
-            continue;
-          }
-          // Plataformas de madeira das tendas dos vendedores (Oeste e Leste)
+        for (let x = 0; x < PLAZA_SIZE; x++) {
+          if (x === 7 && y === 1) { row.push(4); continue; } // Portal Norte -> Ilha Selvagem
+          if (x >= 5 && x <= 9 && y >= 5 && y <= 9) { row.push(2); continue; }
           if ((x >= 2 && x <= 3 && y >= 6 && y <= 8) || (x >= 11 && x <= 12 && y >= 6 && y <= 8)) {
             row.push(3);
             continue;
           }
-          // Bordas externas ajardinadas (Grama Celeste)
-          if (x === 0 || y === 0 || x === ISLAND_SIZE - 1 || y === ISLAND_SIZE - 1) {
+          if (x === 0 || y === 0 || x === PLAZA_SIZE - 1 || y === PLAZA_SIZE - 1) {
             row.push(0);
             continue;
           }
-          // Calçamento de pedra da Praça Central
           row.push(1);
         }
-        islandGrid.push(row);
+        plazaGrid.push(row);
+      }
+
+      // 2. Primeira Ilha de Monstros: Ilha Selvagem (17x17 - Área de Caça)
+      wildGrid.length = 0;
+      for (let y = 0; y < WILD_SIZE; y++) {
+        const row = [];
+        for (let x = 0; x < WILD_SIZE; x++) {
+          // Portal Sul (8, 15) -> Retorna para a Praça Central
+          if (x === 8 && y === 15) { row.push(4); continue; }
+          // Ruínas do Chefe Líder Goblin no Norte (6..10, 1..4)
+          if (x >= 6 && x <= 10 && y >= 1 && y <= 4) { row.push(2); continue; }
+          // Trilhas de terra cruzando a ilha
+          if ((x >= 7 && x <= 9 && y >= 5 && y <= 14) || (y >= 8 && y <= 9 && x >= 3 && x <= 13)) {
+            row.push(1);
+            continue;
+          }
+          // Passarelas de madeira laterais
+          if ((x === 3 || x === 13) && y >= 5 && y <= 12) {
+            row.push(3);
+            continue;
+          }
+          row.push(0); // Grama selvagem
+        }
+        wildGrid.push(row);
       }
     }
 
-    // NPCS Vendedores da Ilha Flutuante
+    // NPCs Vendedores da Ilha Flutuante
     const ISLAND_NPCS = [
       {
         id: 'healer',
@@ -656,7 +690,7 @@
       }
     ];
 
-    // Boneco de Treino na Praça (para testar combate 3D & subir Skills na ilha)
+    // Boneco de Treino na Praça
     const trainingDummy = {
       id: 'dummy',
       name: 'Boneco de Treino',
@@ -667,13 +701,141 @@
       hitAnim: 0
     };
 
-    function isTileWalkable(x, y) {
-      if (x < 0 || y < 0 || x >= ISLAND_SIZE || y >= ISLAND_SIZE) return false;
-      // Cristal Sagrado bem no centro (7, 7) ocupa um pedestal pequeno — vamos deixar caminhável ao redor e o cristal em (7, 6) ou pedestal central passável
-      if (x === 7 && y === 1) return false; // Portal Dimensional Norte
-      if (x === trainingDummy.x && y === trainingDummy.y) return false;
-      if (ISLAND_NPCS.some((n) => n.x === x && n.y === y)) return false;
-      return true;
+    // Catálogo de Monstros da Ilha Selvagem
+    const MONSTER_TEMPLATES = {
+      wolf: {
+        kind: 'wolf',
+        name: 'Lobo Cinzento',
+        icon: '🐺',
+        level: 1,
+        maxHp: 55,
+        atk: 8,
+        def: 2,
+        xp: 26,
+        goldRange: [6, 15],
+        color: 0x94a3b8,
+        scale: 0.95,
+        lootTable: [
+          { id: 'meat', name: 'Carne Assada', chance: 0.55 }
+        ]
+      },
+      goblin: {
+        kind: 'goblin',
+        name: 'Goblin Saqueador',
+        icon: '👺',
+        level: 3,
+        maxHp: 95,
+        atk: 14,
+        def: 5,
+        xp: 52,
+        goldRange: [14, 28],
+        color: 0x4ade80,
+        scale: 0.92,
+        lootTable: [
+          { id: 'hpPot', name: 'Health Potion', chance: 0.35 },
+          { id: 'meat', name: 'Carne Assada', chance: 0.4 }
+        ]
+      },
+      skeleton: {
+        kind: 'skeleton',
+        name: 'Esqueleto Antigo',
+        icon: '💀',
+        level: 5,
+        maxHp: 145,
+        atk: 20,
+        def: 8,
+        xp: 90,
+        goldRange: [24, 46],
+        color: 0xf1f5f9,
+        scale: 1.05,
+        lootTable: [
+          { id: 'mpPot', name: 'Mana Potion', chance: 0.4 },
+          { id: 'hpPot', name: 'Health Potion', chance: 0.3 }
+        ]
+      },
+      goblin_boss: {
+        kind: 'goblin_boss',
+        name: 'Líder Goblin',
+        icon: '👑',
+        level: 8,
+        maxHp: 290,
+        atk: 29,
+        def: 12,
+        xp: 210,
+        goldRange: [70, 125],
+        color: 0xdc2626,
+        scale: 1.32,
+        isBoss: true,
+        lootTable: [
+          { id: 'hpPot', name: 'Health Potion', chance: 0.85 },
+          { id: 'sdRune', name: 'Sudden Death Rune', chance: 0.55 },
+          { id: 'equip_sword', name: 'Espada de Aço Celeste', slot: 'weapon', power: 18, isEquip: true, chance: 0.35 }
+        ]
+      }
+    };
+
+    const WILD_SPAWN_POINTS = [
+      { id: 'm_wolf_1', kind: 'wolf', x: 4, y: 12 },
+      { id: 'm_wolf_2', kind: 'wolf', x: 12, y: 12 },
+      { id: 'm_wolf_3', kind: 'wolf', x: 5, y: 9 },
+      { id: 'm_gob_1', kind: 'goblin', x: 12, y: 9 },
+      { id: 'm_gob_2', kind: 'goblin', x: 4, y: 6 },
+      { id: 'm_gob_3', kind: 'goblin', x: 12, y: 6 },
+      { id: 'm_skel_1', kind: 'skeleton', x: 6, y: 4 },
+      { id: 'm_skel_2', kind: 'skeleton', x: 10, y: 4 },
+      { id: 'm_boss_1', kind: 'goblin_boss', x: 8, y: 2 }
+    ];
+
+    let wildMonsters = [];
+    let lootBags = [];
+
+    function initWildMonsters() {
+      wildMonsters = WILD_SPAWN_POINTS.map((sp) => {
+        const tpl = MONSTER_TEMPLATES[sp.kind];
+        return {
+          id: sp.id,
+          kind: tpl.kind,
+          name: tpl.name,
+          icon: tpl.icon,
+          level: tpl.level,
+          isBoss: !!tpl.isBoss,
+          homeX: sp.x,
+          homeY: sp.y,
+          x: sp.x,
+          y: sp.y,
+          facingAngle: 0,
+          hp: tpl.maxHp,
+          maxHp: tpl.maxHp,
+          atk: tpl.atk,
+          def: tpl.def,
+          xp: tpl.xp,
+          goldRange: tpl.goldRange,
+          lootTable: tpl.lootTable,
+          alive: true,
+          respawnTimer: 0,
+          moveCd: Math.random() * 0.8,
+          atkCd: 0,
+          hitAnim: 0
+        };
+      });
+      lootBags = [];
+    }
+
+    function isTileWalkable(x, y, ignoreMonsterId = null) {
+      const size = getZoneSize();
+      if (x < 0 || y < 0 || x >= size || y >= size) return false;
+
+      if (currentZone === 'plaza') {
+        if (x === 7 && y === 1) return false; // Portal Dimensional Norte
+        if (x === trainingDummy.x && y === trainingDummy.y) return false;
+        if (ISLAND_NPCS.some((n) => n.x === x && n.y === y)) return false;
+        return true;
+      } else {
+        if (x === 8 && y === 15) return false; // Portal Sul de retorno
+        const blockingMonster = wildMonsters.some((m) => m.alive && m.id !== ignoreMonsterId && m.x === x && m.y === y);
+        if (blockingMonster) return false;
+        return true;
+      }
     }
 
     /**
@@ -689,6 +851,7 @@
     let selectedVoc = 'Knight';
     let player = null;
     let targetDummySelected = false;
+    let selectedMonsterId = null;
     let walkPath = [];
 
     function getAccounts() {
@@ -764,7 +927,7 @@
         }
         if (notify) {
           Sfx.play('coin');
-          appendLog('Progresso salvo com sucesso na Ilha Flutuante.', 'text-emerald-300');
+          appendLog('Progresso salvo com sucesso nas Ilhas Flutuantes.', 'text-emerald-300');
         }
       } catch (e) {}
     }
@@ -778,25 +941,29 @@
       } catch (e) {}
 
       const fresh = createFreshPlayer(sess.name, sess.vocation || 'Knight');
-      player = loaded ? Object.assign({}, fresh, loaded) : fresh;
-      player.skills = Object.assign({}, fresh.skills, player.skills || {});
-      player.equipment = Object.assign({}, fresh.equipment, player.equipment || {});
+      player = loaded ? Object.assign(fresh, loaded) : fresh;
+      if (!player.skills) player.skills = fresh.skills;
+      if (!player.equipment) player.equipment = fresh.equipment;
       if (!Array.isArray(player.bag)) player.bag = fresh.bag;
 
-      // Garante que o jogador nasça dentro dos limites da Ilha Flutuante 15x15
+      currentZone = 'plaza';
+      targetDummySelected = false;
+      selectedMonsterId = null;
       if (!isTileWalkable(player.x, player.y)) {
         player.x = ISLAND_CENTER.x;
         player.y = ISLAND_CENTER.y + 1;
       }
 
       if (World3D.ready) {
+        World3D.rebuildZoneEnvironment('plaza');
         World3D.rebuildPlayerMesh(player.vocation);
         World3D.snapPlayerPosition(player.x, player.y);
       }
 
       document.getElementById('auth-modal').classList.add('hidden');
       appendLog(`Bem-vindo à Ilha Flutuante de Eldoria, ${player.name} (${player.vocation})!`, 'text-sky-300');
-      appendLog('Explore a praça central, converse com os vendedores ou treine no Boneco de Treino ao sudeste.', 'text-zinc-400');
+      appendLog('Atravesse o Portal Norte (ou clique em "🌀 Ilha Selvagem") para caçar monstros em 3D!', 'text-purple-300');
+      updateZoneBanner();
       updateSideUi();
     }
 
@@ -909,7 +1076,7 @@
 
     /**
      * =========================================================================
-     * 4. MOTOR 3D EM THREE.JS — ILHA FLUTUANTE ISOLADA & BONECO POR VOCAÇÃO
+     * 4. MOTOR 3D EM THREE.JS — ILHAS FLUTUANTES, MONSTROS 3D & PROJÉTEIS
      * =========================================================================
      */
     const World3D = (() => {
@@ -922,6 +1089,7 @@
       let isOrbiting = false;
       let prevPointer = { x: 0, y: 0 };
 
+      let envGroup = null;
       let tileMeshes = [];
       let hoverTileRing = null;
       let targetRing = null;
@@ -933,6 +1101,10 @@
 
       let npcGroups = [];
       let dummyGroup = null;
+      let monsterMeshes = {}; // id -> { group, visualX, visualZ }
+      let lootMeshes = {};    // id -> mesh
+      let projectiles3D = [];
+
       let sacredCrystalMesh = null;
       let portalRingOuter = null;
       let portalRingInner = null;
@@ -941,7 +1113,7 @@
       let floatingLabels = [];
 
       function gridToWorld(gx, gy) {
-        const half = (ISLAND_SIZE - 1) / 2;
+        const half = (getZoneSize() - 1) / 2;
         return {
           x: (gx - half) * TILE_WORLD_SIZE,
           z: (gy - half) * TILE_WORLD_SIZE
@@ -953,11 +1125,11 @@
         if (!container || typeof THREE === 'undefined') return;
 
         scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x0d1b2a, 0.014);
+        scene.fog = new THREE.FogExp2(0x0d1b2a, 0.013);
 
         const w = Math.max(300, container.clientWidth);
         const h = Math.max(300, container.clientHeight);
-        camera = new THREE.PerspectiveCamera(46, w / h, 0.1, 220);
+        camera = new THREE.PerspectiveCamera(46, w / h, 0.1, 240);
 
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setSize(w, h);
@@ -970,10 +1142,9 @@
         mouseVec = new THREE.Vector2();
 
         setupLights();
-        buildIslandTerrain();
-        buildIslandDecorations();
-        buildNpcModels();
-        buildDummyModel();
+        setupSharedIndicators();
+        buildSkyClouds();
+        rebuildZoneEnvironment('plaza');
         rebuildPlayerMesh('Knight');
         setupControls(container);
 
@@ -983,89 +1154,29 @@
       }
 
       function setupLights() {
-        const hemi = new THREE.HemisphereLight(0xbae6fd, 0x1e293b, 0.85);
+        const hemi = new THREE.HemisphereLight(0xbae6fd, 0x1e293b, 0.88);
         scene.add(hemi);
 
         const sun = new THREE.DirectionalLight(0xfffbeb, 1.05);
-        sun.position.set(18, 32, 16);
+        sun.position.set(18, 34, 16);
         sun.castShadow = true;
         sun.shadow.mapSize.width = 1024;
         sun.shadow.mapSize.height = 1024;
         sun.shadow.camera.near = 5;
-        sun.shadow.camera.far = 85;
-        const d = 22;
+        sun.shadow.camera.far = 90;
+        const d = 24;
         sun.shadow.camera.left = -d;
         sun.shadow.camera.right = d;
         sun.shadow.camera.top = d;
         sun.shadow.camera.bottom = -d;
         scene.add(sun);
 
-        // Luz azul-dourada emanando do Cristal Sagrado no centro da praça
-        const crystalLight = new THREE.PointLight(0x38bdf8, 1.35, 18);
-        crystalLight.position.set(0, 2.8, 0);
+        const crystalLight = new THREE.PointLight(0x38bdf8, 1.25, 22);
+        crystalLight.position.set(0, 3.2, 0);
         scene.add(crystalLight);
       }
 
-      function buildIslandTerrain() {
-        tileMeshes = [];
-        const totalSpan = ISLAND_SIZE * TILE_WORLD_SIZE;
-
-        // 1. Base rochosa cônica invertida sob a Ilha Flutuante (isolada no céu!)
-        const rockGeo = new THREE.ConeGeometry(totalSpan * 0.68, 18, 8);
-        const rockMat = new THREE.MeshStandardMaterial({
-          color: 0x334155,
-          roughness: 0.9,
-          flatShading: true
-        });
-        const rockCone = new THREE.Mesh(rockGeo, rockMat);
-        rockCone.rotation.x = Math.PI;
-        rockCone.rotation.y = Math.PI / 8;
-        rockCone.position.set(0, -9.35, 0);
-        scene.add(rockCone);
-
-        // Cristais de sustentação flutuando abaixo da rocha
-        const crysGeo = new THREE.OctahedronGeometry(1.1, 0);
-        const crysMat = new THREE.MeshStandardMaterial({
-          color: 0x38bdf8,
-          emissive: 0x0284c7,
-          emissiveIntensity: 0.75,
-          roughness: 0.2
-        });
-        const offsets = [
-          [-7, -11, -6], [7, -12, -5], [-6, -12, 7], [6, -11, 6], [0, -19.5, 0]
-        ];
-        offsets.forEach((off, idx) => {
-          const m = new THREE.Mesh(crysGeo, crysMat);
-          m.position.set(off[0], off[1], off[2]);
-          m.scale.set(idx === 4 ? 1.4 : 0.85, idx === 4 ? 2.1 : 1.3, idx === 4 ? 1.4 : 0.85);
-          scene.add(m);
-          underCrystals.push({ mesh: m, baseY: off[1], phase: idx * 1.3 });
-        });
-
-        // 2. Tiles 15x15 da Praça da Ilha Flutuante
-        const boxGeo = new THREE.BoxGeometry(TILE_WORLD_SIZE * 0.97, 0.55, TILE_WORLD_SIZE * 0.97);
-        for (let y = 0; y < ISLAND_SIZE; y++) {
-          for (let x = 0; x < ISLAND_SIZE; x++) {
-            const code = islandGrid[y][x];
-            let color = 0x475569;
-            if (code === 0) color = (x + y) % 2 === 0 ? 0x15803d : 0x166534; // Grama celeste nas bordas
-            else if (code === 1) color = (x + y) % 2 === 0 ? 0x52525b : 0x46464f; // Pedra da praça
-            else if (code === 2) color = (x + y) % 2 === 0 ? 0x64748b : 0x78716c; // Piso sagrado central
-            else if (code === 3) color = 0x78350f; // Deck de madeira das tendas
-            else if (code === 4) color = 0x1e1b4b; // Base do Portal Dimensional
-
-            const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.75 });
-            const tile = new THREE.Mesh(boxGeo, mat);
-            const pos = gridToWorld(x, y);
-            tile.position.set(pos.x, -0.275, pos.z);
-            tile.receiveShadow = true;
-            tile.userData = { gx: x, gy: y };
-            scene.add(tile);
-            tileMeshes.push(tile);
-          }
-        }
-
-        // 3. Indicador visual de Hover sobre o piso
+      function setupSharedIndicators() {
         const ringGeo = new THREE.RingGeometry(0.55, 0.78, 4);
         const ringMat = new THREE.MeshBasicMaterial({
           color: 0xfacc15,
@@ -1080,13 +1191,12 @@
         hoverTileRing.visible = false;
         scene.add(hoverTileRing);
 
-        // Anel vermelho de alvo selecionado (Boneco de Treino)
-        const tRingGeo = new THREE.RingGeometry(0.65, 0.92, 24);
+        const tRingGeo = new THREE.RingGeometry(0.68, 0.96, 24);
         const tRingMat = new THREE.MeshBasicMaterial({
           color: 0xef4444,
           side: THREE.DoubleSide,
           transparent: true,
-          opacity: 0.85
+          opacity: 0.9
         });
         targetRing = new THREE.Mesh(tRingGeo, tRingMat);
         targetRing.rotation.x = -Math.PI / 2;
@@ -1095,76 +1205,11 @@
         scene.add(targetRing);
       }
 
-      function buildIslandDecorations() {
-        // 1. Cristal Sagrado Flutuante no Centro da Praça (7, 7)
-        const pedGeo = new THREE.CylinderGeometry(0.75, 0.95, 0.45, 8);
-        const pedMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 });
-        const pedestal = new THREE.Mesh(pedGeo, pedMat);
-        pedestal.position.set(0, 0.22, 0);
-        pedestal.receiveShadow = true;
-        scene.add(pedestal);
-
-        const scGeo = new THREE.OctahedronGeometry(0.65, 0);
-        const scMat = new THREE.MeshStandardMaterial({
-          color: 0x7dd3fc,
-          emissive: 0x0284c7,
-          emissiveIntensity: 0.9,
-          roughness: 0.15
-        });
-        sacredCrystalMesh = new THREE.Mesh(scGeo, scMat);
-        sacredCrystalMesh.scale.set(0.8, 1.5, 0.8);
-        sacredCrystalMesh.position.set(0, 1.65, 0);
-        scene.add(sacredCrystalMesh);
-
-        // 2. Pilares de pedra nos 4 cantos do Santuário Central
-        const pillarGeo = new THREE.CylinderGeometry(0.28, 0.34, 2.6, 8);
-        const pillarMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.6 });
-        const orbGeo = new THREE.SphereGeometry(0.22, 12, 12);
-        const orbMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
-
-        [[-4, -4], [4, -4], [-4, 4], [4, 4]].forEach(([px, pz]) => {
-          const p = new THREE.Mesh(pillarGeo, pillarMat);
-          p.position.set(px, 1.3, pz);
-          p.castShadow = true;
-          scene.add(p);
-
-          const orb = new THREE.Mesh(orbGeo, orbMat);
-          orb.position.set(px, 2.8, pz);
-          scene.add(orb);
-        });
-
-        // 3. Tendas 3D para o Ferreiro (Oeste) e Alquimista (Leste)
-        buildVendorStall(-9.2, 0, 0x0284c7, 'anvil');
-        buildVendorStall(9.2, 0, 0x059669, 'cauldron');
-
-        // 4. Portal Dimensional no Norte (7, 1 -> x: 0, z: -12)
-        const pPos = gridToWorld(7, 1);
-        const baseArch = new THREE.Mesh(
-          new THREE.BoxGeometry(2.6, 0.35, 1.2),
-          new THREE.MeshStandardMaterial({ color: 0x312e81 })
-        );
-        baseArch.position.set(pPos.x, 0.17, pPos.z);
-        scene.add(baseArch);
-
-        portalRingOuter = new THREE.Mesh(
-          new THREE.TorusGeometry(1.15, 0.14, 10, 28),
-          new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x7e22ce, emissiveIntensity: 0.85 })
-        );
-        portalRingOuter.position.set(pPos.x, 1.55, pPos.z);
-        scene.add(portalRingOuter);
-
-        portalRingInner = new THREE.Mesh(
-          new THREE.CircleGeometry(0.95, 24),
-          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
-        );
-        portalRingInner.position.set(pPos.x, 1.55, pPos.z);
-        scene.add(portalRingInner);
-
-        // 5. Nuvens flutuantes ao redor e abaixo da ilha para reforçar o isolamento no céu
+      function buildSkyClouds() {
         const cloudMat = new THREE.MeshStandardMaterial({
           color: 0xf1f5f9,
           transparent: true,
-          opacity: 0.55,
+          opacity: 0.5,
           roughness: 1.0
         });
         for (let i = 0; i < 16; i++) {
@@ -1177,7 +1222,7 @@
             cGroup.add(puff);
           }
           const angle = (i / 16) * Math.PI * 2;
-          const radius = 21 + (i % 4) * 5.5;
+          const radius = 23 + (i % 4) * 5.5;
           const yPos = -4.5 - (i % 5) * 2.2;
           cGroup.position.set(Math.cos(angle) * radius, yPos, Math.sin(angle) * radius);
           scene.add(cGroup);
@@ -1185,11 +1230,199 @@
         }
       }
 
+      function rebuildZoneEnvironment(zoneId) {
+        if (envGroup) scene.remove(envGroup);
+        envGroup = new THREE.Group();
+        scene.add(envGroup);
+
+        tileMeshes = [];
+        npcGroups = [];
+        dummyGroup = null;
+        sacredCrystalMesh = null;
+        portalRingOuter = null;
+        portalRingInner = null;
+        underCrystals = [];
+        monsterMeshes = {};
+        lootMeshes = {};
+        projectiles3D.forEach((p) => scene.remove(p.mesh));
+        projectiles3D = [];
+
+        const size = zoneId === 'plaza' ? PLAZA_SIZE : WILD_SIZE;
+        const grid = zoneId === 'plaza' ? plazaGrid : wildGrid;
+        const totalSpan = size * TILE_WORLD_SIZE;
+
+        // Base rochosa cônica invertida sob a Ilha Flutuante
+        const rockGeo = new THREE.ConeGeometry(totalSpan * 0.68, 19, 8);
+        const rockMat = new THREE.MeshStandardMaterial({
+          color: zoneId === 'plaza' ? 0x334155 : 0x292524,
+          roughness: 0.92,
+          flatShading: true
+        });
+        const rockCone = new THREE.Mesh(rockGeo, rockMat);
+        rockCone.rotation.x = Math.PI;
+        rockCone.rotation.y = Math.PI / 8;
+        rockCone.position.set(0, -9.85, 0);
+        envGroup.add(rockCone);
+
+        // Cristais de levitação abaixo da ilha
+        const crysGeo = new THREE.OctahedronGeometry(1.1, 0);
+        const crysMat = new THREE.MeshStandardMaterial({
+          color: zoneId === 'plaza' ? 0x38bdf8 : 0x34d399,
+          emissive: zoneId === 'plaza' ? 0x0284c7 : 0x059669,
+          emissiveIntensity: 0.75,
+          roughness: 0.2
+        });
+        [[-7, -11, -6], [7, -12, -5], [-6, -12, 7], [6, -11, 6], [0, -20.5, 0]].forEach((off, idx) => {
+          const m = new THREE.Mesh(crysGeo, crysMat);
+          m.position.set(off[0], off[1], off[2]);
+          m.scale.set(idx === 4 ? 1.4 : 0.85, idx === 4 ? 2.1 : 1.3, idx === 4 ? 1.4 : 0.85);
+          envGroup.add(m);
+          underCrystals.push({ mesh: m, baseY: off[1], phase: idx * 1.3 });
+        });
+
+        // Tiles do chão da ilha
+        const boxGeo = new THREE.BoxGeometry(TILE_WORLD_SIZE * 0.97, 0.55, TILE_WORLD_SIZE * 0.97);
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const code = grid[y][x];
+            let color = 0x475569;
+            if (zoneId === 'plaza') {
+              if (code === 0) color = (x + y) % 2 === 0 ? 0x15803d : 0x166534;
+              else if (code === 1) color = (x + y) % 2 === 0 ? 0x52525b : 0x46464f;
+              else if (code === 2) color = (x + y) % 2 === 0 ? 0x64748b : 0x78716c;
+              else if (code === 3) color = 0x78350f;
+              else if (code === 4) color = 0x1e1b4b;
+            } else {
+              if (code === 0) color = (x + y) % 2 === 0 ? 0x166534 : 0x14532d;
+              else if (code === 1) color = (x + y) % 2 === 0 ? 0x713f12 : 0x854d0e;
+              else if (code === 2) color = (x + y) % 2 === 0 ? 0x3f3f46 : 0x52525b;
+              else if (code === 3) color = 0x78350f;
+              else if (code === 4) color = 0x1e1b4b;
+            }
+
+            const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.78 });
+            const tile = new THREE.Mesh(boxGeo, mat);
+            const pos = gridToWorld(x, y);
+            tile.position.set(pos.x, -0.275, pos.z);
+            tile.receiveShadow = true;
+            tile.userData = { gx: x, gy: y };
+            envGroup.add(tile);
+            tileMeshes.push(tile);
+          }
+        }
+
+        if (zoneId === 'plaza') {
+          buildPlazaDecorations();
+          buildNpcModels();
+          buildDummyModel();
+        } else {
+          buildWildIslandDecorations();
+          syncMonsterMeshes();
+          syncLootMeshes();
+        }
+      }
+
+      function buildPortalAt(gx, gy, ringColor, coreColor) {
+        const pPos = gridToWorld(gx, gy);
+        const baseArch = new THREE.Mesh(
+          new THREE.BoxGeometry(2.6, 0.35, 1.2),
+          new THREE.MeshStandardMaterial({ color: 0x312e81 })
+        );
+        baseArch.position.set(pPos.x, 0.17, pPos.z);
+        envGroup.add(baseArch);
+
+        portalRingOuter = new THREE.Mesh(
+          new THREE.TorusGeometry(1.15, 0.14, 10, 28),
+          new THREE.MeshStandardMaterial({ color: ringColor, emissive: ringColor, emissiveIntensity: 0.7 })
+        );
+        portalRingOuter.position.set(pPos.x, 1.55, pPos.z);
+        envGroup.add(portalRingOuter);
+
+        portalRingInner = new THREE.Mesh(
+          new THREE.CircleGeometry(0.95, 24),
+          new THREE.MeshBasicMaterial({ color: coreColor, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
+        );
+        portalRingInner.position.set(pPos.x, 1.55, pPos.z);
+        envGroup.add(portalRingInner);
+      }
+
+      function buildPlazaDecorations() {
+        const ped = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.75, 0.95, 0.45, 8),
+          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 })
+        );
+        ped.position.set(0, 0.22, 0);
+        ped.receiveShadow = true;
+        envGroup.add(ped);
+
+        sacredCrystalMesh = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.65, 0),
+          new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x0284c7, emissiveIntensity: 0.9, roughness: 0.15 })
+        );
+        sacredCrystalMesh.scale.set(0.8, 1.5, 0.8);
+        sacredCrystalMesh.position.set(0, 1.65, 0);
+        envGroup.add(sacredCrystalMesh);
+
+        const pillarGeo = new THREE.CylinderGeometry(0.28, 0.34, 2.6, 8);
+        const pillarMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.6 });
+        const orbGeo = new THREE.SphereGeometry(0.22, 12, 12);
+        const orbMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+
+        [[-4, -4], [4, -4], [-4, 4], [4, 4]].forEach(([px, pz]) => {
+          const p = new THREE.Mesh(pillarGeo, pillarMat);
+          p.position.set(px, 1.3, pz);
+          p.castShadow = true;
+          envGroup.add(p);
+
+          const orb = new THREE.Mesh(orbGeo, orbMat);
+          orb.position.set(px, 2.8, pz);
+          envGroup.add(orb);
+        });
+
+        buildVendorStall(-9.2, 0, 0x0284c7, 'anvil');
+        buildVendorStall(9.2, 0, 0x059669, 'cauldron');
+        buildPortalAt(7, 1, 0xa855f7, 0x38bdf8);
+      }
+
+      function buildWildIslandDecorations() {
+        // Portal de Retorno no Sul (8, 15)
+        buildPortalAt(8, 15, 0x38bdf8, 0xfde047);
+
+        // Árvores 3D espalhadas pelas bordas da Ilha Selvagem
+        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 });
+        const leavesMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 });
+        const treeCoords = [
+          [1, 1], [15, 1], [1, 7], [15, 7], [1, 14], [15, 14], [2, 11], [14, 11], [2, 3], [14, 3]
+        ];
+        treeCoords.forEach(([tx, ty]) => {
+          const pos = gridToWorld(tx, ty);
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 1.5, 6), trunkMat);
+          trunk.position.set(pos.x, 0.75, pos.z);
+          trunk.castShadow = true;
+          envGroup.add(trunk);
+
+          const crown = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.5, 7), leavesMat);
+          crown.position.set(pos.x, 2.45, pos.z);
+          crown.castShadow = true;
+          envGroup.add(crown);
+        });
+
+        // Pilares quebrados nas Ruínas do Chefe (Norte)
+        const ruinMat = new THREE.MeshStandardMaterial({ color: 0x71717a, roughness: 0.8 });
+        [[6, 1], [10, 1], [6, 4], [10, 4]].forEach(([rx, ry], idx) => {
+          const pos = gridToWorld(rx, ry);
+          const h = idx < 2 ? 2.8 : 1.7;
+          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, h, 8), ruinMat);
+          col.position.set(pos.x, h / 2, pos.z);
+          col.castShadow = true;
+          envGroup.add(col);
+        });
+      }
+
       function buildVendorStall(wx, wz, roofColor, propType) {
         const g = new THREE.Group();
         g.position.set(wx, 0, wz);
 
-        // Postes do toldo
         const postGeo = new THREE.CylinderGeometry(0.09, 0.09, 2.5, 6);
         const postMat = new THREE.MeshStandardMaterial({ color: 0x451a03 });
         [[-1.2, -1.6], [1.2, -1.6], [-1.2, 1.6], [1.2, 1.6]].forEach(([px, pz]) => {
@@ -1198,7 +1431,6 @@
           g.add(post);
         });
 
-        // Toldo inclinado
         const roof = new THREE.Mesh(
           new THREE.BoxGeometry(2.8, 0.18, 3.6),
           new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.6 })
@@ -1206,7 +1438,6 @@
         roof.position.set(0, 2.55, 0);
         g.add(roof);
 
-        // Prop temático (Bigorna ou Caldeirão)
         if (propType === 'anvil') {
           const anvil = new THREE.Mesh(
             new THREE.BoxGeometry(0.75, 0.55, 0.45),
@@ -1231,7 +1462,7 @@
           g.add(brew);
         }
 
-        scene.add(g);
+        envGroup.add(g);
       }
 
       function createHumanModel(options) {
@@ -1241,7 +1472,6 @@
         const trimMat = new THREE.MeshStandardMaterial({ color: options.trimColor || 0xe2e8f0, metalness: 0.4, roughness: 0.4 });
         const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
 
-        // Pernas
         const legGeo = new THREE.BoxGeometry(0.24, 0.58, 0.24);
         const leftLeg = new THREE.Mesh(legGeo, legMat);
         leftLeg.position.set(-0.16, 0.29, 0);
@@ -1253,19 +1483,16 @@
         rightLeg.castShadow = true;
         group.add(rightLeg);
 
-        // Tronco
         const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.74, 0.38), bodyMat);
         torso.position.set(0, 0.94, 0);
         torso.castShadow = true;
         group.add(torso);
 
-        // Cabeça
         const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.46), skinMat);
         head.position.set(0, 1.56, 0);
         head.castShadow = true;
         group.add(head);
 
-        // Chapéu / Elmo / Capuz por vocação
         if (options.vocation === 'Sorcerer' || options.vocation === 'Druid') {
           const hat = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.62, 8), bodyMat);
           hat.position.set(0, 2.02, 0);
@@ -1276,7 +1503,6 @@
           group.add(helm);
         }
 
-        // Braço Direito + Arma
         const armGeo = new THREE.BoxGeometry(0.2, 0.62, 0.2);
         const rightArm = new THREE.Mesh(armGeo, bodyMat);
         rightArm.position.set(0.44, 0.96, 0);
@@ -1306,7 +1532,6 @@
           rightArm.add(blade);
         }
 
-        // Braço Esquerdo + Escudo (Knight)
         const leftArm = new THREE.Mesh(armGeo, bodyMat);
         leftArm.position.set(-0.44, 0.96, 0);
         group.add(leftArm);
@@ -1331,10 +1556,9 @@
           });
           const pos = gridToWorld(npc.x, npc.y);
           built.group.position.set(pos.x, 0, pos.z);
-          // Olha para o centro da praça
           built.group.lookAt(0, 0, 0);
           built.group.userData = { type: 'npc', npcId: npc.id };
-          scene.add(built.group);
+          envGroup.add(built.group);
           npcGroups.push({ npc, group: built.group });
         });
       }
@@ -1374,8 +1598,166 @@
         const pos = gridToWorld(trainingDummy.x, trainingDummy.y);
         g.position.set(pos.x, 0, pos.z);
         g.userData = { type: 'dummy' };
-        scene.add(g);
+        envGroup.add(g);
         dummyGroup = g;
+      }
+
+      function createMonsterMesh(m) {
+        const g = new THREE.Group();
+        const tpl = MONSTER_TEMPLATES[m.kind];
+        const scale = tpl ? tpl.scale : 1.0;
+
+        if (m.kind === 'wolf') {
+          const furMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8 });
+          const bellyMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.8 });
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 1.05), furMat);
+          torso.position.set(0, 0.52, 0);
+          torso.castShadow = true;
+          g.add(torso);
+
+          const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.4, 0.45), furMat);
+          head.position.set(0, 0.72, 0.62);
+          head.castShadow = true;
+          g.add(head);
+
+          const snout = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.3), bellyMat);
+          snout.position.set(0, 0.66, 0.92);
+          g.add(snout);
+
+          const earGeo = new THREE.ConeGeometry(0.09, 0.22, 4);
+          [[-0.13, 0.98, 0.55], [0.13, 0.98, 0.55]].forEach(([ex, ey, ez]) => {
+            const ear = new THREE.Mesh(earGeo, furMat);
+            ear.position.set(ex, ey, ez);
+            g.add(ear);
+          });
+
+          const legGeo = new THREE.BoxGeometry(0.14, 0.42, 0.14);
+          [[-0.18, 0.21, 0.35], [0.18, 0.21, 0.35], [-0.18, 0.21, -0.35], [0.18, 0.21, -0.35]].forEach(([lx, ly, lz]) => {
+            const leg = new THREE.Mesh(legGeo, furMat);
+            leg.position.set(lx, ly, lz);
+            g.add(leg);
+          });
+        } else if (m.kind === 'skeleton') {
+          const boneMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.5 });
+          const armorMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5 });
+          const skull = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.44, 0.44), boneMat);
+          skull.position.y = 1.52;
+          skull.castShadow = true;
+          g.add(skull);
+
+          const ribs = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.68, 0.32), boneMat);
+          ribs.position.y = 0.92;
+          ribs.castShadow = true;
+          g.add(ribs);
+
+          const legs = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.58, 0.24), boneMat);
+          legs.position.y = 0.29;
+          g.add(legs);
+
+          const sword = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.95, 0.16), armorMat);
+          sword.position.set(0.42, 0.95, 0.35);
+          sword.rotation.x = Math.PI / 3;
+          g.add(sword);
+        } else {
+          const skinMat = new THREE.MeshStandardMaterial({ color: m.isBoss ? 0x15803d : 0x4ade80, roughness: 0.6 });
+          const tunicMat = new THREE.MeshStandardMaterial({ color: m.isBoss ? 0xb91c1c : 0x78350f, roughness: 0.6 });
+          const metalMat = new THREE.MeshStandardMaterial({ color: m.isBoss ? 0xfacc15 : 0x94a3b8, metalness: 0.6 });
+
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.68, 0.38), tunicMat);
+          torso.position.y = 0.88;
+          torso.castShadow = true;
+          g.add(torso);
+
+          const head = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.44, 0.44), skinMat);
+          head.position.y = 1.46;
+          head.castShadow = true;
+          g.add(head);
+
+          const earGeo = new THREE.ConeGeometry(0.1, 0.3, 4);
+          const lEar = new THREE.Mesh(earGeo, skinMat);
+          lEar.position.set(-0.34, 1.48, 0);
+          lEar.rotation.z = Math.PI / 2;
+          g.add(lEar);
+
+          const rEar = new THREE.Mesh(earGeo, skinMat);
+          rEar.position.set(0.34, 1.48, 0);
+          rEar.rotation.z = -Math.PI / 2;
+          g.add(rEar);
+
+          if (m.isBoss) {
+            const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.22, 6), metalMat);
+            crown.position.y = 1.76;
+            g.add(crown);
+          }
+
+          const weapon = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.95, 0.16), metalMat);
+          weapon.position.set(0.44, 0.92, 0.32);
+          weapon.rotation.x = Math.PI / 3;
+          g.add(weapon);
+        }
+
+        g.scale.set(scale, scale, scale);
+        g.userData = { type: 'monster', monsterId: m.id };
+        return g;
+      }
+
+      function syncMonsterMeshes() {
+        if (!envGroup || currentZone !== 'wild_island') return;
+        wildMonsters.forEach((m) => {
+          if (m.alive && !monsterMeshes[m.id]) {
+            const mesh = createMonsterMesh(m);
+            const pos = gridToWorld(m.x, m.y);
+            mesh.position.set(pos.x, 0, pos.z);
+            envGroup.add(mesh);
+            monsterMeshes[m.id] = { group: mesh, visualX: pos.x, visualZ: pos.z };
+          } else if (!m.alive && monsterMeshes[m.id]) {
+            envGroup.remove(monsterMeshes[m.id].group);
+            delete monsterMeshes[m.id];
+          }
+        });
+      }
+
+      function syncLootMeshes() {
+        if (!envGroup || currentZone !== 'wild_island') return;
+        const activeIds = new Set(lootBags.map((b) => b.id));
+        Object.keys(lootMeshes).forEach((id) => {
+          if (!activeIds.has(id)) {
+            envGroup.remove(lootMeshes[id]);
+            delete lootMeshes[id];
+          }
+        });
+
+        lootBags.forEach((bag) => {
+          if (!lootMeshes[bag.id]) {
+            const sack = new THREE.Mesh(
+              new THREE.DodecahedronGeometry(0.32, 0),
+              new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.65 })
+            );
+            const pos = gridToWorld(bag.x, bag.y);
+            sack.position.set(pos.x, 0.32, pos.z);
+            sack.userData = { type: 'loot', lootId: bag.id };
+            envGroup.add(sack);
+            lootMeshes[bag.id] = sack;
+          }
+        });
+      }
+
+      function spawnProjectile(fromGx, fromGy, toGx, toGy, color = 0x38bdf8) {
+        if (!scene) return;
+        const p1 = gridToWorld(fromGx, fromGy);
+        const p2 = gridToWorld(toGx, toGy);
+        const orb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.18, 8, 8),
+          new THREE.MeshBasicMaterial({ color })
+        );
+        orb.position.set(p1.x, 1.15, p1.z);
+        scene.add(orb);
+        projectiles3D.push({
+          mesh: orb,
+          sx: p1.x, sz: p1.z,
+          ex: p2.x, ez: p2.z,
+          t: 0
+        });
       }
 
       function rebuildPlayerMesh(vocation) {
@@ -1413,6 +1795,146 @@
         attackAnimTimer = 0.28;
       }
 
+      function addFloatingTag(gx, gy, text, color = '#ffffff') {
+        const pos = gridToWorld(gx, gy);
+        floatingLabels.push({
+          wx: pos.x,
+          wy: 2.1,
+          wz: pos.z,
+          text,
+          color,
+          life: 1.0
+        });
+      }
+
+      function projectToScreen(wx, wy, wz, w, h) {
+        if (!camera) return null;
+        const vec = new THREE.Vector3(wx, wy, wz);
+        vec.project(camera);
+        if (vec.z > 1) return null;
+        return {
+          x: (vec.x * 0.5 + 0.5) * w,
+          y: (-vec.y * 0.5 + 0.5) * h
+        };
+      }
+
+      function updateOverlays() {
+        const overlay = document.getElementById('labels-overlay');
+        if (!overlay || !camera) return;
+        const w = overlay.clientWidth;
+        const h = overlay.clientHeight;
+        let html = '';
+
+        // Rótulo do Jogador
+        if (player && playerGroup) {
+          const pScr = projectToScreen(playerVisualPos.x, 2.35, playerVisualPos.z, w, h);
+          if (pScr) {
+            const hpPct = Math.max(0, (player.hp / player.maxHp) * 100);
+            html += `
+              <div class="entity-tag" style="left:${pScr.x}px; top:${pScr.y}px;">
+                <div class="text-[10px] font-bold text-amber-200 drop-shadow-[0_1px_2px_rgba(0,0,0,1)]">${player.name}</div>
+                <div class="w-11 h-1 bg-black/90 mx-auto rounded-sm overflow-hidden">
+                  <div class="h-full bg-emerald-500" style="width:${hpPct}%"></div>
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        if (currentZone === 'plaza') {
+          ISLAND_NPCS.forEach((npc) => {
+            const pos = gridToWorld(npc.x, npc.y);
+            const scr = projectToScreen(pos.x, 2.35, pos.z, w, h);
+            if (scr) {
+              html += `
+                <div class="entity-tag" style="left:${scr.x}px; top:${scr.y}px;">
+                  <div class="text-[10px] font-bold text-sky-300 drop-shadow-[0_1px_2px_rgba(0,0,0,1)]">${npc.icon} ${npc.name}</div>
+                </div>
+              `;
+            }
+          });
+
+          const dPos = gridToWorld(trainingDummy.x, trainingDummy.y);
+          const dScr = projectToScreen(dPos.x, 2.25, dPos.z, w, h);
+          if (dScr) {
+            const dPct = Math.max(0, (trainingDummy.hp / trainingDummy.maxHp) * 100);
+            html += `
+              <div class="entity-tag" style="left:${dScr.x}px; top:${dScr.y}px;">
+                <div class="text-[10px] font-bold ${targetDummySelected ? 'text-rose-300' : 'text-amber-200'} drop-shadow-[0_1px_2px_rgba(0,0,0,1)]">${trainingDummy.name}</div>
+                <div class="w-10 h-1 bg-black/90 mx-auto rounded-sm overflow-hidden">
+                  <div class="h-full bg-rose-500" style="width:${dPct}%"></div>
+                </div>
+              </div>
+            `;
+          }
+
+          const pPos = gridToWorld(7, 1);
+          const pScr = projectToScreen(pPos.x, 3.0, pPos.z, w, h);
+          if (pScr) {
+            html += `
+              <div class="entity-tag" style="left:${pScr.x}px; top:${pScr.y}px;">
+                <div class="px-1.5 py-0.5 rounded bg-purple-950/90 border border-purple-400/60 text-[10px] font-bold text-purple-200">
+                  🌀 Portal: Ilha Selvagem
+                </div>
+              </div>
+            `;
+          }
+        } else {
+          wildMonsters.forEach((m) => {
+            if (!m.alive || !monsterMeshes[m.id]) return;
+            const entry = monsterMeshes[m.id];
+            const scr = projectToScreen(entry.visualX, m.isBoss ? 2.8 : 2.15, entry.visualZ, w, h);
+            if (scr) {
+              const hpPct = Math.max(0, (m.hp / m.maxHp) * 100);
+              const isSel = selectedMonsterId === m.id;
+              html += `
+                <div class="entity-tag" style="left:${scr.x}px; top:${scr.y}px;">
+                  <div class="text-[10px] font-bold ${isSel ? 'text-rose-300' : (m.isBoss ? 'text-amber-300' : 'text-zinc-100')} drop-shadow-[0_1px_2px_rgba(0,0,0,1)]">
+                    ${m.name} <span class="text-zinc-400">[${m.level}]</span>
+                  </div>
+                  <div class="w-11 h-1 bg-black/90 mx-auto rounded-sm overflow-hidden">
+                    <div class="h-full bg-rose-500" style="width:${hpPct}%"></div>
+                  </div>
+                </div>
+              `;
+            }
+          });
+
+          lootBags.forEach((bag) => {
+            const bPos = gridToWorld(bag.x, bag.y);
+            const scr = projectToScreen(bPos.x, 0.9, bPos.z, w, h);
+            if (scr) {
+              html += `
+                <div class="entity-tag" style="left:${scr.x}px; top:${scr.y}px;">
+                  <div class="text-[9px] font-bold text-yellow-300 drop-shadow-[0_1px_2px_rgba(0,0,0,1)]">💰 Loot</div>
+                </div>
+              `;
+            }
+          });
+
+          const rPos = gridToWorld(8, 15);
+          const rScr = projectToScreen(rPos.x, 3.0, rPos.z, w, h);
+          if (rScr) {
+            html += `
+              <div class="entity-tag" style="left:${rScr.x}px; top:${rScr.y}px;">
+                <div class="px-1.5 py-0.5 rounded bg-sky-950/90 border border-sky-400/60 text-[10px] font-bold text-sky-200">
+                  🏝️ Retornar à Praça
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        floatingLabels.forEach((f) => {
+          const scr = projectToScreen(f.wx, f.wy + (1 - f.life) * 1.1, f.wz, w, h);
+          if (scr) {
+            html += `<div class="float-dmg" style="left:${scr.x}px; top:${scr.y}px; color:${f.color}; opacity:${Math.min(1, f.life * 1.4)}">${f.text}</div>`;
+          }
+        });
+
+        overlay.innerHTML = html;
+      }
+
       function setupControls(container) {
         const dom = renderer.domElement;
 
@@ -1435,7 +1957,6 @@
             return;
           }
 
-          // Hover no piso 3D
           const rect = dom.getBoundingClientRect();
           if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
             if (hoverTileRing) hoverTileRing.visible = false;
@@ -1469,29 +1990,53 @@
           mouseVec.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
           raycaster.setFromCamera(mouseVec, camera);
 
-          // 1. Verifica clique direto em NPC
-          const npcObjects = npcGroups.map((n) => n.group);
-          const npcHits = raycaster.intersectObjects(npcObjects, true);
-          if (npcHits.length > 0) {
-            let obj = npcHits[0].object;
-            while (obj && !obj.userData.npcId) obj = obj.parent;
-            if (obj && obj.userData.npcId) {
-              const found = ISLAND_NPCS.find((n) => n.id === obj.userData.npcId);
-              if (found) handleNpcInteraction(found);
-              return;
+          if (currentZone === 'plaza') {
+            const npcObjects = npcGroups.map((n) => n.group);
+            const npcHits = raycaster.intersectObjects(npcObjects, true);
+            if (npcHits.length > 0) {
+              let obj = npcHits[0].object;
+              while (obj && !obj.userData.npcId) obj = obj.parent;
+              if (obj && obj.userData.npcId) {
+                const found = ISLAND_NPCS.find((n) => n.id === obj.userData.npcId);
+                if (found) handleNpcInteraction(found);
+                return;
+              }
+            }
+
+            if (dummyGroup) {
+              const dummyHits = raycaster.intersectObjects([dummyGroup], true);
+              if (dummyHits.length > 0) {
+                selectTrainingDummy();
+                return;
+              }
+            }
+          } else {
+            const mObjs = Object.values(monsterMeshes).map((o) => o.group);
+            const mHits = raycaster.intersectObjects(mObjs, true);
+            if (mHits.length > 0) {
+              let obj = mHits[0].object;
+              while (obj && !obj.userData.monsterId) obj = obj.parent;
+              if (obj && obj.userData.monsterId) {
+                selectMonsterTarget(obj.userData.monsterId);
+                return;
+              }
+            }
+
+            const lObjs = Object.values(lootMeshes);
+            const lHits = raycaster.intersectObjects(lObjs, true);
+            if (lHits.length > 0 && lHits[0].object.userData.lootId) {
+              const bag = lootBags.find((b) => b.id === lHits[0].object.userData.lootId);
+              if (bag) {
+                if (Math.max(Math.abs(bag.x - player.x), Math.abs(bag.y - player.y)) <= 1) {
+                  collectNearbyLoot();
+                } else {
+                  walkPath = [{ x: bag.x, y: bag.y }];
+                }
+                return;
+              }
             }
           }
 
-          // 2. Verifica clique direto no Boneco de Treino
-          if (dummyGroup) {
-            const dummyHits = raycaster.intersectObjects([dummyGroup], true);
-            if (dummyHits.length > 0) {
-              selectTrainingDummy();
-              return;
-            }
-          }
-
-          // 3. Clique em algum Tile da Ilha Flutuante
           const hits = raycaster.intersectObjects(tileMeshes);
           if (hits.length > 0) {
             const { gx, gy } = hits[0].object.userData;
@@ -1513,103 +2058,6 @@
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
-      }
-
-      function addFloatingTag(gx, gy, text, color) {
-        const wPos = gridToWorld(gx, gy);
-        floatingLabels.push({
-          wx: wPos.x,
-          wy: 2.35,
-          wz: wPos.z,
-          text,
-          color,
-          life: 1.0
-        });
-      }
-
-      function projectToScreen(wx, wy, wz, w, h) {
-        const v = new THREE.Vector3(wx, wy, wz);
-        v.project(camera);
-        if (v.z > 1) return null;
-        return {
-          x: (v.x * 0.5 + 0.5) * w,
-          y: (-v.y * 0.5 + 0.5) * h
-        };
-      }
-
-      function updateOverlays() {
-        const overlay = document.getElementById('labels-overlay');
-        if (!overlay || !renderer) return;
-        const w = renderer.domElement.clientWidth;
-        const h = renderer.domElement.clientHeight;
-        let html = '';
-
-        // Rótulo do Jogador
-        if (player && playerGroup) {
-          const pScr = projectToScreen(playerVisualPos.x, 2.35, playerVisualPos.z, w, h);
-          if (pScr) {
-            const hpPct = Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100));
-            html += `
-              <div class="entity-tag" style="left:${pScr.x}px; top:${pScr.y}px;">
-                <div class="text-[11px] font-bold text-emerald-300 drop-shadow-[0_1px_2px_rgba(0,0,0,1)]">${player.name}</div>
-                <div class="w-10 h-1.5 bg-black/90 border border-zinc-700 mx-auto rounded-sm overflow-hidden">
-                  <div class="h-full bg-emerald-500" style="width:${hpPct}%"></div>
-                </div>
-              </div>
-            `;
-          }
-        }
-
-        // Rótulos dos NPCs
-        ISLAND_NPCS.forEach((npc) => {
-          const pos = gridToWorld(npc.x, npc.y);
-          const scr = projectToScreen(pos.x, 2.35, pos.z, w, h);
-          if (scr) {
-            html += `
-              <div class="entity-tag" style="left:${scr.x}px; top:${scr.y}px;">
-                <div class="text-[10px] font-bold text-sky-300 drop-shadow-[0_1px_2px_rgba(0,0,0,1)]">${npc.icon} ${npc.name}</div>
-              </div>
-            `;
-          }
-        });
-
-        // Rótulo do Boneco de Treino
-        const dPos = gridToWorld(trainingDummy.x, trainingDummy.y);
-        const dScr = projectToScreen(dPos.x, 2.25, dPos.z, w, h);
-        if (dScr) {
-          const dPct = Math.max(0, (trainingDummy.hp / trainingDummy.maxHp) * 100);
-          html += `
-            <div class="entity-tag" style="left:${dScr.x}px; top:${dScr.y}px;">
-              <div class="text-[10px] font-bold ${targetDummySelected ? 'text-rose-300' : 'text-amber-200'} drop-shadow-[0_1px_2px_rgba(0,0,0,1)]">${trainingDummy.name}</div>
-              <div class="w-10 h-1 bg-black/90 mx-auto rounded-sm overflow-hidden">
-                <div class="h-full bg-rose-500" style="width:${dPct}%"></div>
-              </div>
-            </div>
-          `;
-        }
-
-        // Rótulo do Portal Norte
-        const pPos = gridToWorld(7, 1);
-        const pScr = projectToScreen(pPos.x, 3.0, pPos.z, w, h);
-        if (pScr) {
-          html += `
-            <div class="entity-tag" style="left:${pScr.x}px; top:${pScr.y}px;">
-              <div class="px-1.5 py-0.5 rounded bg-purple-950/85 border border-purple-400/50 text-[10px] font-bold text-purple-200">
-                🌀 Portal das Ilhas (Em Breve)
-              </div>
-            </div>
-          `;
-        }
-
-        // Números flutuantes de dano/cura
-        floatingLabels.forEach((f) => {
-          const scr = projectToScreen(f.wx, f.wy + (1 - f.life) * 1.1, f.wz, w, h);
-          if (scr) {
-            html += `<div class="float-dmg" style="left:${scr.x}px; top:${scr.y}px; color:${f.color}; opacity:${Math.min(1, f.life * 1.4)}">${f.text}</div>`;
-          }
-        });
-
-        overlay.innerHTML = html;
       }
 
       let lastTime = performance.now();
@@ -1638,7 +2086,7 @@
           cl.group.position.z = Math.sin(cl.angle) * cl.radius;
         });
 
-        // 3. Interpolação suave da caminhada do boneco 3D
+        // 3. Suavização do movimento e animações do Jogador 3D
         if (player && playerGroup) {
           const targetWorld = gridToWorld(player.x, player.y);
           const dx = targetWorld.x - playerVisualPos.x;
@@ -1646,54 +2094,100 @@
           const dist = Math.hypot(dx, dz);
 
           if (dist > 0.02) {
-            playerVisualPos.x += dx * Math.min(1, dt * 11);
-            playerVisualPos.z += dz * Math.min(1, dt * 11);
+            const step = Math.min(1, dt * 12);
+            playerVisualPos.x += dx * step;
+            playerVisualPos.z += dz * step;
             walkBobPhase += dt * 16;
-
-            const swing = Math.sin(walkBobPhase) * 0.45;
-            if (playerParts.leftLeg) playerParts.leftLeg.rotation.x = swing;
-            if (playerParts.rightLeg) playerParts.rightLeg.rotation.x = -swing;
-            playerGroup.position.y = Math.abs(Math.sin(walkBobPhase)) * 0.08;
+            if (playerParts.leftLeg && playerParts.rightLeg) {
+              playerParts.leftLeg.rotation.x = Math.sin(walkBobPhase) * 0.55;
+              playerParts.rightLeg.rotation.x = -Math.sin(walkBobPhase) * 0.55;
+            }
           } else {
             playerVisualPos.x = targetWorld.x;
             playerVisualPos.z = targetWorld.z;
-            if (playerParts.leftLeg) playerParts.leftLeg.rotation.x = 0;
-            if (playerParts.rightLeg) playerParts.rightLeg.rotation.x = 0;
-            playerGroup.position.y = 0;
+            if (playerParts.leftLeg && playerParts.rightLeg) {
+              playerParts.leftLeg.rotation.x *= 0.8;
+              playerParts.rightLeg.rotation.x *= 0.8;
+            }
           }
 
-          playerGroup.position.x = playerVisualPos.x;
-          playerGroup.position.z = playerVisualPos.z;
+          playerGroup.position.set(playerVisualPos.x, 0, playerVisualPos.z);
           playerGroup.rotation.y = player.facingAngle;
 
-          // Animação de golpe da arma
-          if (attackAnimTimer > 0 && playerParts.rightArm) {
+          if (attackAnimTimer > 0) {
             attackAnimTimer = Math.max(0, attackAnimTimer - dt);
-            playerParts.rightArm.rotation.x = -Math.sin((attackAnimTimer / 0.28) * Math.PI) * 1.4;
+            if (playerParts.rightArm) {
+              playerParts.rightArm.rotation.x = -Math.sin((attackAnimTimer / 0.28) * Math.PI) * 1.35;
+            }
           } else if (playerParts.rightArm) {
             playerParts.rightArm.rotation.x = 0;
           }
 
-          // Câmera orbital seguindo suavemente o jogador
-          const cx = playerVisualPos.x + Math.sin(cameraYaw) * Math.cos(cameraPitch) * cameraDist;
-          const cy = Math.sin(cameraPitch) * cameraDist;
-          const cz = playerVisualPos.z + Math.cos(cameraYaw) * Math.cos(cameraPitch) * cameraDist;
-          camera.position.set(cx, cy, cz);
-          camera.lookAt(playerVisualPos.x, 0.85, playerVisualPos.z);
+          // Câmera orbital acompanhando o jogador
+          const horizDist = Math.cos(cameraPitch) * cameraDist;
+          const camY = Math.sin(cameraPitch) * cameraDist;
+          camera.position.set(
+            playerVisualPos.x + Math.sin(cameraYaw) * horizDist,
+            camY,
+            playerVisualPos.z + Math.cos(cameraYaw) * horizDist
+          );
+          camera.lookAt(playerVisualPos.x, 0.9, playerVisualPos.z);
         }
 
-        // 4. Anel de alvo & tremor do Boneco de Treino
-        if (targetRing && dummyGroup) {
-          targetRing.visible = targetDummySelected;
-          targetRing.position.x = dummyGroup.position.x;
-          targetRing.position.z = dummyGroup.position.z;
-          if (trainingDummy.hitAnim > 0) {
-            trainingDummy.hitAnim = Math.max(0, trainingDummy.hitAnim - dt);
-            dummyGroup.rotation.z = Math.sin(trainingDummy.hitAnim * 45) * 0.22;
+        // 4. Anel de alvo & movimentação suave dos monstros / boneco
+        if (targetRing) {
+          if (currentZone === 'plaza' && dummyGroup) {
+            targetRing.visible = targetDummySelected;
+            targetRing.position.x = dummyGroup.position.x;
+            targetRing.position.z = dummyGroup.position.z;
+            if (trainingDummy.hitAnim > 0) {
+              trainingDummy.hitAnim = Math.max(0, trainingDummy.hitAnim - dt);
+              dummyGroup.rotation.z = Math.sin(trainingDummy.hitAnim * 45) * 0.22;
+            } else {
+              dummyGroup.rotation.z = 0;
+            }
+          } else if (currentZone === 'wild_island') {
+            let showRing = false;
+            wildMonsters.forEach((m) => {
+              if (!m.alive || !monsterMeshes[m.id]) return;
+              const entry = monsterMeshes[m.id];
+              const tPos = gridToWorld(m.x, m.y);
+              entry.visualX += (tPos.x - entry.visualX) * Math.min(1, dt * 10);
+              entry.visualZ += (tPos.z - entry.visualZ) * Math.min(1, dt * 10);
+              entry.group.position.set(entry.visualX, 0, entry.visualZ);
+              entry.group.rotation.y = m.facingAngle;
+
+              if (m.hitAnim > 0) {
+                m.hitAnim = Math.max(0, m.hitAnim - dt);
+                entry.group.rotation.z = Math.sin(m.hitAnim * 45) * 0.2;
+              } else {
+                entry.group.rotation.z = 0;
+              }
+
+              if (selectedMonsterId === m.id) {
+                showRing = true;
+                targetRing.position.x = entry.visualX;
+                targetRing.position.z = entry.visualZ;
+              }
+            });
+            targetRing.visible = showRing;
           } else {
-            dummyGroup.rotation.z = 0;
+            targetRing.visible = false;
           }
         }
+
+        // 4b. Rotação das Loot Bags & movimento de Projéteis 3D
+        Object.values(lootMeshes).forEach((mesh) => {
+          mesh.rotation.y += dt * 2.2;
+        });
+        projectiles3D.forEach((p) => {
+          p.t += dt * 5.2;
+          const k = Math.min(1, p.t);
+          p.mesh.position.x = p.sx + (p.ex - p.sx) * k;
+          p.mesh.position.z = p.sz + (p.ez - p.sz) * k;
+          if (k >= 1) scene.remove(p.mesh);
+        });
+        projectiles3D = projectiles3D.filter((p) => p.t < 1);
 
         // 5. Textos flutuantes
         floatingLabels.forEach((f) => { f.life -= dt * 1.05; });
@@ -1706,6 +2200,10 @@
       return {
         get ready() { return ready; },
         init,
+        rebuildZoneEnvironment,
+        syncMonsterMeshes,
+        syncLootMeshes,
+        spawnProjectile,
         rebuildPlayerMesh,
         snapPlayerPosition,
         triggerAttackSwing,
@@ -1722,11 +2220,12 @@
 
     /**
      * =========================================================================
-     * 5. MOVIMENTAÇÃO, INTERAÇÃO COM NPCS & TREINO NA ILHA FLUTUANTE
+     * 5. MOVIMENTAÇÃO, INTERAÇÃO COM NPCS & COMBATE NAS ILHAS FLUTUANTES
      * =========================================================================
      */
     let moveCooldown = 0;
     let playerAtkCd = 0;
+    let saveTickCounter = 0;
 
     function tryMovePlayer(dx, dy) {
       if (!player || moveCooldown > 0) return false;
@@ -1735,23 +2234,30 @@
       const nx = player.x + dx;
       const ny = player.y + dy;
 
-      // Interação ao encostar em NPC
-      const npc = ISLAND_NPCS.find((n) => n.x === nx && n.y === ny);
-      if (npc) {
-        openNpcTrade(npc);
-        return false;
-      }
+      if (currentZone === 'plaza') {
+        const npc = ISLAND_NPCS.find((n) => n.x === nx && n.y === ny);
+        if (npc) { openNpcTrade(npc); return false; }
 
-      // Interação ao encostar no Portal Norte
-      if (nx === 7 && ny === 1) {
-        appendLog('🌀 Portal Dimensional: Em breve conectará a Ilha Flutuante às ilhas de caça!', 'text-purple-300');
-        return false;
-      }
+        if (nx === 7 && ny === 1) {
+          travelToZone('wild_island');
+          return false;
+        }
 
-      // Seleciona Boneco de Treino ao encostar nele
-      if (nx === trainingDummy.x && ny === trainingDummy.y) {
-        selectTrainingDummy();
-        return false;
+        if (nx === trainingDummy.x && ny === trainingDummy.y) {
+          selectTrainingDummy();
+          return false;
+        }
+      } else {
+        if (nx === 8 && ny === 15) {
+          travelToZone('plaza');
+          return false;
+        }
+
+        const mon = wildMonsters.find((m) => m.alive && m.x === nx && m.y === ny);
+        if (mon) {
+          selectMonsterTarget(mon.id);
+          return false;
+        }
       }
 
       if (!isTileWalkable(nx, ny)) return false;
@@ -1759,14 +2265,23 @@
       player.x = nx;
       player.y = ny;
       moveCooldown = player.hasteTimer > 0 ? 0.12 : 0.18;
+
+      if (currentZone === 'wild_island' && lootBags.some((b) => b.x === nx && b.y === ny)) {
+        collectNearbyLoot();
+      }
+
       updateSideUi();
       return true;
     }
 
     function handleTileClick(gx, gy) {
       if (!player) return;
-      if (gx === 7 && gy === 1) {
-        appendLog('🌀 Portal Dimensional: Aguardando abertura das primeiras masmorras 3D!', 'text-purple-300');
+      if (currentZone === 'plaza' && gx === 7 && gy === 1) {
+        travelToZone('wild_island');
+        return;
+      }
+      if (currentZone === 'wild_island' && gx === 8 && gy === 15) {
+        travelToZone('plaza');
         return;
       }
       if (isTileWalkable(gx, gy)) {
@@ -1775,45 +2290,166 @@
     }
 
     function handleNpcInteraction(npc) {
-      if (!player) return;
-      const dist = Math.hypot(npc.x - player.x, npc.y - player.y);
-      if (dist <= 3.2) {
+      if (!player || !npc) return;
+      const dist = Math.max(Math.abs(npc.x - player.x), Math.abs(npc.y - player.y));
+      if (dist <= 2) {
         openNpcTrade(npc);
       } else {
-        // Caminha para um piso adjacente ao NPC
-        const adj = [
-          { x: npc.x, y: npc.y + 1 },
-          { x: npc.x + 1, y: npc.y },
-          { x: npc.x - 1, y: npc.y },
-          { x: npc.x, y: npc.y - 1 }
-        ].find((p) => isTileWalkable(p.x, p.y));
-        if (adj) walkPath = [adj];
+        walkPath = [{ x: npc.x, y: npc.y }];
+        appendLog(`Caminhando até ${npc.name}...`, 'text-zinc-400');
       }
     }
 
     function selectTrainingDummy() {
+      if (!player || currentZone !== 'plaza') return;
       targetDummySelected = true;
-      appendLog('🎯 Alvo travado: Boneco de Treino da Praça.', 'text-rose-300');
+      selectedMonsterId = null;
+      const dist = Math.max(Math.abs(trainingDummy.x - player.x), Math.abs(trainingDummy.y - player.y));
+      const maxRange = player.vocation === 'Knight' ? 1 : 4;
+      if (dist > maxRange) {
+        walkPath = [{ x: trainingDummy.x - 1, y: trainingDummy.y }];
+      }
+      appendLog('🎯 Alvo travado: Boneco de Treino', 'text-amber-300');
+      updateSideUi();
+    }
+
+    function travelToZone(zoneId) {
+      if (!player) return;
+      currentZone = zoneId;
+      walkPath = [];
+      targetDummySelected = false;
+      selectedMonsterId = null;
+
+      if (zoneId === 'wild_island') {
+        if (wildMonsters.length === 0) initWildMonsters();
+        player.x = 8;
+        player.y = 14;
+        Sfx.play('spell');
+        appendLog('🌀 Você atravessou o Portal Dimensional e chegou à Ilha Selvagem (Nv. 1-8)!', 'text-purple-300');
+      } else {
+        player.x = 7;
+        player.y = 2;
+        Sfx.play('spell');
+        appendLog('🏝️ Você retornou à Praça Central da Ilha Flutuante (Zona Segura).', 'text-sky-300');
+      }
+
+      if (World3D.ready) {
+        World3D.rebuildZoneEnvironment(zoneId);
+        World3D.snapPlayerPosition(player.x, player.y);
+      }
+      updateZoneBanner();
+      updateSideUi();
+    }
+
+    function toggleIslandTravel() {
+      travelToZone(currentZone === 'plaza' ? 'wild_island' : 'plaza');
+    }
+
+    function updateZoneBanner() {
+      const badge = document.getElementById('top-zone-badge');
+      const hudArea = document.getElementById('hud-area-name');
+      const btnTravel = document.getElementById('btn-travel-island');
+      const tabLabel = document.getElementById('rtab-battle-label');
+
+      if (currentZone === 'plaza') {
+        if (badge) {
+          badge.className = 'ml-2 px-2 py-0.5 rounded bg-sky-950 border border-sky-500/50 text-sky-200 text-[10px] font-bold';
+          badge.textContent = '🏝️ Ilha Flutuante • Praça Central (Zona Segura)';
+        }
+        if (hudArea) {
+          hudArea.className = 'text-sky-300 font-bold';
+          hudArea.textContent = 'Praça da Ilha Flutuante';
+        }
+        if (btnTravel) btnTravel.textContent = '🌀 Ilha Selvagem';
+        if (tabLabel) tabLabel.textContent = '🏝️ Praça';
+      } else {
+        if (badge) {
+          badge.className = 'ml-2 px-2 py-0.5 rounded bg-rose-950 border border-rose-500/50 text-rose-200 text-[10px] font-bold';
+          badge.textContent = '⚔️ Ilha Selvagem • Área de Caça (Nv. 1-8)';
+        }
+        if (hudArea) {
+          hudArea.className = 'text-rose-300 font-bold';
+          hudArea.textContent = 'Ilha Selvagem (Monstros 3D)';
+        }
+        if (btnTravel) btnTravel.textContent = '🏝️ Voltar à Praça';
+        if (tabLabel) tabLabel.textContent = '⚔️ Battle List';
+      }
+    }
+
+    function selectMonsterTarget(monsterId) {
+      const mon = wildMonsters.find((m) => m.id === monsterId && m.alive);
+      if (!mon) return;
+      selectedMonsterId = mon.id;
+      targetDummySelected = false;
+      appendLog(`🎯 Alvo travado: ${mon.name} (Nível ${mon.level})`, 'text-rose-300');
       updateSideUi();
     }
 
     function interactNearest() {
       if (!player) return;
-      const nearNpc = ISLAND_NPCS.find((n) => Math.hypot(n.x - player.x, n.y - player.y) <= 3.2);
-      if (nearNpc) openNpcTrade(nearNpc);
-      else selectTrainingDummy();
+      if (currentZone === 'plaza') {
+        const nearNpc = ISLAND_NPCS.find((n) => Math.hypot(n.x - player.x, n.y - player.y) <= 3.2);
+        if (nearNpc) openNpcTrade(nearNpc);
+        else selectTrainingDummy();
+      } else {
+        collectNearbyLoot();
+      }
     }
 
     function teleportCenter() {
       if (!player) return;
+      if (currentZone !== 'plaza') {
+        currentZone = 'plaza';
+        if (World3D.ready) World3D.rebuildZoneEnvironment('plaza');
+        updateZoneBanner();
+      }
       player.x = ISLAND_CENTER.x;
       player.y = ISLAND_CENTER.y + 1;
       walkPath = [];
       targetDummySelected = false;
+      selectedMonsterId = null;
       World3D.snapPlayerPosition(player.x, player.y);
       Sfx.play('spell');
       appendLog('Você retornou ao Cristal Central da Ilha Flutuante.', 'text-sky-300');
       updateSideUi();
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      if (!player) return;
+      const inp = document.getElementById('chat-input');
+      const raw = inp.value.trim();
+      inp.value = '';
+      if (!raw) return;
+
+      const cmd = raw.toLowerCase();
+      if (cmd === 'exura') {
+        castSpell('exura');
+      } else if (cmd === 'exori') {
+        castSpell('exori');
+      } else if (cmd === 'utani' || cmd === 'utani hur') {
+        castSpell('utani');
+      } else if (cmd === 'hi' || cmd === 'hello' || cmd === 'oi' || cmd === 'ola' || cmd === 'olá') {
+        appendLog(`${player.name}: ${raw}`, 'text-amber-200');
+        const nearNpc = currentZone === 'plaza'
+          ? ISLAND_NPCS.find((n) => Math.hypot(n.x - player.x, n.y - player.y) <= 4.2)
+          : null;
+        if (nearNpc) {
+          appendLog(`${nearNpc.name}: ${nearNpc.greet} Diga "trade" para negociar.`, 'text-sky-300');
+        }
+      } else if (cmd === 'trade' || cmd === 'offer' || cmd === 'comprar') {
+        appendLog(`${player.name}: ${raw}`, 'text-amber-200');
+        const nearNpc = currentZone === 'plaza'
+          ? ISLAND_NPCS.find((n) => Math.hypot(n.x - player.x, n.y - player.y) <= 4.2)
+          : null;
+        if (nearNpc) {
+          openNpcTrade(nearNpc);
+        } else {
+          appendLog('Aproxime-se de um NPC na Praça Central para negociar.', 'text-zinc-500');
+        }
+      } else {
+        appendLog(`${player.name}: ${raw}`, 'text-zinc-200');
+      }
     }
 
     // Comércio com NPC
@@ -1903,10 +2539,19 @@
         player.foodTimer = 30;
         appendLog('Você comeu Carne Assada e está regenerando forças.', 'text-amber-200');
       } else if (id === 'sdRune') {
-        if (!targetDummySelected) return appendLog('Selecione o Boneco de Treino primeiro!', 'text-rose-300');
-        const dmg = Math.floor(65 + player.skills.magic.level * 12);
-        hitTrainingDummy(dmg, '#c084fc');
-        appendLog(`Sudden Death causou ${dmg} no Boneco de Treino!`, 'text-purple-300');
+        const dmg = Math.floor(68 + player.skills.magic.level * 13);
+        if (currentZone === 'wild_island' && selectedMonsterId) {
+          const mon = wildMonsters.find((m) => m.id === selectedMonsterId && m.alive);
+          if (!mon) return appendLog('Selecione um monstro primeiro!', 'text-rose-300');
+          World3D.spawnProjectile(player.x, player.y, mon.x, mon.y, 0xc084fc);
+          damageMonster(mon, dmg, '#c084fc');
+          appendLog(`Sudden Death causou ${dmg} em ${mon.name}!`, 'text-purple-300');
+        } else if (currentZone === 'plaza' && targetDummySelected) {
+          hitTrainingDummy(dmg, '#c084fc');
+          appendLog(`Sudden Death causou ${dmg} no Boneco de Treino!`, 'text-purple-300');
+        } else {
+          return appendLog('Trave um alvo antes de usar a runa!', 'text-rose-300');
+        }
       }
 
       Sfx.play('spell');
@@ -1944,9 +2589,17 @@
         Sfx.play('spell');
         World3D.triggerAttackSwing();
         appendLog(`${player.name}: Exori!`, 'text-rose-300');
-        if (Math.abs(trainingDummy.x - player.x) <= 2 && Math.abs(trainingDummy.y - player.y) <= 2) {
-          const dmg = Math.floor(25 + player.skills.primary.level * 2.2 + player.skills.magic.level * 5);
-          hitTrainingDummy(dmg, '#fb7185');
+        const dmg = Math.floor(26 + player.skills.primary.level * 2.2 + player.skills.magic.level * 5);
+        if (currentZone === 'plaza') {
+          if (Math.abs(trainingDummy.x - player.x) <= 2 && Math.abs(trainingDummy.y - player.y) <= 2) {
+            hitTrainingDummy(dmg, '#fb7185');
+          }
+        } else {
+          wildMonsters.forEach((m) => {
+            if (m.alive && Math.abs(m.x - player.x) <= 2 && Math.abs(m.y - player.y) <= 2) {
+              damageMonster(m, dmg, '#fb7185');
+            }
+          });
         }
       } else if (spellKey === 'utani') {
         if (player.mp < 25) return appendLog('Mana insuficiente (25 MP).', 'text-zinc-500');
@@ -1972,39 +2625,106 @@
       }
     }
 
-    function cancelTarget() {
-      targetDummySelected = false;
-      updateSideUi();
+    function gainPlayerXp(amount) {
+      if (!player) return;
+      player.xp += amount;
+      World3D.addFloatingTag(player.x, player.y, `+${amount} XP`, '#facc15');
+      let xpNeed = Math.floor(50 * Math.pow(player.level, 1.45));
+      while (player.xp >= xpNeed) {
+        player.xp -= xpNeed;
+        player.level += 1;
+        player.maxHp += player.vocation === 'Knight' ? 22 : 14;
+        player.maxMp += (player.vocation === 'Sorcerer' || player.vocation === 'Druid') ? 22 : 10;
+        player.hp = player.maxHp;
+        player.mp = player.maxMp;
+        Sfx.play('lvl');
+        World3D.addFloatingTag(player.x, player.y, `LEVEL ${player.level}!`, '#fde047');
+        appendLog(`🌟 PARABÉNS! Você alcançou o Nível ${player.level}!`, 'text-amber-300');
+        xpNeed = Math.floor(50 * Math.pow(player.level, 1.45));
+      }
     }
 
-    function handleChatSubmit(e) {
-      e.preventDefault();
-      const inp = document.getElementById('chat-input');
-      const raw = inp.value.trim();
-      if (!raw || !player) return;
-      inp.value = '';
-      const lower = raw.toLowerCase();
+    function damageMonster(mon, dmg, color = '#f87171') {
+      if (!mon || !mon.alive) return;
+      mon.hp -= dmg;
+      mon.hitAnim = 0.32;
+      World3D.addFloatingTag(mon.x, mon.y, `-${dmg}`, color);
 
-      appendLog(`${player.name}: ${raw}`, 'text-amber-200');
+      if (mon.hp <= 0) {
+        mon.hp = 0;
+        mon.alive = false;
+        mon.respawnTimer = mon.isBoss ? 25 : 14;
+        if (selectedMonsterId === mon.id) selectedMonsterId = null;
 
-      if (lower === 'hi' || lower === 'hello' || lower === 'oi' || lower === 'trade') {
-        const nearNpc = ISLAND_NPCS.find((n) => Math.hypot(n.x - player.x, n.y - player.y) <= 3.5);
-        if (nearNpc) openNpcTrade(nearNpc);
-        else appendLog('Aproxime-se de um vendedor na Praça para conversar!', 'text-zinc-400');
+        appendLog(`⚔️ Você derrotou ${mon.name} (+${mon.xp} XP)!`, 'text-emerald-300');
+        gainPlayerXp(mon.xp);
+
+        const goldDrop = Math.floor(mon.goldRange[0] + Math.random() * (mon.goldRange[1] - mon.goldRange[0] + 1));
+        const drops = [];
+        mon.lootTable.forEach((lt) => {
+          if (Math.random() <= lt.chance) drops.push(Object.assign({}, lt));
+        });
+        lootBags.push({
+          id: 'loot_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          x: mon.x,
+          y: mon.y,
+          gold: goldDrop,
+          items: drops
+        });
+        appendLog(`💰 Loot deixado por ${mon.name}: ${goldDrop} gp${drops.length ? ' + ' + drops.map((d) => d.name).join(', ') : ''}.`, 'text-amber-200');
+
+        World3D.syncMonsterMeshes();
+        World3D.syncLootMeshes();
+      }
+    }
+
+    function collectNearbyLoot() {
+      if (!player || currentZone !== 'wild_island') return;
+      const nearby = lootBags.filter((b) => Math.max(Math.abs(b.x - player.x), Math.abs(b.y - player.y)) <= 1);
+      if (nearby.length === 0) {
+        appendLog('Nenhuma sacola de loot ao seu alcance (aproxime-se ou clique nela).', 'text-zinc-500');
         return;
       }
 
-      if (lower === 'exura') return castSpell('exura');
-      if (lower === 'exori') return castSpell('exori');
-      if (lower === 'utani hur') return castSpell('utani');
+      nearby.forEach((bag) => {
+        player.gold += bag.gold;
+        bag.items.forEach((it) => {
+          if (it.isEquip) {
+            const cur = player.equipment[it.slot];
+            if (!cur || it.power > cur.power) {
+              player.equipment[it.slot] = { name: it.name, power: it.power };
+              appendLog(`✨ Novo equipamento equipado do saque: ${it.name}!`, 'text-amber-300');
+            } else {
+              player.gold += 35;
+              appendLog(`Você converteu ${it.name} repetido em +35 gp.`, 'text-zinc-300');
+            }
+          } else {
+            addToBag(it.id, it.name, 1);
+          }
+        });
+        World3D.addFloatingTag(bag.x, bag.y, `+${bag.gold} gp`, '#fde047');
+        lootBags = lootBags.filter((b) => b.id !== bag.id);
+      });
+
+      Sfx.play('coin');
+      World3D.syncLootMeshes();
+      updateSideUi();
     }
 
-    /**
-     * =========================================================================
-     * 6. LOOP DE SIMULAÇÃO (TICK 100ms) & RADAR DA ILHA
-     * =========================================================================
-     */
-    let saveTickCounter = 0;
+    function handlePlayerDefeat() {
+      const lostGold = Math.floor(player.gold * 0.1);
+      player.gold = Math.max(0, player.gold - lostGold);
+      player.hp = player.maxHp;
+      player.mp = player.maxMp;
+      appendLog(`💀 Você caiu na Ilha Selvagem e foi resgatado ao Cristal Central (-${lostGold} gp).`, 'text-rose-400');
+      teleportCenter();
+    }
+
+    function cancelTarget() {
+      targetDummySelected = false;
+      selectedMonsterId = null;
+      updateSideUi();
+    }
 
     function gameLoopTick() {
       if (!player) return;
@@ -2013,11 +2733,17 @@
       if (moveCooldown > 0) moveCooldown = Math.max(0, moveCooldown - dt);
       if (playerAtkCd > 0) playerAtkCd = Math.max(0, playerAtkCd - dt);
       if (player.hasteTimer > 0) player.hasteTimer = Math.max(0, player.hasteTimer - dt);
-      if (player.foodTimer > 0) player.foodTimer = Math.max(0, player.foodTimer - dt);
 
-      // Regeneração natural do Santuário da Ilha Flutuante
-      player.hp = Math.min(player.maxHp, player.hp + 5.5 * dt);
-      player.mp = Math.min(player.maxMp, player.mp + 6.5 * dt);
+      if (player.foodTimer > 0) {
+        player.foodTimer = Math.max(0, player.foodTimer - dt);
+        player.hp = Math.min(player.maxHp, player.hp + 7 * dt);
+        player.mp = Math.min(player.maxMp, player.mp + 7 * dt);
+      }
+
+      // Regeneração natural (mais forte na Zona Segura da Praça)
+      const regenMult = currentZone === 'plaza' ? 1.0 : 0.35;
+      player.hp = Math.min(player.maxHp, player.hp + 5.5 * regenMult * dt);
+      player.mp = Math.min(player.maxMp, player.mp + 6.5 * regenMult * dt);
 
       // Seguir caminho clicado
       if (walkPath.length > 0 && moveCooldown <= 0) {
@@ -2033,8 +2759,8 @@
         }
       }
 
-      // Ataque automático no Boneco de Treino se selecionado
-      if (targetDummySelected) {
+      // Combate na Praça (Boneco de Treino) ou na Ilha Selvagem (Monstros 3D)
+      if (currentZone === 'plaza' && targetDummySelected) {
         const dist = Math.max(Math.abs(trainingDummy.x - player.x), Math.abs(trainingDummy.y - player.y));
         const maxRange = player.vocation === 'Knight' ? 1 : 4;
         if (dist <= maxRange && playerAtkCd <= 0) {
@@ -2054,6 +2780,95 @@
             14
           );
         }
+      } else if (currentZone === 'wild_island') {
+        // 1. Ataque do Jogador no Monstro Alvo
+        if (selectedMonsterId) {
+          const mon = wildMonsters.find((m) => m.id === selectedMonsterId && m.alive);
+          if (!mon) {
+            selectedMonsterId = null;
+          } else {
+            const dist = Math.max(Math.abs(mon.x - player.x), Math.abs(mon.y - player.y));
+            const maxRange = player.vocation === 'Knight' ? 1 : 4;
+            if (dist <= maxRange) {
+              if (playerAtkCd <= 0) {
+                playerAtkCd = 1.05;
+                player.facingAngle = Math.atan2(mon.x - player.x, mon.y - player.y);
+                const wPow = player.equipment.weapon ? player.equipment.weapon.power : 10;
+                const skillFactor = (player.vocation === 'Sorcerer' || player.vocation === 'Druid')
+                  ? player.skills.magic.level * 2.5
+                  : player.skills.primary.level * 1.5;
+                const rawDmg = (wPow + skillFactor + player.level * 1.6) * (0.82 + Math.random() * 0.4);
+                const finalDmg = Math.max(2, Math.floor(rawDmg - mon.def * 0.45));
+
+                Sfx.play('hit');
+                World3D.triggerAttackSwing();
+                if (player.vocation === 'Paladin') World3D.spawnProjectile(player.x, player.y, mon.x, mon.y, 0xfacc15);
+                else if (player.vocation === 'Sorcerer') World3D.spawnProjectile(player.x, player.y, mon.x, mon.y, 0xf43f5e);
+                else if (player.vocation === 'Druid') World3D.spawnProjectile(player.x, player.y, mon.x, mon.y, 0x38bdf8);
+
+                damageMonster(mon, finalDmg, '#f87171');
+                trainSkill(
+                  (player.vocation === 'Sorcerer' || player.vocation === 'Druid') ? player.skills.magic : player.skills.primary,
+                  15
+                );
+              }
+            } else if (walkPath.length === 0 && moveCooldown <= 0) {
+              const stepX = player.x + Math.sign(mon.x - player.x);
+              const stepY = player.y + Math.sign(mon.y - player.y);
+              if (isTileWalkable(stepX, stepY)) tryMovePlayer(Math.sign(mon.x - player.x), Math.sign(mon.y - player.y));
+              else if (isTileWalkable(stepX, player.y)) tryMovePlayer(Math.sign(mon.x - player.x), 0);
+              else if (isTileWalkable(player.x, stepY)) tryMovePlayer(0, Math.sign(mon.y - player.y));
+            }
+          }
+        }
+
+        // 2. IA & Respawn dos Monstros da Ilha Selvagem
+        let respawnedAny = false;
+        wildMonsters.forEach((m) => {
+          if (!m.alive) {
+            m.respawnTimer -= dt;
+            if (m.respawnTimer <= 0) {
+              m.alive = true;
+              m.hp = m.maxHp;
+              m.x = m.homeX;
+              m.y = m.homeY;
+              respawnedAny = true;
+            }
+            return;
+          }
+
+          if (m.moveCd > 0) m.moveCd = Math.max(0, m.moveCd - dt);
+          if (m.atkCd > 0) m.atkCd = Math.max(0, m.atkCd - dt);
+
+          const distToPlayer = Math.max(Math.abs(player.x - m.x), Math.abs(player.y - m.y));
+          if (distToPlayer <= 4) {
+            m.facingAngle = Math.atan2(player.x - m.x, player.y - m.y);
+            if (distToPlayer <= 1) {
+              if (m.atkCd <= 0) {
+                m.atkCd = 1.55;
+                const armorDef = (player.equipment.helm?.power || 0) + (player.equipment.armor?.power || 0) + (player.equipment.shield?.power || 0);
+                const mit = armorDef * 0.45 + player.skills.shield.level * 0.35;
+                const taken = Math.max(1, Math.floor(m.atk * (0.75 + Math.random() * 0.45) - mit));
+                player.hp = Math.max(0, player.hp - taken);
+                trainSkill(player.skills.shield, 12);
+                World3D.addFloatingTag(player.x, player.y, `-${taken}`, '#fb7185');
+                if (player.hp <= 0) handlePlayerDefeat();
+              }
+            } else if (m.moveCd <= 0) {
+              m.moveCd = m.kind === 'wolf' ? 0.55 : 0.85;
+              const mx = Math.sign(player.x - m.x);
+              const my = Math.sign(player.y - m.y);
+              if (isTileWalkable(m.x + mx, m.y + my, m.id) && !(m.x + mx === player.x && m.y + my === player.y)) {
+                m.x += mx; m.y += my;
+              } else if (mx !== 0 && isTileWalkable(m.x + mx, m.y, m.id) && !(m.x + mx === player.x && m.y === player.y)) {
+                m.x += mx;
+              } else if (my !== 0 && isTileWalkable(m.x, m.y + my, m.id) && !(m.x === player.x && m.y + my === player.y)) {
+                m.y += my;
+              }
+            }
+          }
+        });
+        if (respawnedAny) World3D.syncMonsterMeshes();
       }
 
       updateSideUi();
@@ -2072,35 +2887,44 @@
       const ctx = mini.getContext('2d');
       const W = mini.width;
       const H = mini.height;
+      const size = getZoneSize();
+      const grid = getZoneGrid();
 
-      // Céu ao redor da Ilha Flutuante
       ctx.fillStyle = '#0c192c';
       ctx.fillRect(0, 0, W, H);
 
-      const pad = 12;
-      const cell = (W - pad * 2) / ISLAND_SIZE;
+      const pad = 10;
+      const cell = (W - pad * 2) / size;
 
-      for (let y = 0; y < ISLAND_SIZE; y++) {
-        for (let x = 0; x < ISLAND_SIZE; x++) {
-          const code = islandGrid[y][x];
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const code = grid[y][x];
           if (code === 0) ctx.fillStyle = '#15803d';
-          else if (code === 1) ctx.fillStyle = '#64748b';
-          else if (code === 2) ctx.fillStyle = '#38bdf8';
+          else if (code === 1) ctx.fillStyle = currentZone === 'plaza' ? '#64748b' : '#854d0e';
+          else if (code === 2) ctx.fillStyle = currentZone === 'plaza' ? '#38bdf8' : '#52525b';
           else if (code === 3) ctx.fillStyle = '#92400e';
           else ctx.fillStyle = '#a855f7';
           ctx.fillRect(pad + x * cell, pad + y * cell, Math.ceil(cell), Math.ceil(cell));
         }
       }
 
-      // NPCs (pontos amarelos)
-      ctx.fillStyle = '#facc15';
-      ISLAND_NPCS.forEach((n) => {
-        ctx.fillRect(pad + n.x * cell, pad + n.y * cell, Math.ceil(cell), Math.ceil(cell));
-      });
-
-      // Boneco de treino (ponto vermelho)
-      ctx.fillStyle = '#ef4444';
-      ctx.fillRect(pad + trainingDummy.x * cell, pad + trainingDummy.y * cell, Math.ceil(cell), Math.ceil(cell));
+      if (currentZone === 'plaza') {
+        ctx.fillStyle = '#facc15';
+        ISLAND_NPCS.forEach((n) => {
+          ctx.fillRect(pad + n.x * cell, pad + n.y * cell, Math.ceil(cell), Math.ceil(cell));
+        });
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(pad + trainingDummy.x * cell, pad + trainingDummy.y * cell, Math.ceil(cell), Math.ceil(cell));
+      } else {
+        ctx.fillStyle = '#ef4444';
+        wildMonsters.forEach((m) => {
+          if (m.alive) ctx.fillRect(pad + m.x * cell, pad + m.y * cell, Math.ceil(cell), Math.ceil(cell));
+        });
+        ctx.fillStyle = '#facc15';
+        lootBags.forEach((b) => {
+          ctx.fillRect(pad + b.x * cell, pad + b.y * cell, Math.ceil(cell), Math.ceil(cell));
+        });
+      }
 
       // Jogador (ponto branco)
       ctx.fillStyle = '#ffffff';
@@ -2141,53 +2965,86 @@
 
       document.getElementById('hk-hp-pot').textContent = player.bag.find((b) => b.id === 'hpPot')?.count || 0;
       document.getElementById('hk-mp-pot').textContent = player.bag.find((b) => b.id === 'mpPot')?.count || 0;
+      const lootEl = document.getElementById('hk-loot-count');
+      if (lootEl) lootEl.textContent = currentZone === 'wild_island' ? lootBags.length : 0;
 
       // Equipamentos
-      document.getElementById('eq-slot-helm').innerHTML = `<div class="text-sm">🪖</div><div class="text-[10px] font-bold text-zinc-300 truncate">${player.equipment.helm.name}</div><div class="text-[9px] text-zinc-500">Def +${player.equipment.helm.power}</div>`;
-      document.getElementById('eq-slot-weapon').innerHTML = `<div class="text-sm">⚔️</div><div class="text-[10px] font-bold text-amber-200 truncate">${player.equipment.weapon.name}</div><div class="text-[9px] text-zinc-500">Atk ${player.equipment.weapon.power}</div>`;
-      document.getElementById('eq-slot-armor').innerHTML = `<div class="text-sm">🦺</div><div class="text-[10px] font-bold text-zinc-300 truncate">${player.equipment.armor.name}</div><div class="text-[9px] text-zinc-500">Def +${player.equipment.armor.power}</div>`;
-      document.getElementById('eq-slot-shield').innerHTML = `<div class="text-sm">🛡️</div><div class="text-[10px] font-bold text-sky-200 truncate">${player.equipment.shield.name}</div><div class="text-[9px] text-zinc-500">Def +${player.equipment.shield.power}</div>`;
+      const eq = player.equipment;
+      document.getElementById('eq-slot-helm').innerHTML = `<div class="text-sm">🪖</div><div class="text-[9px] text-zinc-300 truncate">${eq.helm.name}</div><div class="text-[9px] text-sky-400">Def ${eq.helm.power}</div>`;
+      document.getElementById('eq-slot-weapon').innerHTML = `<div class="text-sm">⚔️</div><div class="text-[9px] text-amber-200 truncate">${eq.weapon.name}</div><div class="text-[9px] text-amber-400">Atk ${eq.weapon.power}</div>`;
+      document.getElementById('eq-slot-armor').innerHTML = `<div class="text-sm">🦺</div><div class="text-[9px] text-zinc-300 truncate">${eq.armor.name}</div><div class="text-[9px] text-sky-400">Def ${eq.armor.power}</div>`;
+      document.getElementById('eq-slot-shield').innerHTML = `<div class="text-sm">🛡️</div><div class="text-[9px] text-zinc-300 truncate">${eq.shield.name}</div><div class="text-[9px] text-sky-400">Def ${eq.shield.power}</div>`;
 
       // Skills
-      const pSkillName = player.vocation === 'Paladin' ? 'Distance Fighting' : 'Sword Fighting';
-      document.getElementById('skill-primary-label').textContent = pSkillName;
+      const pLabel = player.vocation === 'Paladin'
+        ? 'Distance Fighting'
+        : ((player.vocation === 'Sorcerer' || player.vocation === 'Druid') ? 'Wand / Rod Mastery' : 'Sword Fighting');
+      document.getElementById('skill-primary-label').textContent = pLabel;
       document.getElementById('skill-primary-val').textContent = player.skills.primary.level;
-      document.getElementById('skill-primary-bar').style.width = `${Math.min(100, (player.skills.primary.progress / (100 + (player.skills.primary.level - 1) * 28)) * 100)}%`;
+      const pNeed = 100 + (player.skills.primary.level - 1) * 28;
+      document.getElementById('skill-primary-bar').style.width = `${Math.min(100, (player.skills.primary.progress / pNeed) * 100)}%`;
 
       document.getElementById('skill-shield-val').textContent = player.skills.shield.level;
-      document.getElementById('skill-shield-bar').style.width = `${Math.min(100, (player.skills.shield.progress / (100 + (player.skills.shield.level - 1) * 28)) * 100)}%`;
+      const sNeed = 100 + (player.skills.shield.level - 1) * 28;
+      document.getElementById('skill-shield-bar').style.width = `${Math.min(100, (player.skills.shield.progress / sNeed) * 100)}%`;
 
       document.getElementById('skill-magic-val').textContent = player.skills.magic.level;
-      document.getElementById('skill-magic-bar').style.width = `${Math.min(100, (player.skills.magic.progress / (100 + (player.skills.magic.level - 1) * 28)) * 100)}%`;
+      const mNeed = 100 + (player.skills.magic.level - 1) * 28;
+      document.getElementById('skill-magic-bar').style.width = `${Math.min(100, (player.skills.magic.progress / mNeed) * 100)}%`;
 
-      // Lista de NPCs & Boneco de Treino na aba Praça
+      // Lista de NPCs (Praça) ou Battle List de Monstros (Ilha Selvagem)
       const pList = document.getElementById('plaza-entities-list');
       if (pList) {
-        const npcCards = ISLAND_NPCS.map((n) => `
-          <button type="button" onclick="goToNpcById('${n.id}')" class="w-full p-1.5 rounded text-left bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 transition flex items-center justify-between">
-            <div>
-              <div class="text-[11px] font-bold text-sky-300">${n.icon} ${n.name}</div>
-              <div class="text-[10px] text-zinc-400">${n.role}</div>
-            </div>
-            <span class="text-[10px] text-amber-300 font-bold">Ir →</span>
-          </button>
-        `).join('');
+        if (currentZone === 'plaza') {
+          const npcCards = ISLAND_NPCS.map((n) => `
+            <button type="button" onclick="goToNpcById('${n.id}')" class="w-full p-1.5 rounded text-left bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 transition flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-bold text-sky-300">${n.icon} ${n.name}</div>
+                <div class="text-[10px] text-zinc-400">${n.role}</div>
+              </div>
+              <span class="text-[10px] text-amber-300 font-bold">Ir →</span>
+            </button>
+          `).join('');
 
-        const dummyPct = Math.max(0, (trainingDummy.hp / trainingDummy.maxHp) * 100);
-        const dummyCard = `
-          <button type="button" onclick="selectTrainingDummy()" class="w-full p-1.5 rounded text-left border transition ${
-            targetDummySelected ? 'bg-rose-950/70 border-rose-500' : 'bg-zinc-900/90 border-zinc-800 hover:border-zinc-600'
-          }">
-            <div class="flex justify-between text-[11px] font-bold">
-              <span class="text-amber-200">🎯 ${trainingDummy.name}</span>
-              <span class="text-[10px] text-zinc-400">${Math.ceil(dummyPct)}%</span>
-            </div>
-            <div class="w-full h-1.5 bg-zinc-950 rounded overflow-hidden mt-1">
-              <div class="h-full bg-rose-500" style="width: ${dummyPct}%"></div>
-            </div>
-          </button>
-        `;
-        pList.innerHTML = npcCards + dummyCard;
+          const dummyPct = Math.max(0, (trainingDummy.hp / trainingDummy.maxHp) * 100);
+          const dummyCard = `
+            <button type="button" onclick="selectTrainingDummy()" class="w-full p-1.5 rounded text-left border transition ${
+              targetDummySelected ? 'bg-rose-950/70 border-rose-500' : 'bg-zinc-900/90 border-zinc-800 hover:border-zinc-600'
+            }">
+              <div class="flex justify-between text-[11px] font-bold">
+                <span class="text-amber-200">🎯 ${trainingDummy.name}</span>
+                <span class="text-[10px] text-zinc-400">${Math.ceil(dummyPct)}%</span>
+              </div>
+              <div class="w-full h-1.5 bg-zinc-950 rounded overflow-hidden mt-1">
+                <div class="h-full bg-rose-500" style="width: ${dummyPct}%"></div>
+              </div>
+            </button>
+          `;
+          pList.innerHTML = npcCards + dummyCard;
+        } else {
+          const aliveList = wildMonsters.filter((m) => m.alive);
+          if (aliveList.length === 0) {
+            pList.innerHTML = `<div class="text-[11px] text-zinc-400 text-center py-6">Aguardando respawn dos monstros...</div>`;
+          } else {
+            pList.innerHTML = aliveList.map((m) => {
+              const mHpPct = Math.max(0, (m.hp / m.maxHp) * 100);
+              const isSel = selectedMonsterId === m.id;
+              return `
+                <button type="button" onclick="selectMonsterTarget('${m.id}')" class="w-full p-1.5 rounded text-left border transition ${
+                  isSel ? 'bg-rose-950/75 border-rose-500' : 'bg-zinc-900/90 border-zinc-800 hover:border-zinc-600'
+                }">
+                  <div class="flex justify-between text-[11px] font-bold">
+                    <span class="${m.isBoss ? 'text-amber-300' : 'text-zinc-100'}">${m.icon} ${m.name}</span>
+                    <span class="text-[10px] text-zinc-400">Nv.${m.level}</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-zinc-950 rounded overflow-hidden mt-1">
+                    <div class="h-full bg-rose-500" style="width: ${mHpPct}%"></div>
+                  </div>
+                </button>
+              `;
+            }).join('');
+          }
+        }
       }
 
       // Mochila
@@ -2230,10 +3087,12 @@
       else if (k === '3') { castSpell('utani'); }
       else if (k === '4') { useConsumable('hpPot'); }
       else if (k === '5') { useConsumable('mpPot'); }
+      else if (k === 'g') { collectNearbyLoot(); }
     });
 
     window.addEventListener('DOMContentLoaded', () => {
       buildFloatingIslandGrid();
+      initWildMonsters();
       World3D.init();
       renderSavedChars();
 
