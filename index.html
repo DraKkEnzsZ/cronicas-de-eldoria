@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Crônicas de Eldoria: Idle — RPG Incremental Online Gratuito</title>
-  <meta name="description" content="Jogue Crônicas de Eldoria: Idle gratuitamente no navegador. Crie sua conta de aventureiro, evolua atributos, forje equipamentos míticos, prepare poções e conquiste Almas Ancestrais." />
-  <meta name="keywords" content="RPG idle, jogo de navegador, RPG incremental, Crônicas de Eldoria, RPG gratuito online, jogo HTML5" />
+  <title>Crônicas de Eldoria: Idle — RPG Incremental 3D Online Gratuito</title>
+  <meta name="description" content="Jogue Crônicas de Eldoria: Idle gratuitamente no navegador com personagens 3D animados por classe. Evolua atributos, forje equipamentos míticos, prepare poções e conquiste Almas Ancestrais." />
+  <meta name="keywords" content="RPG idle 3D, jogo de navegador, RPG incremental, Crônicas de Eldoria, RPG gratuito online, jogo HTML5 Three.js" />
   <meta name="robots" content="index, follow" />
 
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Crônicas de Eldoria: Idle — RPG Incremental Online" />
-  <meta property="og:description" content="Aventure-se pelos 4 reinos de Eldoria em um RPG Idle com combate automático, forja, alquimia e ascensão." />
+  <meta property="og:title" content="Crônicas de Eldoria: Idle — RPG Incremental 3D Online" />
+  <meta property="og:description" content="Aventure-se pelos 4 reinos de Eldoria em um RPG Idle 3D com combate automático, classes exclusivas, forja, alquimia e ascensão." />
   <meta name="twitter:card" content="summary_large_image" />
 
   <!-- Structured Data (JSON-LD for Google Search) -->
@@ -20,7 +20,7 @@
     "@context": "https://schema.org",
     "@type": "VideoGame",
     "name": "Crônicas de Eldoria: Idle",
-    "genre": ["RPG", "Idle Game", "Incremental"],
+    "genre": ["RPG", "Idle Game", "Incremental", "3D"],
     "gamePlatform": "Web Browser",
     "applicationCategory": "Game",
     "operatingSystem": "Any",
@@ -35,6 +35,9 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js r128 for 3D Class Characters & Combat Arena -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- Google Fonts: Cinzel (Fantasy Headers) & Inter (Clean UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -113,59 +116,6 @@
       animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* Combat Animations */
-    @keyframes heroIdle {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-5px) scale(1.02); }
-    }
-    .anim-hero-idle {
-      animation: heroIdle 2.4s ease-in-out infinite;
-    }
-
-    @keyframes enemyIdle {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-6px) rotate(-1.5deg); }
-    }
-    .anim-enemy-idle {
-      animation: enemyIdle 2.8s ease-in-out infinite;
-    }
-
-    @keyframes heroLunge {
-      0% { transform: translateX(0) scale(1); }
-      45% { transform: translateX(36px) scale(1.08); }
-      100% { transform: translateX(0) scale(1); }
-    }
-    .anim-hero-lunge {
-      animation: heroLunge 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes enemyLunge {
-      0% { transform: translateX(0) scale(1); }
-      45% { transform: translateX(-34px) scale(1.08); }
-      100% { transform: translateX(0) scale(1); }
-    }
-    .anim-enemy-lunge {
-      animation: enemyLunge 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes hitFlash {
-      0% { filter: brightness(2.6) drop-shadow(0 0 14px #ef4444); transform: translateX(6px); }
-      50% { filter: brightness(1.8); transform: translateX(-5px); }
-      100% { filter: brightness(1); transform: translateX(0); }
-    }
-    .anim-hit-flash {
-      animation: hitFlash 0.24s ease-out;
-    }
-
-    @keyframes slashSweep {
-      0% { opacity: 0; transform: scale(0.6) rotate(-25deg); }
-      35% { opacity: 1; transform: scale(1.1) rotate(0deg); }
-      100% { opacity: 0; transform: scale(1.25) rotate(18deg); }
-    }
-    .anim-slash {
-      animation: slashSweep 0.32s ease-out forwards;
-    }
-
     @keyframes screenShake {
       0%, 100% { transform: translate(0, 0); }
       20% { transform: translate(-5px, 3px); }
@@ -179,25 +129,17 @@
 
     @keyframes floatCombatText {
       0% { opacity: 0; transform: translate(-50%, 6px) scale(0.8); }
-      20% { opacity: 1; transform: translate(-50%, -8px) scale(1.1); }
-      80% { opacity: 1; transform: translate(-50%, -34px) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -48px) scale(0.92); }
+      20% { opacity: 1; transform: translate(-50%, -8px) scale(1.12); }
+      80% { opacity: 1; transform: translate(-50%, -36px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -52px) scale(0.92); }
     }
     .floating-dmg {
       position: absolute;
       pointer-events: none;
       animation: floatCombatText 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.98);
       z-index: 30;
       white-space: nowrap;
-    }
-
-    @keyframes auraPulse {
-      0%, 100% { opacity: 0.45; transform: scale(0.96); }
-      50% { opacity: 0.85; transform: scale(1.06); }
-    }
-    .hero-aura-active {
-      animation: auraPulse 1.6s ease-in-out infinite;
     }
 
     /* Rarity Borders */
@@ -207,21 +149,20 @@
     .rarity-legendary { border-color: rgba(251, 191, 36, 0.75); box-shadow: 0 0 18px -3px rgba(251, 191, 36, 0.45); }
     .rarity-mythic { border-color: rgba(244, 63, 94, 0.85); box-shadow: 0 0 22px -2px rgba(244, 63, 94, 0.55); }
 
-    /* Alchemy Bubble */
-    @keyframes bubbleRise {
-      0% { transform: translateY(0) scale(0.7); opacity: 0.8; }
-      100% { transform: translateY(-24px) scale(1.15); opacity: 0; }
+    /* 3D Canvas Container */
+    #arena-3d-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
     }
-    .alchemy-bubble {
-      animation: bubbleRise 1.5s infinite ease-in;
+    #arena-3d-canvas:active {
+      cursor: grabbing;
     }
 
-    /* Disable heavy animations when FX is OFF */
-    body.no-fx .anim-hero-idle,
-    body.no-fx .anim-enemy-idle,
-    body.no-fx .liquid-bar::after,
-    body.no-fx .hero-aura-active,
-    body.no-fx .alchemy-bubble {
+    /* Disable heavy background particles when FX is OFF */
+    body.no-fx .liquid-bar::after {
       animation: none !important;
     }
     body.no-fx #bg-particles-canvas {
@@ -232,7 +173,7 @@
 <body class="min-h-screen text-slate-100 selection:bg-amber-500 selection:text-slate-950">
 
   <!-- ===================================================================== -->
-  <!-- AMBIENT BIOME PARTICLE CANVAS (EMBERS, MYSTIC SPORES, ANCIENT RUNES)  -->
+  <!-- AMBIENT BIOME PARTICLE CANVAS                                         -->
   <!-- ===================================================================== -->
   <canvas id="bg-particles-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
 
@@ -254,7 +195,7 @@
               👑
             </div>
             <div>
-              <span class="text-[10px] uppercase tracking-widest text-amber-300 font-bold block">Portal de Acesso</span>
+              <span class="text-[10px] uppercase tracking-widest text-amber-300 font-bold block">Portal de Acesso 3D</span>
               <h1 class="font-fantasy text-xl sm:text-2xl font-extrabold text-amber-200 leading-tight">
                 Crônicas de Eldoria
               </h1>
@@ -262,7 +203,7 @@
           </div>
 
           <p class="text-xs text-slate-300 leading-relaxed">
-            Entre na sua conta de aventureiro para carregar seu herói, equipamentos forjados, alquimia e Almas Ancestrais.
+            Entre na sua conta de aventureiro para comandar seu herói 3D exclusivo, forjar equipamentos míticos, preparar poções e acumular Almas Ancestrais.
           </p>
 
           <!-- Saved Accounts on this Browser -->
@@ -339,29 +280,33 @@
               </div>
             </div>
 
-            <!-- Class / Crest Selection -->
+            <!-- Class / 3D Model Selection -->
             <div>
-              <span class="block text-xs font-bold text-slate-300 mb-1.5">Escolha seu Brasão & Classe</span>
+              <span class="block text-xs font-bold text-slate-300 mb-1.5">Escolha seu Modelo 3D & Classe</span>
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="reg-class-grid">
                 <button type="button" onclick="selectHeroClass('Paladino')" data-class="Paladino"
                   class="class-choice-btn p-2.5 rounded-xl bg-amber-500/20 border border-amber-400 text-center transition">
                   <span class="text-lg block">🛡️</span>
                   <span class="text-[11px] font-bold text-amber-200 block">Paladino</span>
+                  <span class="text-[9px] text-slate-400 block">Espada & Escudo</span>
                 </button>
                 <button type="button" onclick="selectHeroClass('Arcanista')" data-class="Arcanista"
                   class="class-choice-btn p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 hover:border-slate-600 text-center transition">
                   <span class="text-lg block">🔮</span>
                   <span class="text-[11px] font-bold text-slate-300 block">Arcanista</span>
+                  <span class="text-[9px] text-slate-400 block">Cajado & Grimório</span>
                 </button>
                 <button type="button" onclick="selectHeroClass('Sombra')" data-class="Sombra"
                   class="class-choice-btn p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 hover:border-slate-600 text-center transition">
                   <span class="text-lg block">🗡️</span>
                   <span class="text-[11px] font-bold text-slate-300 block">Sombra</span>
+                  <span class="text-[9px] text-slate-400 block">Adagas Gêmeas</span>
                 </button>
                 <button type="button" onclick="selectHeroClass('Berserker')" data-class="Berserker"
                   class="class-choice-btn p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 hover:border-slate-600 text-center transition">
                   <span class="text-lg block">🪓</span>
                   <span class="text-[11px] font-bold text-slate-300 block">Berserker</span>
+                  <span class="text-[9px] text-slate-400 block">Machado Duplo</span>
                 </button>
               </div>
             </div>
@@ -397,7 +342,7 @@
         </div>
         <div>
           <span class="font-fantasy font-extrabold text-sm sm:text-base text-amber-300 tracking-wide block leading-none">
-            ELDORIA IDLE
+            ELDORIA IDLE 3D
           </span>
           <span class="text-[10px] text-slate-400 tracking-wider uppercase block">Portal Oficial RPG</span>
         </div>
@@ -406,7 +351,7 @@
       <!-- Desktop Navigation Links -->
       <nav class="hidden lg:flex items-center gap-5 text-xs font-semibold text-slate-300">
         <a href="#inicio" class="hover:text-amber-300 transition">Início</a>
-        <a href="#jogar-agora" class="hover:text-amber-300 transition">Arena Online</a>
+        <a href="#jogar-agora" class="hover:text-amber-300 transition">Arena 3D</a>
         <a href="#sistemas" class="hover:text-amber-300 transition">Sistemas</a>
         <a href="#bestiario" class="hover:text-amber-300 transition">Bestiário</a>
         <a href="#atualizacoes" class="hover:text-amber-300 transition">Atualizações</a>
@@ -447,7 +392,7 @@
     <div id="mobile-nav-menu" class="hidden lg:hidden border-t border-slate-800 bg-[#080b11] px-4 py-3 space-y-2 text-xs font-semibold">
       <div class="grid grid-cols-2 gap-2">
         <a href="#inicio" onclick="toggleMobileMenu()" class="p-2 rounded-lg bg-slate-900/80 text-slate-200">🏰 Início</a>
-        <a href="#jogar-agora" onclick="toggleMobileMenu()" class="p-2 rounded-lg bg-slate-900/80 text-amber-300">⚔️ Arena Online</a>
+        <a href="#jogar-agora" onclick="toggleMobileMenu()" class="p-2 rounded-lg bg-slate-900/80 text-amber-300">⚔️ Arena 3D</a>
         <a href="#sistemas" onclick="toggleMobileMenu()" class="p-2 rounded-lg bg-slate-900/80 text-slate-200">⚙️ Sistemas</a>
         <a href="#bestiario" onclick="toggleMobileMenu()" class="p-2 rounded-lg bg-slate-900/80 text-slate-200">🐉 Bestiário</a>
         <a href="#atualizacoes" onclick="toggleMobileMenu()" class="p-2 rounded-lg bg-slate-900/80 text-slate-200">📜 Atualizações</a>
@@ -475,18 +420,18 @@
           <!-- Left Portal Intro -->
           <div class="lg:col-span-7 space-y-4">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[11px] font-bold">
-              <span>✨ RPG INCREMENTAL DARK FANTASY • PROGRESSO AUTOMÁTICO</span>
+              <span>✨ ARENA 3D INTERATIVA • BONECOS ARTICULADOS POR CLASSE</span>
             </div>
             <h2 class="font-fantasy text-2xl sm:text-4xl font-extrabold text-slate-100 leading-tight">
               Forje sua Lenda nas Terras de <span class="text-amber-300">Eldoria</span>
             </h2>
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
-              Enfrente ondas infinitas de criaturas sombrias, derrote Chefes cronometrados, refine equipamentos míticos na bigorna e prepare elixires arcanos — mesmo enquanto estiver offline.
+              Assista ao seu campeão 3D lutar em tempo real com armas e armaduras exclusivas de sua classe, gire a câmera livremente pela arena, derrote Chefes colossais e evolua mesmo offline.
             </p>
             <div class="flex flex-wrap items-center gap-3 pt-1">
               <button type="button" onclick="scrollToGame()"
                 class="px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-400 hover:from-amber-500 hover:to-yellow-300 text-slate-950 font-fantasy font-extrabold text-xs sm:text-sm tracking-wide shadow-lg shadow-amber-950/60 transition active:scale-95">
-                ⚔️ Ir para a Arena de Combate
+                ⚔️ Ir para a Arena 3D
               </button>
               <a href="#bestiario"
                 class="px-5 py-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold transition">
@@ -536,7 +481,7 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- 4. EMBEDDED INTERACTIVE IDLE RPG WINDOW                             -->
+    <!-- 4. EMBEDDED INTERACTIVE 3D IDLE RPG WINDOW                          -->
     <!-- =================================================================== -->
     <main id="jogar-agora" class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
       <div id="game-window-frame" class="rpg-panel rounded-3xl border-amber-500/30 overflow-hidden shadow-2xl">
@@ -592,18 +537,15 @@
           </div>
         </div>
 
-        <!-- MAIN GAME SPLIT LAYOUT (ARENA LEFT + MANAGEMENT TABS RIGHT) -->
+        <!-- MAIN GAME SPLIT LAYOUT (3D ARENA LEFT + MANAGEMENT TABS RIGHT) -->
         <div class="grid grid-cols-1 lg:grid-cols-12">
 
-          <!-- LEFT: REAL-TIME COMBAT ARENA -->
-          <div id="arena-box" class="lg:col-span-5 relative border-b lg:border-b-0 lg:border-r border-slate-800 p-4 sm:p-5 flex flex-col justify-between min-h-[450px] overflow-hidden">
-            <!-- Dynamic Biome Gradient Background -->
-            <div id="arena-biome-bg" class="absolute inset-0 bg-gradient-to-b from-emerald-950/50 via-slate-950 to-slate-950 transition-colors duration-700 pointer-events-none"></div>
-            <div id="arena-biome-mist" class="absolute inset-0 opacity-25 bg-[radial-gradient(circle_at_50%_30%,rgba(16,185,129,0.28),transparent_70%)] pointer-events-none"></div>
+          <!-- LEFT: REAL-TIME 3D COMBAT ARENA -->
+          <div id="arena-box" class="lg:col-span-5 relative border-b lg:border-b-0 lg:border-r border-slate-800 p-4 sm:p-5 flex flex-col justify-between min-h-[510px] overflow-hidden bg-slate-950">
 
             <!-- Stage & Wave Header -->
-            <div class="relative z-10 space-y-2.5">
-              <div class="flex items-center justify-between gap-2 bg-slate-950/85 border border-slate-800 rounded-2xl p-2.5">
+            <div class="relative z-10 space-y-2">
+              <div class="flex items-center justify-between gap-2 bg-slate-950/90 border border-slate-800 rounded-2xl p-2.5">
                 <div class="flex items-center gap-1.5">
                   <button type="button" onclick="changeStage(-1)" aria-label="Estágio anterior"
                     class="w-8 h-8 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold transition">
@@ -630,76 +572,74 @@
               </div>
 
               <!-- Boss Timer Bar (Only visible on Wave 5 Boss) -->
-              <div id="ui-boss-timer-wrap" class="hidden bg-red-950/85 border border-red-500/45 rounded-xl px-3 py-1.5 flex items-center justify-between text-xs">
+              <div id="ui-boss-timer-wrap" class="hidden bg-red-950/90 border border-red-500/45 rounded-xl px-3 py-1.5 flex items-center justify-between text-xs">
                 <span class="font-bold text-red-200">🔥 CHEFE DE ESTÁGIO!</span>
                 <span class="font-extrabold text-amber-300">⏱️ <span id="ui-boss-timer">30.0</span>s</span>
               </div>
 
               <!-- Active Potion & Skill Buffs Pills -->
-              <div id="active-buffs-bar" class="flex flex-wrap gap-1.5 min-h-[22px]"></div>
+              <div id="active-buffs-bar" class="flex flex-wrap gap-1.5 min-h-[20px]"></div>
             </div>
 
-            <!-- CENTER COMBAT STAGE (HERO vs ENEMY) -->
-            <div class="relative z-10 my-4 py-4 px-2 rounded-2xl bg-slate-950/50 border border-slate-800/70">
+            <!-- CENTER 3D VIEWPORT STAGE (THREE.JS CHARACTERS & COMBAT) -->
+            <div id="arena-3d-wrapper" class="relative z-10 my-2.5 rounded-2xl bg-slate-950 border border-slate-800/90 overflow-hidden shadow-inner h-[275px] sm:h-[300px]">
+              <!-- Three.js WebGL Canvas -->
+              <canvas id="arena-3d-canvas"></canvas>
+
               <!-- Floating Damage / Heal Numbers Layer -->
               <div id="floating-text-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
 
-              <!-- Slash Arc SVG Overlay -->
-              <div id="slash-effect-svg" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-20">
-                <svg class="w-28 h-28 text-amber-300 drop-shadow-[0_0_12px_rgba(251,191,36,0.9)]" viewBox="0 0 100 100" fill="none">
-                  <path d="M18 82 C 35 25, 75 18, 88 14 C 68 35, 42 58, 18 82 Z" fill="currentColor" />
-                </svg>
+              <!-- Top Overlay HUD Bars (Hero & Enemy HP/ATB) -->
+              <div class="absolute top-2.5 inset-x-2.5 grid grid-cols-2 gap-2.5 pointer-events-none z-20">
+                <!-- Hero Status Overlay -->
+                <div class="bg-slate-950/80 backdrop-blur-sm border border-sky-500/30 rounded-xl p-2">
+                  <div class="flex items-center justify-between text-[10px] mb-1 gap-1">
+                    <span id="ui-arena-hero-name" class="font-bold text-sky-300 truncate">Paladino</span>
+                    <span id="ui-hero-lvl" class="px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-200 font-extrabold shrink-0">Nv. 1</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-slate-900 border border-slate-700 overflow-hidden">
+                    <div id="hero-hp-bar" class="liquid-bar h-full bg-gradient-to-r from-emerald-600 to-emerald-400" style="width: 100%"></div>
+                  </div>
+                  <div id="hero-hp-text" class="text-[9px] text-center text-slate-200 font-bold mt-0.5">120 / 120</div>
+                  <div class="w-full h-1 rounded-full bg-slate-900 mt-1 overflow-hidden">
+                    <div id="hero-atb-bar" class="h-full bg-amber-400 transition-all duration-75" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <!-- Enemy Status Overlay -->
+                <div class="bg-slate-950/80 backdrop-blur-sm border border-rose-500/30 rounded-xl p-2">
+                  <div class="flex items-center justify-between text-[10px] mb-1 gap-1">
+                    <span id="ui-enemy-name" class="font-bold text-rose-300 truncate">Lobo Sombrio</span>
+                    <span id="ui-enemy-badge" class="px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 text-[9px] font-bold shrink-0">Normal</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-slate-900 border border-slate-700 overflow-hidden">
+                    <div id="enemy-hp-bar" class="liquid-bar h-full bg-gradient-to-r from-rose-600 to-red-400" style="width: 100%"></div>
+                  </div>
+                  <div id="enemy-hp-text" class="text-[9px] text-center text-slate-200 font-bold mt-0.5">50 / 50</div>
+                  <div class="w-full h-1 rounded-full bg-slate-900 mt-1 overflow-hidden">
+                    <div id="enemy-atb-bar" class="h-full bg-rose-400 transition-all duration-75" style="width: 0%"></div>
+                  </div>
+                </div>
               </div>
 
-              <div class="grid grid-cols-2 gap-3 items-end">
-                <!-- HERO COMBATANT -->
-                <div id="hero-combatant" class="flex flex-col items-center">
-                  <div class="w-full max-w-[165px] mb-2">
-                    <div class="flex items-center justify-between text-[11px] mb-1">
-                      <span id="ui-arena-hero-name" class="font-bold text-sky-300 truncate">Paladino</span>
-                      <span id="ui-hero-lvl" class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-sky-200 font-extrabold">Nv. 1</span>
-                    </div>
-                    <!-- Hero HP Bar -->
-                    <div class="w-full h-3 rounded-full bg-slate-900 border border-slate-700 overflow-hidden">
-                      <div id="hero-hp-bar" class="liquid-bar h-full bg-gradient-to-r from-emerald-600 to-emerald-400" style="width: 100%"></div>
-                    </div>
-                    <div id="hero-hp-text" class="text-[10px] text-center text-slate-300 font-semibold mt-0.5">100 / 100</div>
-                    <!-- Hero Attack Speed Bar -->
-                    <div class="w-full h-1.5 rounded-full bg-slate-900 mt-1 overflow-hidden">
-                      <div id="hero-atb-bar" class="h-full bg-amber-400 transition-all duration-75" style="width: 0%"></div>
-                    </div>
-                  </div>
-
-                  <!-- Hero SVG Avatar -->
-                  <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
-                    <div id="hero-buff-aura" class="hidden absolute inset-1 rounded-full bg-amber-400/25 blur-md hero-aura-active"></div>
-                    <div id="hero-svg-container" class="anim-hero-idle relative z-10 w-24 h-24"></div>
-                  </div>
+              <!-- Bottom 3D Camera Controls & Class Switcher Pill -->
+              <div class="absolute bottom-2 inset-x-2.5 flex items-center justify-between gap-2 z-20">
+                <div class="flex items-center gap-1 bg-slate-950/85 backdrop-blur-sm border border-slate-800 rounded-xl px-2 py-1 text-[10px] text-slate-300">
+                  <span>🎥 Arraste para girar 3D</span>
+                  <button type="button" onclick="resetArenaCamera()" title="Centralizar câmera 3D"
+                    class="ml-1 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 font-bold transition">
+                    Resetar
+                  </button>
                 </div>
 
-                <!-- ENEMY COMBATANT -->
-                <div id="enemy-combatant" class="flex flex-col items-center">
-                  <div class="w-full max-w-[165px] mb-2">
-                    <div class="flex items-center justify-between text-[11px] mb-1 gap-1">
-                      <span id="ui-enemy-name" class="font-bold text-rose-300 truncate">Lobo Sombrio</span>
-                      <span id="ui-enemy-badge" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[9px] font-bold shrink-0">Normal</span>
-                    </div>
-                    <!-- Enemy HP Bar -->
-                    <div class="w-full h-3 rounded-full bg-slate-900 border border-slate-700 overflow-hidden">
-                      <div id="enemy-hp-bar" class="liquid-bar h-full bg-gradient-to-r from-rose-600 to-red-400" style="width: 100%"></div>
-                    </div>
-                    <div id="enemy-hp-text" class="text-[10px] text-center text-slate-300 font-semibold mt-0.5">50 / 50</div>
-                    <!-- Enemy Attack Speed Bar -->
-                    <div class="w-full h-1.5 rounded-full bg-slate-900 mt-1 overflow-hidden">
-                      <div id="enemy-atb-bar" class="h-full bg-rose-400 transition-all duration-75" style="width: 0%"></div>
-                    </div>
-                  </div>
-
-                  <!-- Enemy SVG Avatar -->
-                  <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
-                    <div id="enemy-svg-container" class="anim-enemy-idle relative z-10 w-24 h-24"></div>
-                  </div>
-                </div>
+                <!-- Quick 3D Class Appearance Selector -->
+                <select id="arena-class-switcher" onchange="changeActiveHeroClass(this.value)" aria-label="Modelo 3D da Classe"
+                  class="bg-slate-950/90 border border-amber-500/40 rounded-xl px-2 py-1 text-[10px] font-bold text-amber-200 focus:outline-none cursor-pointer">
+                  <option value="Paladino">🛡️ Paladino 3D</option>
+                  <option value="Arcanista">🔮 Arcanista 3D</option>
+                  <option value="Sombra">🗡️ Sombra 3D</option>
+                  <option value="Berserker">🪓 Berserker 3D</option>
+                </select>
               </div>
             </div>
 
@@ -883,9 +823,9 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <article class="rpg-panel rounded-2xl p-5 space-y-2">
           <div class="text-2xl">⚔️</div>
-          <h3 class="font-fantasy font-bold text-base text-amber-200">Combate & Offline</h3>
+          <h3 class="font-fantasy font-bold text-base text-amber-200">Classes 3D & Offline</h3>
           <p class="text-xs text-slate-300 leading-relaxed">
-            Seu herói luta continuamente e acumula até 8 horas de ouro, ervas e abates mesmo com o navegador fechado.
+            Bonecos 3D articulados para Paladino, Arcanista, Sombra e Berserker lutando em tempo real e acumulando até 8h offline.
           </p>
         </article>
         <article class="rpg-panel rounded-2xl p-5 space-y-2">
@@ -938,21 +878,21 @@
         <div class="space-y-3 text-xs">
           <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-amber-500/30">
             <div class="flex items-center justify-between mb-1">
-              <strong class="text-amber-300">v2.2 — Portal de Login & Contas</strong>
+              <strong class="text-amber-300">v2.3 — Palco de Combate 3D por Classe</strong>
               <span class="text-[10px] text-slate-400">Atual</span>
             </div>
-            <p class="text-slate-300">Adicionada tela inicial de autenticação com criação de conta, escolha de brasão/classe, múltiplas contas salvas no navegador e modo convidado.</p>
+            <p class="text-slate-300">Arena 3D em Three.js com modelos articulados exclusivos para Paladino, Arcanista, Sombra e Berserker, monstros 3D, arcos de corte luminosos e câmera rotacionável.</p>
           </div>
           <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800">
             <div class="flex items-center justify-between mb-1">
-              <strong class="text-slate-200">v2.1 — Portal Web & Bestiário</strong>
+              <strong class="text-slate-200">v2.2 — Portal de Login & Contas</strong>
               <span class="text-[10px] text-slate-400">Anterior</span>
             </div>
-            <p class="text-slate-400">Estrutura otimizada para indexação no Google, modo tela cheia na arena e enciclopédia interativa dos 4 biomas.</p>
+            <p class="text-slate-400">Tela inicial de autenticação com criação de conta, escolha de classe, múltiplas contas salvas no navegador e modo convidado.</p>
           </div>
           <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800">
             <div class="flex items-center justify-between mb-1">
-              <strong class="text-slate-200">v2.0 — Motor Idle & Alquimia</strong>
+              <strong class="text-slate-200">v2.0 — Motor Idle, Forja & Alquimia</strong>
               <span class="text-[10px] text-slate-400">Lançamento</span>
             </div>
             <p class="text-slate-400">Combate automático em tempo real, 3 caldeirões simultâneos, forja permanente e sistema de Ascensão.</p>
@@ -965,6 +905,12 @@
         <h2 class="font-fantasy text-xl font-extrabold text-amber-200">❓ Perguntas Frequentes</h2>
         <div class="space-y-2.5 text-xs">
           <details class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 cursor-pointer" open>
+            <summary class="font-bold text-slate-100">Posso girar a câmera e trocar o visual 3D da minha classe?</summary>
+            <p class="text-slate-300 mt-2 leading-relaxed">
+              Sim! Clique e arraste sobre a arena 3D (ou deslize o dedo no celular) para observar seu personagem de qualquer ângulo, ou alterne o modelo 3D no seletor no canto inferior da arena.
+            </p>
+          </details>
+          <details class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 cursor-pointer">
             <summary class="font-bold text-slate-100">Como meu progresso é salvo?</summary>
             <p class="text-slate-300 mt-2 leading-relaxed">
               Cada conta registrada salva seu progresso automaticamente a cada 5 segundos no armazenamento local do navegador. Você também pode clicar em <strong>Salvar</strong> a qualquer momento.
@@ -976,12 +922,6 @@
               Sim! Ao retornar à sua conta, o sistema calcula o tempo offline (até 8 horas) e entrega automaticamente todo o Ouro, Ervas e abates acumulados.
             </p>
           </details>
-          <details class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 cursor-pointer">
-            <summary class="font-bold text-slate-100">Quando devo fazer a Ascensão?</summary>
-            <p class="text-slate-300 mt-2 leading-relaxed">
-              A partir do Estágio 10 você já pode ascender. Quanto mais longe você chegar antes de ascender, maior será a quantidade de Almas Ancestrais recebidas.
-            </p>
-          </details>
         </div>
       </div>
     </section>
@@ -991,7 +931,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
         <div class="flex items-center gap-2">
           <span>⚔️</span>
-          <strong class="font-fantasy text-slate-200">Crônicas de Eldoria: Idle</strong>
+          <strong class="font-fantasy text-slate-200">Crônicas de Eldoria: Idle 3D</strong>
           <span>• RPG Incremental Web</span>
         </div>
         <div class="flex items-center gap-4">
@@ -1043,7 +983,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 7. COMPLETE JAVASCRIPT ENGINE (AUDIO, PARTICLES, AUTH & IDLE RPG)     -->
+  <!-- 7. COMPLETE JAVASCRIPT ENGINE (AUDIO, 3D THREE.JS, AUTH & IDLE RPG)   -->
   <!-- ===================================================================== -->
   <script>
     /**
@@ -1163,7 +1103,7 @@
 
     /**
      * =========================================================================
-     * 3. AMBIENT BIOME PARTICLE SYSTEM (CANVAS)
+     * 3. AMBIENT BIOME PARTICLE SYSTEM (2D BACKGROUND CANVAS)
      * =========================================================================
      */
     const ParticleSystem = (() => {
@@ -1220,39 +1160,867 @@
 
     /**
      * =========================================================================
-     * 4. GAME DATA DEFINITIONS (BIOMES, MONSTERS, RARITIES, ALCHEMY, RELICS)
+     * 4. 3D THREE.JS COMBAT ARENA & CLASS-SPECIFIC ARTICULATED CHARACTERS
+     * =========================================================================
+     */
+    const Arena3D = (() => {
+      let scene, camera, renderer, canvasEl, wrapperEl;
+      let initialized = false;
+      let heroRig = null;
+      let enemyRig = null;
+      let arenaRingMat = null;
+      let biomePointLight = null;
+      let slashMesh = null;
+      let dustPoints = null;
+
+      // Camera spherical orbit controls
+      let camAzimuth = 0.0;
+      let camElevation = 0.38;
+      let camRadius = 7.4;
+      let isDragging = false;
+      let prevPointerX = 0;
+      let prevPointerY = 0;
+
+      // Combat animation state timers
+      let heroAttackAnim = 0;
+      let heroHitAnim = 0;
+      let heroDodgeAnim = 0;
+      let enemyAttackAnim = 0;
+      let enemyHitAnim = 0;
+      let slashAnim = 0;
+      let buffActiveFlag = false;
+      let clockTime = 0;
+
+      function matStd(color, metalness = 0.3, roughness = 0.55, emissive = 0x000000, emissiveIntensity = 0) {
+        return new THREE.MeshStandardMaterial({
+          color,
+          metalness,
+          roughness,
+          emissive,
+          emissiveIntensity
+        });
+      }
+
+      function init() {
+        if (initialized || typeof THREE === 'undefined') return;
+        canvasEl = document.getElementById('arena-3d-canvas');
+        wrapperEl = document.getElementById('arena-3d-wrapper');
+        if (!canvasEl || !wrapperEl) return;
+
+        initialized = true;
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x060912);
+        scene.fog = new THREE.FogExp2(0x060912, 0.055);
+
+        const w = Math.max(260, wrapperEl.clientWidth);
+        const h = Math.max(240, wrapperEl.clientHeight);
+        camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 60);
+        updateCameraPosition();
+
+        renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(w, h, false);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        // Lighting
+        const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.95);
+        scene.add(hemiLight);
+
+        const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
+        dirLight.position.set(4, 9, 6);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+        scene.add(dirLight);
+
+        const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+        rimLight.position.set(-5, 5, -6);
+        scene.add(rimLight);
+
+        biomePointLight = new THREE.PointLight(0x10b981, 1.3, 14);
+        biomePointLight.position.set(0, 2.4, -1.5);
+        scene.add(biomePointLight);
+
+        // Sculpted 3D Arena Floor & Runic Ring
+        const floorGeo = new THREE.CylinderGeometry(3.8, 4.1, 0.35, 36);
+        const floorMat = matStd(0x111827, 0.35, 0.75);
+        const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+        floorMesh.position.y = -0.18;
+        floorMesh.receiveShadow = true;
+        scene.add(floorMesh);
+
+        const innerDiskGeo = new THREE.CylinderGeometry(3.15, 3.15, 0.37, 36);
+        const innerDiskMat = matStd(0x1e293b, 0.25, 0.65);
+        const innerDisk = new THREE.Mesh(innerDiskGeo, innerDiskMat);
+        innerDisk.position.y = -0.175;
+        innerDisk.receiveShadow = true;
+        scene.add(innerDisk);
+
+        const ringGeo = new THREE.TorusGeometry(3.35, 0.055, 12, 48);
+        arenaRingMat = matStd(0x10b981, 0.6, 0.2, 0x10b981, 0.85);
+        const ringMesh = new THREE.Mesh(ringGeo, arenaRingMat);
+        ringMesh.rotation.x = Math.PI / 2;
+        ringMesh.position.y = 0.02;
+        scene.add(ringMesh);
+
+        // Background Stone Pillars with Glowing Crystals
+        const pillarPositions = [
+          [-3.3, -2.2], [3.3, -2.2], [-2.1, -3.2], [2.1, -3.2]
+        ];
+        pillarPositions.forEach(([px, pz]) => {
+          const pGroup = new THREE.Group();
+          pGroup.position.set(px, 0, pz);
+          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 1.7, 8), matStd(0x1e293b, 0.2, 0.85));
+          col.position.y = 0.85;
+          col.castShadow = true;
+          pGroup.add(col);
+
+          const crys = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), arenaRingMat);
+          crys.position.y = 1.95;
+          pGroup.add(crys);
+          scene.add(pGroup);
+        });
+
+        // 3D Crescent Slash Effect Mesh
+        const slashGeo = new THREE.TorusGeometry(0.95, 0.07, 8, 24, Math.PI * 0.85);
+        const slashMat = matStd(0xfbbf24, 0.1, 0.1, 0xfbbf24, 1.4);
+        slashMat.transparent = true;
+        slashMat.opacity = 0;
+        slashMesh = new THREE.Mesh(slashGeo, slashMat);
+        slashMesh.position.set(0.9, 1.15, 0.2);
+        scene.add(slashMesh);
+
+        // Ambient 3D Floating Motes
+        const moteCount = 45;
+        const moteGeo = new THREE.BufferGeometry();
+        const motePos = new Float32Array(moteCount * 3);
+        for (let i = 0; i < moteCount; i++) {
+          motePos[i * 3] = (Math.random() - 0.5) * 7.5;
+          motePos[i * 3 + 1] = 0.2 + Math.random() * 3.2;
+          motePos[i * 3 + 2] = (Math.random() - 0.5) * 7.5;
+        }
+        moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+        const moteMat = new THREE.PointsMaterial({ color: 0xfde68a, size: 0.06, transparent: true, opacity: 0.7 });
+        dustPoints = new THREE.Points(moteGeo, moteMat);
+        scene.add(dustPoints);
+
+        // Pointer & Touch Orbit Events
+        canvasEl.addEventListener('mousedown', (e) => {
+          isDragging = true;
+          prevPointerX = e.clientX;
+          prevPointerY = e.clientY;
+        });
+        window.addEventListener('mouseup', () => { isDragging = false; });
+        window.addEventListener('mousemove', (e) => {
+          if (!isDragging) return;
+          const dx = e.clientX - prevPointerX;
+          const dy = e.clientY - prevPointerY;
+          prevPointerX = e.clientX;
+          prevPointerY = e.clientY;
+          camAzimuth -= dx * 0.008;
+          camElevation = Math.max(0.14, Math.min(0.95, camElevation + dy * 0.006));
+          updateCameraPosition();
+        });
+
+        canvasEl.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            isDragging = true;
+            prevPointerX = e.touches[0].clientX;
+            prevPointerY = e.touches[0].clientY;
+          }
+        }, { passive: true });
+        window.addEventListener('touchend', () => { isDragging = false; });
+        canvasEl.addEventListener('touchmove', (e) => {
+          if (!isDragging || e.touches.length !== 1) return;
+          const dx = e.touches[0].clientX - prevPointerX;
+          const dy = e.touches[0].clientY - prevPointerY;
+          prevPointerX = e.touches[0].clientX;
+          prevPointerY = e.touches[0].clientY;
+          camAzimuth -= dx * 0.009;
+          camElevation = Math.max(0.14, Math.min(0.95, camElevation + dy * 0.007));
+          updateCameraPosition();
+        }, { passive: true });
+
+        window.addEventListener('resize', onResize);
+        requestAnimationFrame(animate);
+      }
+
+      function onResize() {
+        if (!initialized || !renderer || !camera || !wrapperEl) return;
+        const w = Math.max(260, wrapperEl.clientWidth);
+        const h = Math.max(240, wrapperEl.clientHeight);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+
+      function updateCameraPosition() {
+        if (!camera) return;
+        camera.position.x = Math.sin(camAzimuth) * Math.cos(camElevation) * camRadius;
+        camera.position.y = 1.05 + Math.sin(camElevation) * camRadius;
+        camera.position.z = Math.cos(camAzimuth) * Math.cos(camElevation) * camRadius;
+        camera.lookAt(0, 1.05, 0);
+      }
+
+      function resetCamera() {
+        camAzimuth = 0.0;
+        camElevation = 0.38;
+        camRadius = 7.4;
+        updateCameraPosition();
+      }
+
+      function setBiomeTheme(biomeId) {
+        if (!initialized) return;
+        const themes = {
+          forest: { hex: 0x10b981, bg: 0x05100c },
+          ruins: { hex: 0xf59e0b, bg: 0x100c05 },
+          abyss: { hex: 0xf43f5e, bg: 0x130609 },
+          astral: { hex: 0xa855f7, bg: 0x0b0614 }
+        };
+        const t = themes[biomeId] || themes.forest;
+        if (arenaRingMat) {
+          arenaRingMat.color.setHex(t.hex);
+          arenaRingMat.emissive.setHex(t.hex);
+        }
+        if (biomePointLight) biomePointLight.color.setHex(t.hex);
+        if (scene) {
+          scene.background.setHex(t.bg);
+          scene.fog.color.setHex(t.bg);
+        }
+      }
+
+      /**
+       * Builds a detailed, articulated 3D character tailored to the selected class
+       */
+      function setHeroClass(heroClass) {
+        if (!initialized) init();
+        if (!scene) return;
+
+        if (heroRig && heroRig.root) {
+          scene.remove(heroRig.root);
+        }
+
+        const root = new THREE.Group();
+        root.position.set(-1.55, 0, 0.15);
+        root.rotation.y = Math.PI / 2;
+
+        // Buff Aura Ring under Hero
+        const auraGeo = new THREE.RingGeometry(0.62, 0.85, 32);
+        const auraColor = {
+          Paladino: 0xfbbf24,
+          Arcanista: 0xc084fc,
+          Sombra: 0x38bdf8,
+          Berserker: 0xf43f5e
+        }[heroClass] || 0xfbbf24;
+        const auraMat = new THREE.MeshBasicMaterial({
+          color: auraColor,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.0
+        });
+        const auraMesh = new THREE.Mesh(auraGeo, auraMat);
+        auraMesh.rotation.x = -Math.PI / 2;
+        auraMesh.position.y = 0.03;
+        root.add(auraMesh);
+
+        const bodyGroup = new THREE.Group();
+        root.add(bodyGroup);
+
+        // Articulated Limbs
+        const leftLeg = new THREE.Group();
+        leftLeg.position.set(-0.18, 0.72, 0);
+        const rightLeg = new THREE.Group();
+        rightLeg.position.set(0.18, 0.72, 0);
+
+        const torsoGroup = new THREE.Group();
+        torsoGroup.position.set(0, 1.12, 0);
+
+        const headGroup = new THREE.Group();
+        headGroup.position.set(0, 1.66, 0);
+
+        const rightArm = new THREE.Group();
+        rightArm.position.set(0.42, 1.42, 0);
+
+        const leftArm = new THREE.Group();
+        leftArm.position.set(-0.42, 1.42, 0);
+
+        let extraSpinOrb = null;
+
+        if (heroClass === 'Paladino') {
+          // Silver & Gold Plate Armor
+          const steel = matStd(0xcbd5e1, 0.85, 0.22);
+          const gold = matStd(0xfbbf24, 0.9, 0.2, 0xf59e0b, 0.25);
+          const royalBlue = matStd(0x1d4ed8, 0.2, 0.65);
+
+          // Legs
+          const legGeo = new THREE.BoxGeometry(0.22, 0.72, 0.24);
+          const lLegMesh = new THREE.Mesh(legGeo, steel);
+          lLegMesh.position.y = -0.36;
+          lLegMesh.castShadow = true;
+          leftLeg.add(lLegMesh);
+
+          const rLegMesh = new THREE.Mesh(legGeo, steel);
+          rLegMesh.position.y = -0.36;
+          rLegMesh.castShadow = true;
+          rightLeg.add(rLegMesh);
+
+          // Chestplate + Gold Cross
+          const chest = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.72, 0.38), steel);
+          chest.castShadow = true;
+          torsoGroup.add(chest);
+
+          const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.42, 0.41), gold);
+          const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.41), gold);
+          crossH.position.y = 0.08;
+          torsoGroup.add(crossV, crossH);
+
+          // Cape
+          const cape = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.95, 0.06), royalBlue);
+          cape.position.set(0, -0.1, -0.22);
+          cape.rotation.x = 0.14;
+          torsoGroup.add(cape);
+
+          // Pauldrons
+          const pauldronGeo = new THREE.SphereGeometry(0.23, 12, 12);
+          const pL = new THREE.Mesh(pauldronGeo, gold);
+          pL.position.set(-0.38, 0.28, 0);
+          const pR = new THREE.Mesh(pauldronGeo, gold);
+          pR.position.set(0.38, 0.28, 0);
+          torsoGroup.add(pL, pR);
+
+          // Knight Helmet + Visor + Crest
+          const helm = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 0.44), steel);
+          helm.castShadow = true;
+          const visor = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.07, 0.46), matStd(0x38bdf8, 0.2, 0.1, 0x38bdf8, 1.3));
+          visor.position.y = 0.02;
+          const crest = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 0.46), gold);
+          crest.position.y = 0.26;
+          headGroup.add(helm, visor, crest);
+
+          // Right Arm + Holy Greatsword
+          const rArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.56, 0.18), steel);
+          rArmMesh.position.y = -0.24;
+          rightArm.add(rArmMesh);
+
+          const swordGroup = new THREE.Group();
+          swordGroup.position.set(0, -0.46, 0.12);
+          swordGroup.rotation.x = Math.PI / 2.3;
+          const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.28, 8), gold);
+          const guard = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.06, 0.08), gold);
+          guard.position.y = 0.14;
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.15, 0.03), matStd(0xfef08a, 0.9, 0.15, 0xfbbf24, 0.65));
+          blade.position.y = 0.72;
+          blade.castShadow = true;
+          swordGroup.add(hilt, guard, blade);
+          rightArm.add(swordGroup);
+
+          // Left Arm + Tower Shield
+          const lArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.56, 0.18), steel);
+          lArmMesh.position.y = -0.24;
+          leftArm.add(lArmMesh);
+
+          const shield = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.85, 0.54), royalBlue);
+          shield.position.set(-0.12, -0.36, 0.16);
+          const shieldRim = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.9, 0.58), gold);
+          shieldRim.position.set(-0.11, -0.36, 0.16);
+          leftArm.add(shieldRim, shield);
+
+        } else if (heroClass === 'Arcanista') {
+          // Mystic Purple & Gold Wizard Robes
+          const robeMat = matStd(0x4c1d95, 0.15, 0.75);
+          const trimGold = matStd(0xfbbf24, 0.8, 0.25, 0xf59e0b, 0.2);
+          const arcaneGlow = matStd(0xc084fc, 0.1, 0.1, 0xc084fc, 1.4);
+
+          // Flowing Robe Skirt (replaces separate legs visually while preserving subtle sway)
+          const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.44, 0.82, 14), robeMat);
+          skirt.position.y = -0.32;
+          skirt.castShadow = true;
+          leftLeg.add(skirt);
+
+          // Upper Robe Tunic
+          const tunic = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.34, 0.68, 14), robeMat);
+          tunic.castShadow = true;
+          const sash = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.33, 0.1, 14), trimGold);
+          sash.position.y = -0.22;
+          torsoGroup.add(tunic, sash);
+
+          // Wizard Head + Pointed Hat
+          const face = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 14), matStd(0x1e1b4b, 0.2, 0.6));
+          const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), arcaneGlow);
+          eyeL.position.set(-0.07, 0.02, 0.19);
+          const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), arcaneGlow);
+          eyeR.position.set(0.07, 0.02, 0.19);
+
+          const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.48, 0.04, 18), robeMat);
+          hatBrim.position.y = 0.16;
+          const hatCone = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.65, 14), robeMat);
+          hatCone.position.set(0, 0.48, -0.04);
+          hatCone.rotation.x = -0.18;
+          const hatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.255, 0.265, 0.06, 14), trimGold);
+          hatBand.position.y = 0.2;
+          headGroup.add(face, eyeL, eyeR, hatBrim, hatCone, hatBand);
+
+          // Right Arm + Crystal Staff
+          const rSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, 0.54, 10), robeMat);
+          rSleeve.position.y = -0.24;
+          rightArm.add(rSleeve);
+
+          const staffPole = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.04, 1.65, 10), matStd(0x78350f, 0.3, 0.7));
+          staffPole.position.set(0, -0.15, 0.18);
+          staffPole.rotation.x = 0.2;
+          extraSpinOrb = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), arcaneGlow);
+          extraSpinOrb.position.set(0, 0.75, 0.36);
+          rightArm.add(staffPole, extraSpinOrb);
+
+          // Left Arm + Floating Arcane Grimoire
+          const lSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, 0.54, 10), robeMat);
+          lSleeve.position.y = -0.24;
+          leftArm.add(lSleeve);
+
+          const bookCover = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, 0.36), trimGold);
+          bookCover.position.set(-0.08, -0.35, 0.25);
+          bookCover.rotation.z = 0.25;
+          const bookPages = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 0.32), matStd(0x38bdf8, 0.1, 0.2, 0x38bdf8, 0.9));
+          bookPages.position.set(-0.08, -0.33, 0.25);
+          bookPages.rotation.z = 0.25;
+          leftArm.add(bookCover, bookPages);
+
+        } else if (heroClass === 'Sombra') {
+          // Sleek Dark Assassin + Crimson Scarf + Twin Venom Daggers
+          const shadowCloth = matStd(0x0f172a, 0.35, 0.5);
+          const leather = matStd(0x1e293b, 0.45, 0.45);
+          const crimson = matStd(0xe11d48, 0.2, 0.6);
+          const venomBlade = matStd(0x38bdf8, 0.85, 0.15, 0x0ea5e9, 0.95);
+
+          // Agile Legs
+          const legGeo = new THREE.BoxGeometry(0.18, 0.74, 0.2);
+          const lLegMesh = new THREE.Mesh(legGeo, shadowCloth);
+          lLegMesh.position.y = -0.36;
+          leftLeg.add(lLegMesh);
+
+          const rLegMesh = new THREE.Mesh(legGeo, shadowCloth);
+          rLegMesh.position.y = -0.36;
+          rightLeg.add(rLegMesh);
+
+          // Slim Stealth Torso + Crimson Scarf
+          const chest = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.68, 0.32), leather);
+          chest.castShadow = true;
+          const scarfNeck = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.065, 8, 18), crimson);
+          scarfNeck.rotation.x = Math.PI / 2;
+          scarfNeck.position.y = 0.34;
+          const scarfTail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.72, 0.04), crimson);
+          scarfTail.position.set(-0.08, 0.02, -0.22);
+          scarfTail.rotation.x = 0.35;
+          torsoGroup.add(chest, scarfNeck, scarfTail);
+
+          // Assassin Hood + Glowing Cyan Eyes
+          const hood = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.52, 12), shadowCloth);
+          hood.position.y = 0.08;
+          const mask = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 12), matStd(0x020617, 0.2, 0.8));
+          const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.025, 0.04), venomBlade);
+          eyeL.position.set(-0.07, 0.02, 0.19);
+          const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.025, 0.04), venomBlade);
+          eyeR.position.set(0.07, 0.02, 0.19);
+          headGroup.add(hood, mask, eyeL, eyeR);
+
+          // Twin Daggers (Right & Left Hands)
+          [rightArm, leftArm].forEach((armGrp) => {
+            const armMesh = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.52, 0.15), leather);
+            armMesh.position.y = -0.24;
+            armGrp.add(armMesh);
+
+            const dagger = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.58, 4), venomBlade);
+            dagger.position.set(0, -0.48, 0.22);
+            dagger.rotation.x = Math.PI / 2;
+            armGrp.add(dagger);
+          });
+
+        } else {
+          // BERSERKER: Horned Helm, Fur Shoulders, War Paint & Double Battleaxe
+          const skinMat = matStd(0xd97706, 0.15, 0.65);
+          const furMat = matStd(0x451a03, 0.1, 0.9);
+          const ironMat = matStd(0x64748b, 0.85, 0.3);
+          const bloodEdge = matStd(0xf43f5e, 0.8, 0.2, 0xe11d48, 0.7);
+
+          // Heavy Legs
+          const legGeo = new THREE.BoxGeometry(0.24, 0.72, 0.26);
+          const lLegMesh = new THREE.Mesh(legGeo, furMat);
+          lLegMesh.position.y = -0.36;
+          leftLeg.add(lLegMesh);
+
+          const rLegMesh = new THREE.Mesh(legGeo, furMat);
+          rLegMesh.position.y = -0.36;
+          rightLeg.add(rLegMesh);
+
+          // Broad Muscular Torso + Fur Mantle
+          const chest = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.74, 0.42), skinMat);
+          chest.castShadow = true;
+          const strap = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.1, 0.44), furMat);
+          strap.rotation.z = 0.45;
+          const furL = new THREE.Mesh(new THREE.DodecahedronGeometry(0.25, 0), furMat);
+          furL.position.set(-0.42, 0.3, 0);
+          const furR = new THREE.Mesh(new THREE.DodecahedronGeometry(0.25, 0), furMat);
+          furR.position.set(0.42, 0.3, 0);
+          torsoGroup.add(chest, strap, furL, furR);
+
+          // Horned Viking Helmet
+          const helm = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), ironMat);
+          const hornGeo = new THREE.ConeGeometry(0.06, 0.38, 8);
+          const hornL = new THREE.Mesh(hornGeo, matStd(0xfef3c7, 0.2, 0.5));
+          hornL.position.set(-0.26, 0.18, 0);
+          hornL.rotation.z = 0.65;
+          const hornR = new THREE.Mesh(hornGeo, matStd(0xfef3c7, 0.2, 0.5));
+          hornR.position.set(0.26, 0.18, 0);
+          hornR.rotation.z = -0.65;
+          const rageEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), bloodEdge);
+          rageEyeL.position.set(-0.08, 0.02, 0.22);
+          const rageEyeR = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), bloodEdge);
+          rageEyeR.position.set(0.08, 0.02, 0.22);
+          headGroup.add(helm, hornL, hornR, rageEyeL, rageEyeR);
+
+          // Arms + Colossal Double-Bladed Battleaxe
+          const rArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.56, 0.2), skinMat);
+          rArmMesh.position.y = -0.24;
+          rightArm.add(rArmMesh);
+
+          const lArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.56, 0.2), skinMat);
+          lArmMesh.position.y = -0.24;
+          leftArm.add(lArmMesh);
+
+          const axeGroup = new THREE.Group();
+          axeGroup.position.set(0, -0.46, 0.15);
+          axeGroup.rotation.x = Math.PI / 2.2;
+          const haft = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 1.45, 8), furMat);
+          haft.position.y = 0.45;
+          const bladeLeft = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.04), bloodEdge);
+          bladeLeft.position.set(-0.18, 0.98, 0);
+          const bladeRight = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.04), bloodEdge);
+          bladeRight.position.set(0.18, 0.98, 0);
+          axeGroup.add(haft, bladeLeft, bladeRight);
+          rightArm.add(axeGroup);
+        }
+
+        bodyGroup.add(leftLeg, rightLeg, torsoGroup, headGroup, rightArm, leftArm);
+        scene.add(root);
+
+        heroRig = {
+          root,
+          bodyGroup,
+          leftLeg,
+          rightLeg,
+          torsoGroup,
+          headGroup,
+          rightArm,
+          leftArm,
+          auraMat,
+          auraMesh,
+          extraSpinOrb,
+          baseX: -1.55
+        };
+      }
+
+      /**
+       * Builds a 3D Monster or Boss model matching the encounter
+       */
+      function setEnemyModel(templateId, isBoss) {
+        if (!initialized) init();
+        if (!scene) return;
+
+        if (enemyRig && enemyRig.root) {
+          scene.remove(enemyRig.root);
+        }
+
+        const root = new THREE.Group();
+        const scale = isBoss ? 1.38 : 1.0;
+        root.scale.set(scale, scale, scale);
+        root.position.set(1.6, 0, -0.1);
+        root.rotation.y = -Math.PI / 2;
+
+        const bodyGroup = new THREE.Group();
+        root.add(bodyGroup);
+
+        let wingL = null;
+        let wingR = null;
+
+        if (templateId === 'wolf') {
+          const fur = matStd(0x1e293b, 0.25, 0.75);
+          const eyeGlow = matStd(0x38bdf8, 0.1, 0.1, 0x38bdf8, 1.5);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.48, 1.05), fur);
+          torso.position.y = 0.65;
+          torso.castShadow = true;
+          const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.4, 0.45), fur);
+          head.position.set(0, 0.88, 0.58);
+          const snout = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.32), matStd(0x334155, 0.2, 0.7));
+          snout.position.set(0, 0.82, 0.85);
+          const eL = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), eyeGlow);
+          eL.position.set(-0.11, 0.94, 0.79);
+          const eR = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), eyeGlow);
+          eR.position.set(0.11, 0.94, 0.79);
+          bodyGroup.add(torso, head, snout, eL, eR);
+
+          [[-0.18, 0.35], [0.18, 0.35], [-0.18, -0.35], [0.18, -0.35]].forEach(([lx, lz]) => {
+            const paw = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.48, 0.14), fur);
+            paw.position.set(lx, 0.24, lz);
+            bodyGroup.add(paw);
+          });
+        } else if (templateId === 'goblin') {
+          const skin = matStd(0x16a34a, 0.15, 0.65);
+          const vest = matStd(0x78350f, 0.2, 0.85);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.55, 0.34), vest);
+          torso.position.y = 0.75;
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), skin);
+          head.position.y = 1.18;
+          const earL = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.26, 6), skin);
+          earL.position.set(-0.28, 1.2, 0);
+          earL.rotation.z = 1.1;
+          const earR = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.26, 6), skin);
+          earR.position.set(0.28, 1.2, 0);
+          earR.rotation.z = -1.1;
+          const club = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.04, 0.75, 8), matStd(0x92400e, 0.2, 0.8));
+          club.position.set(0.34, 0.78, 0.22);
+          club.rotation.x = 0.7;
+          bodyGroup.add(torso, head, earL, earR, club);
+        } else if (templateId === 'golem') {
+          const rock = matStd(0x1e1b2e, 0.4, 0.85);
+          const magma = matStd(0xf97316, 0.1, 0.2, 0xea580c, 1.4);
+          const torso = new THREE.Mesh(new THREE.DodecahedronGeometry(0.62, 0), rock);
+          torso.position.y = 1.05;
+          torso.castShadow = true;
+          const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.25, 0), magma);
+          core.position.set(0, 1.05, 0.45);
+          const fistL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.45, 0.36), rock);
+          fistL.position.set(-0.68, 0.75, 0.2);
+          const fistR = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.45, 0.36), rock);
+          fistR.position.set(0.68, 0.75, 0.2);
+          bodyGroup.add(torso, core, fistL, fistR);
+        } else if (templateId === 'dragon') {
+          // Winged Dragon Boss
+          const scales = matStd(0x9f1239, 0.55, 0.35);
+          const fireGlow = matStd(0xfbbf24, 0.1, 0.1, 0xf97316, 1.5);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.65, 1.15), scales);
+          torso.position.y = 0.95;
+          torso.rotation.x = -0.25;
+          const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 0.65, 10), scales);
+          neck.position.set(0, 1.45, 0.48);
+          neck.rotation.x = 0.35;
+          const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.3, 0.54), scales);
+          head.position.set(0, 1.72, 0.72);
+          const jawGlow = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.42), fireGlow);
+          jawGlow.position.set(0, 1.62, 0.76);
+
+          wingL = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.05, 0.62), scales);
+          wingL.position.set(-0.75, 1.32, 0.05);
+          wingL.rotation.z = 0.35;
+
+          wingR = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.05, 0.62), scales);
+          wingR.position.set(0.75, 1.32, 0.05);
+          wingR.rotation.z = -0.35;
+
+          bodyGroup.add(torso, neck, head, jawGlow, wingL, wingR);
+        } else {
+          // Skeleton / Treant / Lich default articulated dark entity
+          const bodyCol = templateId === 'treant' ? 0x064e3b : (templateId === 'lich' ? 0x3b0764 : 0x334155);
+          const eyeCol = templateId === 'treant' ? 0x34d399 : (templateId === 'lich' ? 0xe879f9 : 0xf43f5e);
+          const armor = matStd(bodyCol, 0.35, 0.65);
+          const glow = matStd(eyeCol, 0.1, 0.1, eyeCol, 1.4);
+
+          const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 0.95, 12), armor);
+          torso.position.y = 0.95;
+          torso.castShadow = true;
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), armor);
+          head.position.y = 1.62;
+          const eye1 = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), glow);
+          eye1.position.set(-0.09, 1.64, 0.25);
+          const eye2 = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), glow);
+          eye2.position.set(0.09, 1.64, 0.25);
+          const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), glow);
+          core.position.set(0, 1.05, 0.36);
+          bodyGroup.add(torso, head, eye1, eye2, core);
+        }
+
+        scene.add(root);
+        enemyRig = {
+          root,
+          bodyGroup,
+          wingL,
+          wingR,
+          baseX: 1.6
+        };
+      }
+
+      function triggerHeroAttack(isCrit) {
+        heroAttackAnim = 1.0;
+        enemyHitAnim = 1.0;
+        slashAnim = 1.0;
+        if (slashMesh) {
+          slashMesh.material.color.setHex(isCrit ? 0xfbbf24 : 0x38bdf8);
+          slashMesh.material.emissive.setHex(isCrit ? 0xf59e0b : 0x0284c7);
+        }
+      }
+
+      function triggerEnemyAttack(wasDodged) {
+        enemyAttackAnim = 1.0;
+        if (wasDodged) {
+          heroDodgeAnim = 1.0;
+        } else {
+          heroHitAnim = 1.0;
+        }
+      }
+
+      function setBuffState(active) {
+        buffActiveFlag = active;
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (!initialized || !renderer || !scene || !camera) return;
+
+        clockTime += 0.04;
+
+        // Animate Hero 3D Rig
+        if (heroRig) {
+          const breathe = Math.sin(clockTime * 1.4) * 0.035;
+          heroRig.torsoGroup.position.y = 1.12 + breathe;
+          heroRig.headGroup.position.y = 1.66 + breathe * 1.1;
+
+          // Subtle combat footwork
+          heroRig.leftLeg.rotation.x = Math.sin(clockTime * 1.4) * 0.08;
+          heroRig.rightLeg.rotation.x = -Math.sin(clockTime * 1.4) * 0.08;
+
+          // Orbiting crystal orb for Arcanista
+          if (heroRig.extraSpinOrb) {
+            heroRig.extraSpinOrb.rotation.y += 0.06;
+            heroRig.extraSpinOrb.position.y = 0.75 + Math.sin(clockTime * 2.5) * 0.05;
+          }
+
+          // Buff aura under feet
+          if (heroRig.auraMat && heroRig.auraMesh) {
+            heroRig.auraMat.opacity = buffActiveFlag ? (0.45 + Math.sin(clockTime * 3) * 0.2) : 0.0;
+            heroRig.auraMesh.rotation.z += 0.025;
+          }
+
+          // Hero Attack Lunge & Weapon Swing
+          if (heroAttackAnim > 0) {
+            const p = Math.sin(heroAttackAnim * Math.PI);
+            heroRig.root.position.x = heroRig.baseX + p * 1.35;
+            heroRig.rightArm.rotation.x = -0.9 + p * 2.1;
+            heroRig.leftArm.rotation.x = -0.5 + p * 1.4;
+            heroRig.torsoGroup.rotation.y = p * 0.35;
+            heroAttackAnim = Math.max(0, heroAttackAnim - 0.085);
+          } else {
+            heroRig.root.position.x = heroRig.baseX;
+            heroRig.rightArm.rotation.x = -0.25 + Math.sin(clockTime * 1.4) * 0.08;
+            heroRig.leftArm.rotation.x = -0.2 - Math.sin(clockTime * 1.4) * 0.08;
+            heroRig.torsoGroup.rotation.y = 0;
+          }
+
+          // Hero Dodge Sidestep
+          if (heroDodgeAnim > 0) {
+            const d = Math.sin(heroDodgeAnim * Math.PI);
+            heroRig.root.position.z = 0.15 + d * 0.75;
+            heroRig.bodyGroup.rotation.z = d * 0.25;
+            heroDodgeAnim = Math.max(0, heroDodgeAnim - 0.08);
+          } else {
+            heroRig.root.position.z = 0.15;
+            heroRig.bodyGroup.rotation.z = 0;
+          }
+
+          // Hero Hit Recoil
+          if (heroHitAnim > 0) {
+            const h = Math.sin(heroHitAnim * Math.PI);
+            heroRig.bodyGroup.position.x = -h * 0.22;
+            heroHitAnim = Math.max(0, heroHitAnim - 0.09);
+          } else {
+            heroRig.bodyGroup.position.x = 0;
+          }
+        }
+
+        // Animate Slash Wave
+        if (slashMesh) {
+          if (slashAnim > 0) {
+            slashMesh.material.opacity = slashAnim * 0.9;
+            slashMesh.scale.setScalar(0.8 + (1 - slashAnim) * 0.7);
+            slashMesh.rotation.z = (1 - slashAnim) * 1.6;
+            slashAnim = Math.max(0, slashAnim - 0.09);
+          } else {
+            slashMesh.material.opacity = 0;
+          }
+        }
+
+        // Animate Enemy 3D Rig
+        if (enemyRig) {
+          enemyRig.bodyGroup.position.y = Math.sin(clockTime * 1.6 + 1) * 0.05;
+          if (enemyRig.wingL && enemyRig.wingR) {
+            const flap = Math.sin(clockTime * 3.2) * 0.35;
+            enemyRig.wingL.rotation.z = 0.35 + flap;
+            enemyRig.wingR.rotation.z = -0.35 - flap;
+          }
+
+          if (enemyAttackAnim > 0) {
+            const p = Math.sin(enemyAttackAnim * Math.PI);
+            enemyRig.root.position.x = enemyRig.baseX - p * 1.25;
+            enemyAttackAnim = Math.max(0, enemyAttackAnim - 0.085);
+          } else {
+            enemyRig.root.position.x = enemyRig.baseX;
+          }
+
+          if (enemyHitAnim > 0) {
+            const h = Math.sin(enemyHitAnim * Math.PI);
+            enemyRig.bodyGroup.position.x = h * 0.28;
+            enemyHitAnim = Math.max(0, enemyHitAnim - 0.09);
+          } else {
+            enemyRig.bodyGroup.position.x = 0;
+          }
+        }
+
+        if (dustPoints) {
+          dustPoints.rotation.y += 0.002;
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      return {
+        init,
+        onResize,
+        resetCamera,
+        setBiomeTheme,
+        setHeroClass,
+        setEnemyModel,
+        triggerHeroAttack,
+        triggerEnemyAttack,
+        setBuffState
+      };
+    })();
+
+    /**
+     * =========================================================================
+     * 5. GAME DATA DEFINITIONS (BIOMES, MONSTERS, RARITIES, ALCHEMY, RELICS)
      * =========================================================================
      */
     const BIOMES = [
       {
         id: 'forest',
         name: 'Floresta Sombria',
-        bgClass: 'from-emerald-950/60 via-slate-950 to-slate-950',
-        mistStyle: 'radial-gradient(circle at 50% 30%, rgba(16,185,129,0.28), transparent 70%)',
         particle: 'rgba(52, 211, 153, 0.45)',
         desc: 'Bosques antigos cobertos por esporos luminescentes e feras corrompidas.'
       },
       {
         id: 'ruins',
         name: 'Ruínas Antigas',
-        bgClass: 'from-amber-950/55 via-slate-950 to-slate-950',
-        mistStyle: 'radial-gradient(circle at 50% 30%, rgba(245,158,11,0.25), transparent 70%)',
         particle: 'rgba(251, 191, 36, 0.42)',
         desc: 'Templos esquecidos guardados por golens de pedra e espectros rúnicos.'
       },
       {
         id: 'abyss',
         name: 'Abismo Vulcânico',
-        bgClass: 'from-rose-950/65 via-slate-950 to-slate-950',
-        mistStyle: 'radial-gradient(circle at 50% 30%, rgba(244,63,94,0.28), transparent 70%)',
         particle: 'rgba(251, 113, 133, 0.48)',
         desc: 'Fendas de magma onde dragões de cinzas e demônios forjam suas lâminas.'
       },
       {
         id: 'astral',
         name: 'Cidadela Astral',
-        bgClass: 'from-purple-950/65 via-slate-950 to-slate-950',
-        mistStyle: 'radial-gradient(circle at 50% 30%, rgba(168,85,247,0.3), transparent 70%)',
         particle: 'rgba(192, 132, 252, 0.5)',
         desc: 'O plano celestial onde entidades cósmicas testam os heróis ascendidos.'
       }
@@ -1284,9 +2052,9 @@
     ];
 
     const POTION_RECIPES = [
-      { id: 'fury', name: 'Poção de Fúria', icon: '🧪', herbCost: 8, brewTime: 6, duration: 25, desc: '+50% Dano Total por 25s', color: 'rose' },
-      { id: 'fortune', name: 'Elixir de Fortuna', icon: '✨', herbCost: 12, brewTime: 8, duration: 30, desc: '+80% Ouro Recebido por 30s', color: 'amber' },
-      { id: 'haste', name: 'Néctar da Rapidez', icon: '⚡', herbCost: 15, brewTime: 10, duration: 25, desc: '+45% Vel. Ataque por 25s', color: 'sky' }
+      { id: 'fury', name: 'Poção de Fúria', icon: '🧪', herbCost: 8, brewTime: 6, duration: 25, desc: '+50% Dano Total por 25s' },
+      { id: 'fortune', name: 'Elixir de Fortuna', icon: '✨', herbCost: 12, brewTime: 8, duration: 30, desc: '+80% Ouro Recebido por 30s' },
+      { id: 'haste', name: 'Néctar da Rapidez', icon: '⚡', herbCost: 15, brewTime: 10, duration: 25, desc: '+45% Vel. Ataque por 25s' }
     ];
 
     const RELIC_DEFS = [
@@ -1296,27 +2064,7 @@
       { id: 'soulSwift', name: 'Botas do Vento Astral', icon: '🌪️', baseCost: 3, desc: '+10% Vel. Ataque por nível' }
     ];
 
-    function getHeroSVG(heroClass) {
-      const accent = {
-        Paladino: '#fbbf24',
-        Arcanista: '#c084fc',
-        Sombra: '#38bdf8',
-        Berserker: '#f43f5e'
-      }[heroClass] || '#fbbf24';
-
-      return `
-        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-[0_6px_12px_rgba(0,0,0,0.85)]">
-          <ellipse cx="50" cy="90" rx="26" ry="6" fill="rgba(0,0,0,0.55)" />
-          <path d="M32 45 L68 45 L74 84 L26 84 Z" fill="#1e293b" stroke="${accent}" stroke-width="2.5" />
-          <circle cx="50" cy="30" r="15" fill="#334155" stroke="${accent}" stroke-width="2.5" />
-          <path d="M40 28 L60 28" stroke="${accent}" stroke-width="3" stroke-linecap="round" />
-          <path d="M74 22 L84 68 L77 70 L68 25 Z" fill="#e2e8f0" stroke="${accent}" stroke-width="1.5" />
-          <rect x="66" y="54" width="18" height="4" rx="2" fill="${accent}" />
-        </svg>
-      `;
-    }
-
-    function getEnemySVG(template, isBoss) {
+    function getEnemyBestiarySVG(template, isBoss) {
       const c = template.color || '#f43f5e';
       const scale = isBoss ? 'scale-110' : '';
       return `
@@ -1335,7 +2083,7 @@
 
     /**
      * =========================================================================
-     * 5. ACCOUNT SYSTEM & GAME PERSISTENCE (LOCALSTORAGE + OFFLINE CALCULATOR)
+     * 6. ACCOUNT SYSTEM & GAME PERSISTENCE (LOCALSTORAGE + OFFLINE CALCULATOR)
      * =========================================================================
      */
     const ACCOUNTS_KEY = 'eldoria_accounts_v1';
@@ -1361,8 +2109,9 @@
     let lastTickTime = Date.now();
     let saveAccumulator = 0;
 
-    function createDefaultState() {
+    function createDefaultState(heroClass = 'Paladino') {
       return {
+        heroClass,
         gold: 25,
         herbs: 10,
         shards: 5,
@@ -1585,6 +2334,9 @@
       saveAccountsMap(accounts);
 
       const wasGuest = currentSession && currentSession.isGuest && state;
+      if (wasGuest && state) {
+        state.heroClass = selectedRegClass;
+      }
 
       startAuthenticatedSession({
         usernameLower: key,
@@ -1594,7 +2346,7 @@
         isGuest: false
       }, wasGuest);
 
-      showToast(`🎉 Bem-vindo(a), ${rawName} (${selectedRegClass})!`, 'gold');
+      showToast(`🎉 Bem-vindo(a), ${rawName} (${selectedRegClass} 3D)!`, 'gold');
     }
 
     function loginAsGuest() {
@@ -1629,6 +2381,27 @@
       document.getElementById('site-main-wrapper').classList.add('hidden');
     }
 
+    function changeActiveHeroClass(newClass) {
+      if (!state) return;
+      state.heroClass = newClass;
+      if (currentSession) {
+        currentSession.heroClass = newClass;
+        currentSession.crest = CLASS_CRESTS[newClass] || '🛡️';
+        document.getElementById('nav-user-crest').textContent = currentSession.crest;
+        document.getElementById('hero-card-crest').textContent = currentSession.crest;
+        document.getElementById('hero-card-title').textContent = `${newClass} de Eldoria`;
+        if (currentSession.isGuest) {
+          document.getElementById('ui-arena-hero-name').textContent = newClass;
+        }
+        try {
+          localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+        } catch (e) {}
+      }
+      Arena3D.setHeroClass(newClass);
+      saveGame(true);
+      showToast(`Modelo 3D alterado para ${newClass}!`, 'amber');
+    }
+
     function startAuthenticatedSession(sessionObj, keepCurrentState = false) {
       SoundFX.play('levelup');
       currentSession = sessionObj;
@@ -1636,27 +2409,13 @@
         localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
       } catch (e) {}
 
-      document.getElementById('nav-user-crest').textContent = sessionObj.crest;
-      document.getElementById('nav-user-name').textContent = sessionObj.displayName;
-      document.getElementById('btn-nav-link-account').classList.toggle('hidden', !sessionObj.isGuest);
-
-      document.getElementById('hero-card-crest').textContent = sessionObj.crest;
-      document.getElementById('hero-card-account-tag').textContent = sessionObj.isGuest
-        ? 'Modo Convidado'
-        : `Conta: ${sessionObj.displayName}`;
-      document.getElementById('hero-card-title').textContent = `${sessionObj.heroClass} de Eldoria`;
-      document.getElementById('ui-arena-hero-name').textContent = sessionObj.isGuest
-        ? sessionObj.heroClass
-        : sessionObj.displayName;
-
-      document.getElementById('hero-svg-container').innerHTML = getHeroSVG(sessionObj.heroClass);
-
       document.getElementById('auth-portal-screen').classList.add('hidden');
       document.getElementById('site-main-header').classList.remove('hidden');
       document.getElementById('site-main-wrapper').classList.remove('hidden');
 
       if (!keepCurrentState) {
         const hadSave = loadGame();
+        if (!state.heroClass) state.heroClass = sessionObj.heroClass || 'Paladino';
         if (!state.enemy) spawnEnemy(true);
         if (hadSave) {
           processOfflineProgress();
@@ -1664,6 +2423,34 @@
       } else {
         saveGame(true);
       }
+
+      const activeClass = state.heroClass || sessionObj.heroClass || 'Paladino';
+      const crest = CLASS_CRESTS[activeClass] || sessionObj.crest || '🛡️';
+
+      document.getElementById('nav-user-crest').textContent = crest;
+      document.getElementById('nav-user-name').textContent = sessionObj.displayName;
+      document.getElementById('btn-nav-link-account').classList.toggle('hidden', !sessionObj.isGuest);
+
+      document.getElementById('hero-card-crest').textContent = crest;
+      document.getElementById('hero-card-account-tag').textContent = sessionObj.isGuest
+        ? 'Modo Convidado'
+        : `Conta: ${sessionObj.displayName}`;
+      document.getElementById('hero-card-title').textContent = `${activeClass} de Eldoria`;
+      document.getElementById('ui-arena-hero-name').textContent = sessionObj.isGuest
+        ? activeClass
+        : sessionObj.displayName;
+
+      const switcher = document.getElementById('arena-class-switcher');
+      if (switcher) switcher.value = activeClass;
+
+      // Initialize & render 3D Arena now that container is visible
+      Arena3D.init();
+      Arena3D.onResize();
+      Arena3D.setHeroClass(activeClass);
+      if (state.enemy) {
+        Arena3D.setEnemyModel(state.enemy.templateId, state.enemy.isBoss);
+      }
+      updateBiomeVisuals();
 
       refreshAllStaticPanels();
 
@@ -1705,7 +2492,7 @@
         const raw = localStorage.getItem(getActiveSaveKey()) || (currentSession && currentSession.isGuest ? localStorage.getItem(BASE_SAVE_KEY) : null);
         if (raw) {
           const parsed = JSON.parse(raw);
-          const def = createDefaultState();
+          const def = createDefaultState(currentSession ? currentSession.heroClass : 'Paladino');
           state = {
             ...def,
             ...parsed,
@@ -1721,7 +2508,7 @@
         }
       } catch (e) {}
 
-      state = createDefaultState();
+      state = createDefaultState(currentSession ? currentSession.heroClass : 'Paladino');
       return false;
     }
 
@@ -1768,7 +2555,8 @@
     function confirmHardReset() {
       closeResetModal();
       localStorage.removeItem(getActiveSaveKey());
-      state = createDefaultState();
+      const cls = currentSession ? currentSession.heroClass : 'Paladino';
+      state = createDefaultState(cls);
       spawnEnemy(true);
       refreshAllStaticPanels();
       showToast('Jogo reiniciado do zero!', 'amber');
@@ -1776,7 +2564,7 @@
 
     /**
      * =========================================================================
-     * 6. COMBAT STATS, SCALING & CORE IDLE LOOP
+     * 7. COMBAT STATS, SCALING & CORE IDLE LOOP
      * =========================================================================
      */
     function getMilestoneMult(lvl) {
@@ -1855,10 +2643,7 @@
         state.heroHp = getComputedHeroStats().maxHp;
       }
 
-      const enemyContainer = document.getElementById('enemy-svg-container');
-      if (enemyContainer) {
-        enemyContainer.innerHTML = getEnemySVG(template, isBoss);
-      }
+      Arena3D.setEnemyModel(template.id, isBoss);
       updateBiomeVisuals();
     }
 
@@ -1867,10 +2652,7 @@
       if (lastBiomeId !== biome.id) {
         lastBiomeId = biome.id;
         ParticleSystem.setColor(biome.particle);
-        const bg = document.getElementById('arena-biome-bg');
-        const mist = document.getElementById('arena-biome-mist');
-        if (bg) bg.className = `absolute inset-0 bg-gradient-to-b ${biome.bgClass} transition-colors duration-700 pointer-events-none`;
-        if (mist) mist.style.background = biome.mistStyle;
+        Arena3D.setBiomeTheme(biome.id);
       }
       const bName = document.getElementById('ui-biome-name');
       if (bName) bName.textContent = biome.name;
@@ -1882,41 +2664,11 @@
       if (!layer) return;
       const el = document.createElement('div');
       el.className = `floating-dmg font-extrabold text-xs sm:text-sm ${colorClass}`;
-      el.style.left = isHeroSide ? `${24 + Math.random() * 10}%` : `${68 + Math.random() * 12}%`;
-      el.style.top = `${35 + Math.random() * 18}%`;
+      el.style.left = isHeroSide ? `${24 + Math.random() * 10}%` : `${66 + Math.random() * 12}%`;
+      el.style.top = `${36 + Math.random() * 16}%`;
       el.textContent = text;
       layer.appendChild(el);
       setTimeout(() => el.remove(), 950);
-    }
-
-    function triggerCombatVisuals(isCrit) {
-      if (!fxEnabled) return;
-      const heroEl = document.getElementById('hero-svg-container');
-      const enemyEl = document.getElementById('enemy-svg-container');
-      const slashEl = document.getElementById('slash-effect-svg');
-      const arenaEl = document.getElementById('arena-box');
-
-      if (heroEl) {
-        heroEl.classList.remove('anim-hero-lunge');
-        void heroEl.offsetWidth;
-        heroEl.classList.add('anim-hero-lunge');
-      }
-      if (enemyEl) {
-        enemyEl.classList.remove('anim-hit-flash');
-        void enemyEl.offsetWidth;
-        enemyEl.classList.add('anim-hit-flash');
-      }
-      if (slashEl) {
-        slashEl.classList.remove('hidden', 'anim-slash');
-        void slashEl.offsetWidth;
-        slashEl.classList.add('anim-slash');
-        setTimeout(() => slashEl.classList.add('hidden'), 320);
-      }
-      if (isCrit && arenaEl) {
-        arenaEl.classList.remove('anim-shake');
-        void arenaEl.offsetWidth;
-        arenaEl.classList.add('anim-shake');
-      }
     }
 
     function gameTick() {
@@ -2025,7 +2777,17 @@
 
       state.enemy.hp -= dmg;
       SoundFX.play(isCrit ? 'crit' : 'hit');
-      triggerCombatVisuals(isCrit);
+      Arena3D.triggerHeroAttack(isCrit);
+
+      if (isCrit && fxEnabled) {
+        const arenaEl = document.getElementById('arena-3d-wrapper');
+        if (arenaEl) {
+          arenaEl.classList.remove('anim-shake');
+          void arenaEl.offsetWidth;
+          arenaEl.classList.add('anim-shake');
+        }
+      }
+
       spawnFloatingText(isCrit ? `💥 ${formatNum(dmg)}!` : `-${formatNum(dmg)}`, isCrit ? 'text-amber-300 text-base' : 'text-slate-100', false);
 
       if (state.enemy.hp <= 0) {
@@ -2037,10 +2799,12 @@
       if (!state.enemy) return;
       const dodgeChance = Math.min(35, state.stats.agi * 0.2);
       if (Math.random() * 100 < dodgeChance) {
+        Arena3D.triggerEnemyAttack(true);
         spawnFloatingText('💨 Esquiva!', 'text-sky-300', true);
         return;
       }
 
+      Arena3D.triggerEnemyAttack(false);
       const dmg = Math.max(1, state.enemy.atk);
       state.heroHp -= dmg;
       spawnFloatingText(`-${formatNum(dmg)}`, 'text-rose-400', true);
@@ -2127,7 +2891,7 @@
       }
 
       if (state.inventory.length >= 16) {
-        const oldest = state.inventory.shift();
+        state.inventory.shift();
         state.shards += 2;
       }
       state.inventory.push(newItem);
@@ -2139,7 +2903,7 @@
 
     /**
      * =========================================================================
-     * 7. PLAYER INTERACTIONS (SKILLS, UPGRADES, GEAR, FORGE, ALCHEMY, ASCEND)
+     * 8. PLAYER INTERACTIONS (SKILLS, UPGRADES, GEAR, FORGE, ALCHEMY, ASCEND)
      * =========================================================================
      */
     function useSkill(index, silent = false) {
@@ -2324,7 +3088,7 @@
 
     /**
      * =========================================================================
-     * 8. UI RENDERING (HUD & MANAGEMENT TABS)
+     * 9. UI RENDERING (HUD & MANAGEMENT TABS)
      * =========================================================================
      */
     function switchTab(tabId) {
@@ -2507,7 +3271,7 @@
     function renderAlchemyPanel() {
       if (!state) return;
       const grid = document.getElementById('alchemy-cauldrons-grid');
-      grid.innerHTML = state.alchemyQueues.map((q, idx) => {
+      grid.innerHTML = state.alchemyQueues.map((q) => {
         const rec = POTION_RECIPES.find(r => r.id === q.recipeId) || POTION_RECIPES[0];
         const count = state.potions[rec.id] || 0;
         const pct = q.active ? Math.min(100, (q.progress / rec.brewTime) * 100) : 0;
@@ -2605,10 +3369,9 @@
       document.getElementById('hero-hp-text').textContent = `${formatNum(state.heroHp)} / ${formatNum(stats.maxHp)}`;
       document.getElementById('hero-atb-bar').style.width = `${Math.min(100, state.heroAtb * 100)}%`;
 
-      // Hero Aura when buffed
+      // 3D Buff Aura State
       const hasBuff = Object.values(state.activeBuffs).some(v => v > 0);
-      const auraEl = document.getElementById('hero-buff-aura');
-      if (auraEl) auraEl.classList.toggle('hidden', !hasBuff);
+      Arena3D.setBuffState(hasBuff);
 
       // Active Buff Pills
       const buffsBar = document.getElementById('active-buffs-bar');
@@ -2654,7 +3417,7 @@
 
     /**
      * =========================================================================
-     * 9. WEBSITE PORTAL NAVIGATION, FULLSCREEN & BESTIARY ENCYCLOPEDIA
+     * 10. WEBSITE PORTAL NAVIGATION, FULLSCREEN & BESTIARY ENCYCLOPEDIA
      * =========================================================================
      */
     function scrollToGame() {
@@ -2682,13 +3445,22 @@
       temp.remove();
     }
 
+    function resetArenaCamera() {
+      SoundFX.play('click');
+      Arena3D.resetCamera();
+    }
+
     function toggleGameFullscreen() {
       const frame = document.getElementById('game-window-frame');
       if (!frame) return;
       if (!document.fullscreenElement) {
-        if (frame.requestFullscreen) frame.requestFullscreen().catch(() => {});
+        if (frame.requestFullscreen) {
+          frame.requestFullscreen().then(() => setTimeout(() => Arena3D.onResize(), 120)).catch(() => {});
+        }
       } else {
-        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        if (document.exitFullscreen) {
+          document.exitFullscreen().then(() => setTimeout(() => Arena3D.onResize(), 120)).catch(() => {});
+        }
       }
     }
 
@@ -2752,7 +3524,7 @@
 
       grid.innerHTML = list.map(m => `
         <article class="rpg-panel rounded-2xl p-4 flex flex-col items-center text-center space-y-2 ${m.isBoss ? 'border-amber-500/40' : 'border-slate-800'}">
-          <div class="w-20 h-20">${getEnemySVG(m, m.isBoss)}</div>
+          <div class="w-20 h-20">${getEnemyBestiarySVG(m, m.isBoss)}</div>
           <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${m.isBoss ? 'bg-red-500/20 text-red-300' : 'bg-slate-800 text-slate-300'}">
             ${m.isBoss ? 'CHEFE DE ESTÁGIO' : 'Criatura Comum'}
           </span>
@@ -2764,7 +3536,7 @@
 
     /**
      * =========================================================================
-     * 10. INITIALIZATION ON WINDOW LOAD
+     * 11. INITIALIZATION ON WINDOW LOAD
      * =========================================================================
      */
     window.onload = function () {
