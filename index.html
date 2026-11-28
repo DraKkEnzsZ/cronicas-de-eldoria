@@ -246,8 +246,8 @@
     </div>
 
     <div class="flex items-center gap-1.5 text-xs">
-      <button type="button" id="btn-travel-island" onclick="toggleIslandTravel()" class="tibia-btn px-2.5 py-1 rounded font-bold text-purple-200" title="Viajar pelo Portal Dimensional">
-        🌀 Ilha Selvagem
+      <button type="button" id="btn-travel-island" onclick="toggleIslandTravel()" class="tibia-btn px-2.5 py-1 rounded font-bold text-emerald-300" title="Viajar pelo Portal Dimensional">
+        👺 Ninho dos Goblins
       </button>
       <button type="button" onclick="teleportCenter()" class="tibia-btn px-2.5 py-1 rounded font-bold text-amber-200" title="Voltar ao Cristal Central">
         🏛️ Cristal Central
@@ -509,7 +509,7 @@
             </div>
           </div>
           <p class="text-[10px] text-zinc-400 leading-relaxed">
-            Treine seus golpes no <strong>Boneco de Treino</strong> ou enfrente criaturas na <strong>Ilha Selvagem</strong> para evoluir suas habilidades!
+            Treine seus golpes no <strong>Boneco de Treino</strong> ou invada o <strong>Ninho dos Goblins</strong> para evoluir suas habilidades!
           </p>
         </div>
 
@@ -530,53 +530,65 @@
   <script>
     /**
      * =========================================================================
-     * 1. ÁUDIO SINTETIZADO (WEB AUDIO API)
+     * 1. SINTETIZADOR DE EFEITOS SONOROS (WEB AUDIO API)
      * =========================================================================
      */
     const Sfx = (() => {
       let ctx = null;
       let on = true;
 
-      function play(kind) {
+      function ensureCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+      }
+
+      function play(type) {
         if (!on) return;
         try {
-          if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-          if (ctx.state === 'suspended') ctx.resume();
-          const t = ctx.currentTime;
+          ensureCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
           const osc = ctx.createOscillator();
-          const g = ctx.createGain();
-          osc.connect(g);
-          g.connect(ctx.destination);
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
 
-          if (kind === 'hit') {
+          if (type === 'hit') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(175, now);
+            osc.frequency.exponentialRampToValueAtTime(55, now + 0.11);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc.start(now);
+            osc.stop(now + 0.12);
+          } else if (type === 'spell') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(420, now);
+            osc.frequency.exponentialRampToValueAtTime(840, now + 0.22);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+            osc.start(now);
+            osc.stop(now + 0.24);
+          } else if (type === 'coin') {
             osc.type = 'triangle';
-            osc.frequency.setValueAtTime(195, t);
-            osc.frequency.exponentialRampToValueAtTime(65, t + 0.09);
-            g.gain.setValueAtTime(0.08, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
-            osc.start(t); osc.stop(t + 0.09);
-          } else if (kind === 'spell') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(440, t);
-            osc.frequency.exponentialRampToValueAtTime(790, t + 0.18);
-            g.gain.setValueAtTime(0.08, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
-            osc.start(t); osc.stop(t + 0.18);
-          } else if (kind === 'coin') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(880, t);
-            osc.frequency.setValueAtTime(1200, t + 0.06);
-            g.gain.setValueAtTime(0.07, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-            osc.start(t); osc.stop(t + 0.14);
-          } else if (kind === 'lvl') {
-            osc.type = 'square';
-            osc.frequency.setValueAtTime(330, t);
-            osc.frequency.setValueAtTime(440, t + 0.09);
-            osc.frequency.setValueAtTime(660, t + 0.18);
-            g.gain.setValueAtTime(0.08, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
-            osc.start(t); osc.stop(t + 0.34);
+            osc.frequency.setValueAtTime(980, now);
+            osc.frequency.setValueAtTime(1320, now + 0.06);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.start(now);
+            osc.stop(now + 0.16);
+          } else if (type === 'lvl') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(330, now);
+            osc.frequency.setValueAtTime(440, now + 0.09);
+            osc.frequency.setValueAtTime(660, now + 0.18);
+            gain.gain.setValueAtTime(0.13, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+            osc.start(now);
+            osc.stop(now + 0.36);
           }
         } catch (e) {}
       }
@@ -589,23 +601,25 @@
 
     /**
      * =========================================================================
-     * 2. CONFIGURAÇÃO DAS ILHAS FLUTUANTES 3D (PRAÇA CENTRAL & ILHA SELVAGEM)
+     * 2. CONFIGURAÇÃO DAS ILHAS FLUTUANTES 3D (PRAÇA CENTRAL & NINHO DOS GOBLINS)
      * =========================================================================
      * Códigos de Tile:
-     * 0 = Grama Celeste / Selvagem
-     * 1 = Calçamento de Pedra / Trilha de Terra
-     * 2 = Piso Sagrado do Santuário / Ruínas Antigas
-     * 3 = Piso de Madeira das Tendas / Pontes
+     * 0 = Grama Celeste / Musgo Sombrio
+     * 1 = Calçamento de Pedra / Estrada de Lama Batida
+     * 2 = Piso Sagrado do Santuário / Arena Ritualística do Chefe
+     * 3 = Piso de Madeira das Tendas / Pontes sobre o Pântano
      * 4 = Portal Dimensional (Teleporte entre Ilhas Flutuantes)
+     * 5 = Poço Tóxico Borbulhante (Obstáculo Ambiental)
      */
     const TILE_WORLD_SIZE = 2.0;
     const PLAZA_SIZE = 15;
-    const WILD_SIZE = 17;
+    const WILD_SIZE = 19;
     const ISLAND_CENTER = { x: 7, y: 7 };
 
     let currentZone = 'plaza'; // 'plaza' | 'wild_island'
     const plazaGrid = [];
     const wildGrid = [];
+    const wildBlockedSet = new Set();
 
     function getZoneSize() {
       return currentZone === 'plaza' ? PLAZA_SIZE : WILD_SIZE;
@@ -621,7 +635,7 @@
       for (let y = 0; y < PLAZA_SIZE; y++) {
         const row = [];
         for (let x = 0; x < PLAZA_SIZE; x++) {
-          if (x === 7 && y === 1) { row.push(4); continue; } // Portal Norte -> Ilha Selvagem
+          if (x === 7 && y === 1) { row.push(4); continue; } // Portal Norte -> Ninho dos Goblins
           if (x >= 5 && x <= 9 && y >= 5 && y <= 9) { row.push(2); continue; }
           if ((x >= 2 && x <= 3 && y >= 6 && y <= 8) || (x >= 11 && x <= 12 && y >= 6 && y <= 8)) {
             row.push(3);
@@ -636,29 +650,59 @@
         plazaGrid.push(row);
       }
 
-      // 2. Primeira Ilha de Monstros: Ilha Selvagem (17x17 - Área de Caça)
+      // 2. Ninho dos Goblins (19x19 - Acampamento Fortificado & Arena do Rei Goblin)
       wildGrid.length = 0;
+      wildBlockedSet.clear();
       for (let y = 0; y < WILD_SIZE; y++) {
         const row = [];
         for (let x = 0; x < WILD_SIZE; x++) {
-          // Portal Sul (8, 15) -> Retorna para a Praça Central
-          if (x === 8 && y === 15) { row.push(4); continue; }
-          // Ruínas do Chefe Líder Goblin no Norte (6..10, 1..4)
-          if (x >= 6 && x <= 10 && y >= 1 && y <= 4) { row.push(2); continue; }
-          // Trilhas de terra cruzando a ilha
-          if ((x >= 7 && x <= 9 && y >= 5 && y <= 14) || (y >= 8 && y <= 9 && x >= 3 && x <= 13)) {
-            row.push(1);
+          // Portal Sul (9, 17) -> Retorna para a Praça Central
+          if (x === 9 && y === 17) { row.push(4); continue; }
+
+          // Arena Ritualística do Rei Goblin no Norte (6..12, 1..5)
+          if (x >= 6 && x <= 12 && y >= 1 && y <= 5) { row.push(2); continue; }
+
+          // Poços Tóxicos Borbulhantes (Oeste e Leste)
+          const inWestBog = x >= 2 && x <= 4 && y >= 11 && y <= 13;
+          const inEastBog = x >= 14 && x <= 16 && y >= 11 && y <= 13;
+          const inNorthWestBog = x >= 2 && x <= 3 && y >= 5 && y <= 6;
+          const inNorthEastBog = x >= 15 && x <= 16 && y >= 5 && y <= 6;
+          if (inWestBog || inEastBog || inNorthWestBog || inNorthEastBog) {
+            row.push(5);
+            wildBlockedSet.add(`${x},${y}`);
             continue;
           }
-          // Passarelas de madeira laterais
-          if ((x === 3 || x === 13) && y >= 5 && y <= 12) {
+
+          // Passarelas e Pontes de Madeira
+          if (((x === 5 || x === 13) && y >= 10 && y <= 14) || (y === 14 && x >= 6 && x <= 12)) {
             row.push(3);
             continue;
           }
-          row.push(0); // Grama selvagem
+
+          // Estrada Principal de Lama & Cruzamento do Acampamento
+          if ((x >= 8 && x <= 10 && y >= 6 && y <= 16) || (y >= 8 && y <= 9 && x >= 3 && x <= 15)) {
+            row.push(1);
+            continue;
+          }
+
+          row.push(0); // Musgo & grama selvagem
         }
         wildGrid.push(row);
       }
+
+      // Obstáculos sólidos do acampamento (Cabanas, Fogueiras, Paliçadas e Totens)
+      const propBlocks = [
+        // Cabanas Goblin
+        [3, 15], [4, 15], [14, 15], [15, 15],
+        [3, 7], [4, 7], [14, 7], [15, 7],
+        // Fogueiras centrais do acampamento
+        [6, 11], [12, 11],
+        // Paliçadas defensivas na entrada da arena norte
+        [6, 6], [7, 6], [11, 6], [12, 6],
+        // Totens tribais
+        [7, 15], [11, 15], [6, 2], [12, 2]
+      ];
+      propBlocks.forEach(([bx, by]) => wildBlockedSet.add(`${bx},${by}`));
     }
 
     // NPCs Vendedores da Ilha Flutuante
@@ -726,89 +770,92 @@
       hitAnim: 0
     };
 
-    // Catálogo de Monstros da Ilha Selvagem
+    // Catálogo Avançado de Goblins do Ninho
     const MONSTER_TEMPLATES = {
-      wolf: {
-        kind: 'wolf',
-        name: 'Lobo Cinzento',
-        icon: '🐺',
+      goblin_scout: {
+        kind: 'goblin_scout',
+        name: 'Goblin Batedor',
+        icon: '🗡️',
         level: 1,
-        maxHp: 55,
-        atk: 8,
+        range: 1,
+        maxHp: 60,
+        atk: 9,
         def: 2,
-        xp: 26,
-        goldRange: [6, 15],
-        color: 0x94a3b8,
-        scale: 0.95,
+        xp: 28,
+        goldRange: [7, 16],
+        scale: 0.92,
         lootTable: [
           { id: 'meat', name: 'Carne Assada', chance: 0.55 }
         ]
       },
-      goblin: {
-        kind: 'goblin',
-        name: 'Goblin Saqueador',
-        icon: '👺',
+      goblin_archer: {
+        kind: 'goblin_archer',
+        name: 'Goblin Atirador',
+        icon: '🏹',
         level: 3,
-        maxHp: 95,
+        range: 3,
+        projColor: 0xfbbf24,
+        maxHp: 90,
         atk: 14,
-        def: 5,
-        xp: 52,
-        goldRange: [14, 28],
-        color: 0x4ade80,
-        scale: 0.92,
+        def: 4,
+        xp: 50,
+        goldRange: [14, 26],
+        scale: 0.95,
         lootTable: [
           { id: 'hpPot', name: 'Health Potion', chance: 0.35 },
-          { id: 'meat', name: 'Carne Assada', chance: 0.4 }
+          { id: 'meat', name: 'Carne Assada', chance: 0.45 }
         ]
       },
-      skeleton: {
-        kind: 'skeleton',
-        name: 'Esqueleto Antigo',
-        icon: '💀',
+      goblin_shaman: {
+        kind: 'goblin_shaman',
+        name: 'Xamã Goblin',
+        icon: '🔮',
         level: 5,
-        maxHp: 145,
-        atk: 20,
-        def: 8,
-        xp: 90,
-        goldRange: [24, 46],
-        color: 0xf1f5f9,
-        scale: 1.05,
+        range: 3,
+        projColor: 0x4ade80,
+        maxHp: 135,
+        atk: 21,
+        def: 7,
+        xp: 92,
+        goldRange: [24, 48],
+        scale: 1.04,
         lootTable: [
-          { id: 'mpPot', name: 'Mana Potion', chance: 0.4 },
-          { id: 'hpPot', name: 'Health Potion', chance: 0.3 }
+          { id: 'mpPot', name: 'Mana Potion', chance: 0.45 },
+          { id: 'hpPot', name: 'Health Potion', chance: 0.35 }
         ]
       },
       goblin_boss: {
         kind: 'goblin_boss',
-        name: 'Líder Goblin',
+        name: "Rei Goblin Grak'thar",
         icon: '👑',
         level: 8,
-        maxHp: 290,
-        atk: 29,
-        def: 12,
-        xp: 210,
-        goldRange: [70, 125],
-        color: 0xdc2626,
-        scale: 1.32,
+        range: 1,
+        maxHp: 320,
+        atk: 31,
+        def: 13,
+        xp: 230,
+        goldRange: [80, 140],
+        scale: 1.38,
         isBoss: true,
         lootTable: [
-          { id: 'hpPot', name: 'Health Potion', chance: 0.85 },
-          { id: 'sdRune', name: 'Sudden Death Rune', chance: 0.55 },
+          { id: 'hpPot', name: 'Health Potion', chance: 0.9 },
+          { id: 'sdRune', name: 'Sudden Death Rune', chance: 0.6 },
+          { id: 'equip_goblin_helm', name: 'Elmo de Guerra Goblin', slot: 'helm', power: 5, isEquip: true, chance: 0.45 },
           { id: 'equip_sword', name: 'Espada de Aço Celeste', slot: 'weapon', power: 18, isEquip: true, chance: 0.35 }
         ]
       }
     };
 
     const WILD_SPAWN_POINTS = [
-      { id: 'm_wolf_1', kind: 'wolf', x: 4, y: 12 },
-      { id: 'm_wolf_2', kind: 'wolf', x: 12, y: 12 },
-      { id: 'm_wolf_3', kind: 'wolf', x: 5, y: 9 },
-      { id: 'm_gob_1', kind: 'goblin', x: 12, y: 9 },
-      { id: 'm_gob_2', kind: 'goblin', x: 4, y: 6 },
-      { id: 'm_gob_3', kind: 'goblin', x: 12, y: 6 },
-      { id: 'm_skel_1', kind: 'skeleton', x: 6, y: 4 },
-      { id: 'm_skel_2', kind: 'skeleton', x: 10, y: 4 },
-      { id: 'm_boss_1', kind: 'goblin_boss', x: 8, y: 2 }
+      { id: 'm_scout_1', kind: 'goblin_scout', x: 6, y: 13 },
+      { id: 'm_scout_2', kind: 'goblin_scout', x: 12, y: 13 },
+      { id: 'm_scout_3', kind: 'goblin_scout', x: 9, y: 11 },
+      { id: 'm_arch_1', kind: 'goblin_archer', x: 5, y: 9 },
+      { id: 'm_arch_2', kind: 'goblin_archer', x: 13, y: 9 },
+      { id: 'm_arch_3', kind: 'goblin_archer', x: 9, y: 8 },
+      { id: 'm_sham_1', kind: 'goblin_shaman', x: 7, y: 4 },
+      { id: 'm_sham_2', kind: 'goblin_shaman', x: 11, y: 4 },
+      { id: 'm_boss_1', kind: 'goblin_boss', x: 9, y: 2 }
     ];
 
     let wildMonsters = [];
@@ -823,6 +870,8 @@
           name: tpl.name,
           icon: tpl.icon,
           level: tpl.level,
+          range: tpl.range || 1,
+          projColor: tpl.projColor || 0xfbbf24,
           isBoss: !!tpl.isBoss,
           homeX: sp.x,
           homeY: sp.y,
@@ -840,7 +889,8 @@
           respawnTimer: 0,
           moveCd: Math.random() * 0.8,
           atkCd: 0,
-          hitAnim: 0
+          hitAnim: 0,
+          atkAnim: 0
         };
       });
       lootBags = [];
@@ -856,7 +906,8 @@
         if (ISLAND_NPCS.some((n) => n.x === x && n.y === y)) return false;
         return true;
       } else {
-        if (x === 8 && y === 15) return false; // Portal Sul de retorno
+        if (x === 9 && y === 17) return false; // Portal Sul de retorno
+        if (wildBlockedSet.has(`${x},${y}`)) return false;
         const blockingMonster = wildMonsters.some((m) => m.alive && m.id !== ignoreMonsterId && m.x === x && m.y === y);
         if (blockingMonster) return false;
         return true;
@@ -1242,6 +1293,7 @@
       let portalRingOuter = null;
       let portalRingInner = null;
       let underCrystals = [];
+      let campFires = [];
       let skyClouds = [];
       let floatingLabels = [];
 
@@ -1375,6 +1427,7 @@
         portalRingOuter = null;
         portalRingInner = null;
         underCrystals = [];
+        campFires = [];
         monsterMeshes = {};
         lootMeshes = {};
         projectiles3D.forEach((p) => scene.remove(p.mesh));
@@ -1385,30 +1438,30 @@
         const totalSpan = size * TILE_WORLD_SIZE;
 
         // Base rochosa cônica invertida sob a Ilha Flutuante
-        const rockGeo = new THREE.ConeGeometry(totalSpan * 0.68, 19, 8);
+        const rockGeo = new THREE.ConeGeometry(totalSpan * 0.68, 21, 9);
         const rockMat = new THREE.MeshStandardMaterial({
-          color: zoneId === 'plaza' ? 0x334155 : 0x292524,
-          roughness: 0.92,
+          color: zoneId === 'plaza' ? 0x334155 : 0x1c1917,
+          roughness: 0.94,
           flatShading: true
         });
         const rockCone = new THREE.Mesh(rockGeo, rockMat);
         rockCone.rotation.x = Math.PI;
         rockCone.rotation.y = Math.PI / 8;
-        rockCone.position.set(0, -9.85, 0);
+        rockCone.position.set(0, -10.85, 0);
         envGroup.add(rockCone);
 
         // Cristais de levitação abaixo da ilha
         const crysGeo = new THREE.OctahedronGeometry(1.1, 0);
         const crysMat = new THREE.MeshStandardMaterial({
-          color: zoneId === 'plaza' ? 0x38bdf8 : 0x34d399,
-          emissive: zoneId === 'plaza' ? 0x0284c7 : 0x059669,
-          emissiveIntensity: 0.75,
+          color: zoneId === 'plaza' ? 0x38bdf8 : 0x84cc16,
+          emissive: zoneId === 'plaza' ? 0x0284c7 : 0x4d7c0f,
+          emissiveIntensity: 0.85,
           roughness: 0.2
         });
-        [[-7, -11, -6], [7, -12, -5], [-6, -12, 7], [6, -11, 6], [0, -20.5, 0]].forEach((off, idx) => {
+        [[-8, -12, -7], [8, -13, -6], [-7, -13, 8], [7, -12, 7], [0, -22.5, 0]].forEach((off, idx) => {
           const m = new THREE.Mesh(crysGeo, crysMat);
           m.position.set(off[0], off[1], off[2]);
-          m.scale.set(idx === 4 ? 1.4 : 0.85, idx === 4 ? 2.1 : 1.3, idx === 4 ? 1.4 : 0.85);
+          m.scale.set(idx === 4 ? 1.5 : 0.9, idx === 4 ? 2.2 : 1.35, idx === 4 ? 1.5 : 0.9);
           envGroup.add(m);
           underCrystals.push({ mesh: m, baseY: off[1], phase: idx * 1.3 });
         });
@@ -1419,6 +1472,9 @@
           for (let x = 0; x < size; x++) {
             const code = grid[y][x];
             let color = 0x475569;
+            let emissive = 0x000000;
+            let emissiveInt = 0;
+
             if (zoneId === 'plaza') {
               if (code === 0) color = (x + y) % 2 === 0 ? 0x15803d : 0x166534;
               else if (code === 1) color = (x + y) % 2 === 0 ? 0x52525b : 0x46464f;
@@ -1426,17 +1482,27 @@
               else if (code === 3) color = 0x78350f;
               else if (code === 4) color = 0x1e1b4b;
             } else {
-              if (code === 0) color = (x + y) % 2 === 0 ? 0x166534 : 0x14532d;
-              else if (code === 1) color = (x + y) % 2 === 0 ? 0x713f12 : 0x854d0e;
-              else if (code === 2) color = (x + y) % 2 === 0 ? 0x3f3f46 : 0x52525b;
+              if (code === 0) color = (x + y) % 2 === 0 ? 0x1a2e1a : 0x142615;
+              else if (code === 1) color = (x + y) % 2 === 0 ? 0x573314 : 0x6b3e19;
+              else if (code === 2) color = (x + y) % 2 === 0 ? 0x27272a : 0x3f3f46;
               else if (code === 3) color = 0x78350f;
               else if (code === 4) color = 0x1e1b4b;
+              else if (code === 5) {
+                color = 0x365314;
+                emissive = 0x4d7c0f;
+                emissiveInt = 0.65;
+              }
             }
 
-            const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.78 });
+            const mat = new THREE.MeshStandardMaterial({
+              color,
+              emissive,
+              emissiveIntensity: emissiveInt,
+              roughness: code === 5 ? 0.25 : 0.8
+            });
             const tile = new THREE.Mesh(boxGeo, mat);
             const pos = gridToWorld(x, y);
-            tile.position.set(pos.x, -0.275, pos.z);
+            tile.position.set(pos.x, code === 5 ? -0.38 : -0.275, pos.z);
             tile.receiveShadow = true;
             tile.userData = { gx: x, gy: y };
             envGroup.add(tile);
@@ -1518,37 +1584,152 @@
       }
 
       function buildWildIslandDecorations() {
-        // Portal de Retorno no Sul (8, 15)
-        buildPortalAt(8, 15, 0x38bdf8, 0xfde047);
+        // 1. Portal de Retorno no Sul (9, 17)
+        buildPortalAt(9, 17, 0x38bdf8, 0xfde047);
 
-        // Árvores 3D espalhadas pelas bordas da Ilha Selvagem
-        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 });
-        const leavesMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 });
-        const treeCoords = [
-          [1, 1], [15, 1], [1, 7], [15, 7], [1, 14], [15, 14], [2, 11], [14, 11], [2, 3], [14, 3]
+        // 2. Cabanas Tribais Goblin (4 estruturas com teto cônico de couro/palha e estacas)
+        const hutCenters = [
+          { x: 3.5, y: 15, rot: 0.4, roof: 0x7c2d12 },
+          { x: 14.5, y: 15, rot: -0.4, roof: 0x713f12 },
+          { x: 3.5, y: 7, rot: 0.8, roof: 0x7c2d12 },
+          { x: 14.5, y: 7, rot: -0.8, roof: 0x713f12 }
         ];
-        treeCoords.forEach(([tx, ty]) => {
+        hutCenters.forEach((h) => {
+          const pos = gridToWorld(h.x, h.y);
+          const hut = new THREE.Group();
+          hut.position.set(pos.x, 0, pos.z);
+          hut.rotation.y = h.rot;
+
+          const baseWall = new THREE.Mesh(
+            new THREE.CylinderGeometry(1.35, 1.55, 1.4, 7),
+            new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 })
+          );
+          baseWall.position.y = 0.7;
+          baseWall.castShadow = true;
+          hut.add(baseWall);
+
+          const roof = new THREE.Mesh(
+            new THREE.ConeGeometry(1.95, 1.9, 7),
+            new THREE.MeshStandardMaterial({ color: h.roof, roughness: 0.85, flatShading: true })
+          );
+          roof.position.y = 2.25;
+          roof.castShadow = true;
+          hut.add(roof);
+
+          const door = new THREE.Mesh(
+            new THREE.BoxGeometry(0.75, 1.1, 0.3),
+            new THREE.MeshBasicMaterial({ color: 0x09090b })
+          );
+          door.position.set(0, 0.55, 1.38);
+          hut.add(door);
+
+          envGroup.add(hut);
+        });
+
+        // 3. Fogueiras Acesas do Acampamento (6, 11) e (12, 11)
+        const logMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 });
+        [[6, 11], [12, 11]].forEach(([fx, fy], idx) => {
+          const pos = gridToWorld(fx, fy);
+          const fg = new THREE.Group();
+          fg.position.set(pos.x, 0, pos.z);
+
+          for (let i = 0; i < 4; i++) {
+            const log = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.1, 5), logMat);
+            log.position.y = 0.12;
+            log.rotation.z = Math.PI / 2;
+            log.rotation.y = (i * Math.PI) / 4;
+            fg.add(log);
+          }
+
+          const flame = new THREE.Mesh(
+            new THREE.ConeGeometry(0.38, 0.95, 6),
+            new THREE.MeshBasicMaterial({ color: 0xf97316 })
+          );
+          flame.position.y = 0.52;
+          fg.add(flame);
+
+          const innerFlame = new THREE.Mesh(
+            new THREE.ConeGeometry(0.2, 0.6, 5),
+            new THREE.MeshBasicMaterial({ color: 0xfef08a })
+          );
+          innerFlame.position.y = 0.42;
+          fg.add(innerFlame);
+
+          const fireLight = new THREE.PointLight(0xf97316, 1.2, 11);
+          fireLight.position.set(0, 1.4, 0);
+          fg.add(fireLight);
+
+          envGroup.add(fg);
+          campFires.push({ flame, innerFlame, light: fireLight, phase: idx * 2.1 });
+        });
+
+        // 4. Paliçadas de Espinhos Defensivos
+        const stakeMat = new THREE.MeshStandardMaterial({ color: 0x573314, roughness: 0.85 });
+        [[6, 6], [7, 6], [11, 6], [12, 6]].forEach(([px, py]) => {
+          const pos = gridToWorld(px, py);
+          const pal = new THREE.Group();
+          pal.position.set(pos.x, 0, pos.z);
+          [-0.55, 0, 0.55].forEach((offX, i) => {
+            const h = i === 1 ? 1.85 : 1.55;
+            const stake = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.14, h, 5), stakeMat);
+            stake.position.set(offX, h / 2, 0);
+            stake.castShadow = true;
+            pal.add(stake);
+          });
+          envGroup.add(pal);
+        });
+
+        // 5. Totens Tribais & Arco de Ossos do Trono do Rei Goblin
+        const boneMat = new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.5 });
+        const totemMat = new THREE.MeshStandardMaterial({ color: 0x3f3f46, roughness: 0.7 });
+        [[7, 15], [11, 15], [6, 2], [12, 2]].forEach(([tx, ty], idx) => {
           const pos = gridToWorld(tx, ty);
-          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 1.5, 6), trunkMat);
-          trunk.position.set(pos.x, 0.75, pos.z);
+          const tot = new THREE.Group();
+          tot.position.set(pos.x, 0, pos.z);
+
+          const col = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.3, 0.55), totemMat);
+          col.position.y = 1.15;
+          col.castShadow = true;
+          tot.add(col);
+
+          const skull = new THREE.Mesh(new THREE.DodecahedronGeometry(0.35, 0), boneMat);
+          skull.position.y = 2.55;
+          tot.add(skull);
+
+          const gem = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.18, 0),
+            new THREE.MeshBasicMaterial({ color: idx >= 2 ? 0xef4444 : 0x84cc16 })
+          );
+          gem.position.set(0, 1.65, 0.32);
+          tot.add(gem);
+
+          envGroup.add(tot);
+        });
+
+        // Arco Monumental de Presas Gigantes no Trono Norte (9, 1)
+        const thronePos = gridToWorld(9, 1);
+        [-1.3, 1.3].forEach((side) => {
+          const tusk = new THREE.Mesh(new THREE.ConeGeometry(0.24, 3.2, 6), boneMat);
+          tusk.position.set(thronePos.x + side, 1.5, thronePos.z - 0.5);
+          tusk.rotation.z = side > 0 ? 0.28 : -0.28;
+          tusk.castShadow = true;
+          envGroup.add(tusk);
+        });
+
+        // 6. Árvores Retorcidas nas bordas
+        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.95 });
+        const leavesMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.8 });
+        [[1, 1], [17, 1], [1, 9], [17, 9], [1, 17], [17, 17], [1, 4], [17, 4]].forEach(([tx, ty]) => {
+          const pos = gridToWorld(tx, ty);
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 1.6, 6), trunkMat);
+          trunk.position.set(pos.x, 0.8, pos.z);
           trunk.castShadow = true;
           envGroup.add(trunk);
 
-          const crown = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.5, 7), leavesMat);
-          crown.position.set(pos.x, 2.45, pos.z);
+          const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 0), leavesMat);
+          crown.position.set(pos.x, 2.25, pos.z);
           crown.castShadow = true;
           envGroup.add(crown);
-        });
-
-        // Pilares quebrados nas Ruínas do Chefe (Norte)
-        const ruinMat = new THREE.MeshStandardMaterial({ color: 0x71717a, roughness: 0.8 });
-        [[6, 1], [10, 1], [6, 4], [10, 4]].forEach(([rx, ry], idx) => {
-          const pos = gridToWorld(rx, ry);
-          const h = idx < 2 ? 2.8 : 1.7;
-          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, h, 8), ruinMat);
-          col.position.set(pos.x, h / 2, pos.z);
-          col.castShadow = true;
-          envGroup.add(col);
         });
       }
 
@@ -1740,97 +1921,192 @@
         const tpl = MONSTER_TEMPLATES[m.kind];
         const scale = tpl ? tpl.scale : 1.0;
 
-        if (m.kind === 'wolf') {
-          const furMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8 });
-          const bellyMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.8 });
-          const torso = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 1.05), furMat);
-          torso.position.set(0, 0.52, 0);
-          torso.castShadow = true;
-          g.add(torso);
+        // Paleta de materiais detalhados para os Goblins
+        const skinColor = m.isBoss ? 0x15803d : (m.kind === 'goblin_shaman' ? 0x22c55e : 0x4ade80);
+        const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.58 });
+        const darkSkinMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.65 });
+        const leatherMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.78 });
+        const clothMat = new THREE.MeshStandardMaterial({
+          color: m.isBoss ? 0x991b1b : (m.kind === 'goblin_shaman' ? 0x581c87 : (m.kind === 'goblin_archer' ? 0x365314 : 0x451a03)),
+          roughness: 0.7
+        });
+        const ironMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.35 });
+        const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.75, roughness: 0.25 });
+        const boneMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f4, roughness: 0.45 });
+        const eyeMat = new THREE.MeshBasicMaterial({ color: m.isBoss ? 0xef4444 : 0xfef08a });
 
-          const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.4, 0.45), furMat);
-          head.position.set(0, 0.72, 0.62);
-          head.castShadow = true;
-          g.add(head);
+        // 1. Pernas Articuladas
+        const legGeo = new THREE.BoxGeometry(0.18, 0.44, 0.2);
+        const leftLeg = new THREE.Mesh(legGeo, skinMat);
+        leftLeg.position.set(-0.15, 0.22, 0);
+        leftLeg.castShadow = true;
+        g.add(leftLeg);
 
-          const snout = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.3), bellyMat);
-          snout.position.set(0, 0.66, 0.92);
-          g.add(snout);
+        const rightLeg = new THREE.Mesh(legGeo, skinMat);
+        rightLeg.position.set(0.15, 0.22, 0);
+        rightLeg.castShadow = true;
+        g.add(rightLeg);
 
-          const earGeo = new THREE.ConeGeometry(0.09, 0.22, 4);
-          [[-0.13, 0.98, 0.55], [0.13, 0.98, 0.55]].forEach(([ex, ey, ez]) => {
-            const ear = new THREE.Mesh(earGeo, furMat);
-            ear.position.set(ex, ey, ez);
-            g.add(ear);
+        // 2. Tronco levemente curvado (postura típica de Goblin)
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.58, 0.36), clothMat);
+        torso.position.set(0, 0.72, 0.03);
+        torso.rotation.x = 0.14;
+        torso.castShadow = true;
+        g.add(torso);
+
+        // Cinto com fivela
+        const belt = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.12, 0.4), leatherMat);
+        belt.position.set(0, 0.48, 0.02);
+        g.add(belt);
+
+        // 3. Cabeça Detalhada (Orelhas longas, nariz pontudo, olhos brilhantes e presas)
+        const headGroup = new THREE.Group();
+        headGroup.position.set(0, 1.24, 0.08);
+        g.add(headGroup);
+
+        const cranium = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.4, 0.44), skinMat);
+        cranium.castShadow = true;
+        headGroup.add(cranium);
+
+        // Nariz pontudo de Goblin
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.24, 4), darkSkinMat);
+        nose.position.set(0, -0.02, 0.3);
+        nose.rotation.x = Math.PI / 2.2;
+        headGroup.add(nose);
+
+        // Olhos brilhantes
+        const eyeGeo = new THREE.BoxGeometry(0.09, 0.06, 0.04);
+        [-0.12, 0.12].forEach((ex) => {
+          const eye = new THREE.Mesh(eyeGeo, eyeMat);
+          eye.position.set(ex, 0.05, 0.22);
+          headGroup.add(eye);
+        });
+
+        // Presas inferiores
+        const tuskGeo = new THREE.ConeGeometry(0.03, 0.1, 4);
+        [-0.1, 0.1].forEach((tx) => {
+          const tusk = new THREE.Mesh(tuskGeo, boneMat);
+          tusk.position.set(tx, -0.13, 0.23);
+          headGroup.add(tusk);
+        });
+
+        // Orelhas pontudas inclinadas
+        const earGeo = new THREE.ConeGeometry(0.09, 0.36, 4);
+        const lEar = new THREE.Mesh(earGeo, skinMat);
+        lEar.position.set(-0.36, 0.04, -0.02);
+        lEar.rotation.z = Math.PI / 2.3;
+        headGroup.add(lEar);
+
+        const rEar = new THREE.Mesh(earGeo, skinMat);
+        rEar.position.set(0.36, 0.04, -0.02);
+        rEar.rotation.z = -Math.PI / 2.3;
+        headGroup.add(rEar);
+
+        // 4. Braços Articulados
+        const armGeo = new THREE.BoxGeometry(0.16, 0.52, 0.16);
+        const rightArm = new THREE.Mesh(armGeo, skinMat);
+        rightArm.position.set(0.38, 0.76, 0.05);
+        g.add(rightArm);
+
+        const leftArm = new THREE.Mesh(armGeo, skinMat);
+        leftArm.position.set(-0.38, 0.76, 0.05);
+        g.add(leftArm);
+
+        // 5. Equipamentos & Visual Exclusivo por Arquétipo Goblin
+        if (m.kind === 'goblin_scout') {
+          // Bandana vermelha + Adagas gêmeas
+          const bandana = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.1, 0.47), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+          bandana.position.set(0, 0.14, 0);
+          headGroup.add(bandana);
+
+          const daggerGeo = new THREE.BoxGeometry(0.05, 0.48, 0.1);
+          const rDag = new THREE.Mesh(daggerGeo, ironMat);
+          rDag.position.set(0, -0.22, 0.22);
+          rDag.rotation.x = Math.PI / 2.5;
+          rightArm.add(rDag);
+
+          const lDag = new THREE.Mesh(daggerGeo, ironMat);
+          lDag.position.set(0, -0.22, 0.22);
+          lDag.rotation.x = Math.PI / 2.5;
+          leftArm.add(lDag);
+        } else if (m.kind === 'goblin_archer') {
+          // Capuz de caçador + Aljava nas costas + Arco curto
+          const hood = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.42, 6), clothMat);
+          hood.position.set(0, 0.3, -0.04);
+          headGroup.add(hood);
+
+          const quiver = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.55, 6), leatherMat);
+          quiver.position.set(0.1, 0.82, -0.24);
+          quiver.rotation.z = -0.35;
+          g.add(quiver);
+
+          const bow = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.035, 6, 12, Math.PI), leatherMat);
+          bow.position.set(0, -0.1, 0.26);
+          bow.rotation.y = Math.PI / 2;
+          leftArm.add(bow);
+        } else if (m.kind === 'goblin_shaman') {
+          // Máscara tribal de osso + penas + Cajado com cristal tóxico
+          const mask = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.08), boneMat);
+          mask.position.set(0, 0.02, 0.23);
+          headGroup.add(mask);
+
+          [-0.14, 0, 0.14].forEach((fx, i) => {
+            const feather = new THREE.Mesh(
+              new THREE.ConeGeometry(0.05, 0.32, 4),
+              new THREE.MeshBasicMaterial({ color: i === 1 ? 0x4ade80 : 0xa855f7 })
+            );
+            feather.position.set(fx, 0.32, 0.12);
+            headGroup.add(feather);
           });
 
-          const legGeo = new THREE.BoxGeometry(0.14, 0.42, 0.14);
-          [[-0.18, 0.21, 0.35], [0.18, 0.21, 0.35], [-0.18, 0.21, -0.35], [0.18, 0.21, -0.35]].forEach(([lx, ly, lz]) => {
-            const leg = new THREE.Mesh(legGeo, furMat);
-            leg.position.set(lx, ly, lz);
-            g.add(leg);
+          const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.45, 6), leatherMat);
+          staff.position.set(0, -0.05, 0.22);
+          staff.rotation.x = Math.PI / 6;
+          rightArm.add(staff);
+
+          const orb = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.16, 0),
+            new THREE.MeshBasicMaterial({ color: 0x4ade80 })
+          );
+          orb.position.set(0, 0.72, 0);
+          staff.add(orb);
+        } else if (m.isBoss) {
+          // Rei Goblin Grak'thar: Ombreiras com espinhos, Capa Carmesim, Coroa de Guerra e Cutelo Gigante
+          const helm = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.3, 0.22, 6), goldMat);
+          helm.position.set(0, 0.27, 0);
+          headGroup.add(helm);
+
+          [-0.38, 0.38].forEach((sx) => {
+            const pauldron = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), ironMat);
+            pauldron.position.set(sx, 0.98, 0.02);
+            g.add(pauldron);
+
+            const spike = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.24, 4), boneMat);
+            spike.position.set(sx * 1.15, 1.18, 0.02);
+            g.add(spike);
           });
-        } else if (m.kind === 'skeleton') {
-          const boneMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.5 });
-          const armorMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5 });
-          const skull = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.44, 0.44), boneMat);
-          skull.position.y = 1.52;
-          skull.castShadow = true;
-          g.add(skull);
 
-          const ribs = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.68, 0.32), boneMat);
-          ribs.position.y = 0.92;
-          ribs.castShadow = true;
-          g.add(ribs);
+          const cape = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.85, 0.06), clothMat);
+          cape.position.set(0, 0.65, -0.22);
+          cape.rotation.x = 0.22;
+          g.add(cape);
 
-          const legs = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.58, 0.24), boneMat);
-          legs.position.y = 0.29;
-          g.add(legs);
+          const axeHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.35, 6), leatherMat);
+          axeHandle.position.set(0, -0.15, 0.32);
+          axeHandle.rotation.x = Math.PI / 3;
+          rightArm.add(axeHandle);
 
-          const sword = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.95, 0.16), armorMat);
-          sword.position.set(0.42, 0.95, 0.35);
-          sword.rotation.x = Math.PI / 3;
-          g.add(sword);
-        } else {
-          const skinMat = new THREE.MeshStandardMaterial({ color: m.isBoss ? 0x15803d : 0x4ade80, roughness: 0.6 });
-          const tunicMat = new THREE.MeshStandardMaterial({ color: m.isBoss ? 0xb91c1c : 0x78350f, roughness: 0.6 });
-          const metalMat = new THREE.MeshStandardMaterial({ color: m.isBoss ? 0xfacc15 : 0x94a3b8, metalness: 0.6 });
-
-          const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.68, 0.38), tunicMat);
-          torso.position.y = 0.88;
-          torso.castShadow = true;
-          g.add(torso);
-
-          const head = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.44, 0.44), skinMat);
-          head.position.y = 1.46;
-          head.castShadow = true;
-          g.add(head);
-
-          const earGeo = new THREE.ConeGeometry(0.1, 0.3, 4);
-          const lEar = new THREE.Mesh(earGeo, skinMat);
-          lEar.position.set(-0.34, 1.48, 0);
-          lEar.rotation.z = Math.PI / 2;
-          g.add(lEar);
-
-          const rEar = new THREE.Mesh(earGeo, skinMat);
-          rEar.position.set(0.34, 1.48, 0);
-          rEar.rotation.z = -Math.PI / 2;
-          g.add(rEar);
-
-          if (m.isBoss) {
-            const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.22, 6), metalMat);
-            crown.position.y = 1.76;
-            g.add(crown);
-          }
-
-          const weapon = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.95, 0.16), metalMat);
-          weapon.position.set(0.44, 0.92, 0.32);
-          weapon.rotation.x = Math.PI / 3;
-          g.add(weapon);
+          const axeBlade = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.48, 0.42), ironMat);
+          axeBlade.position.set(0, 0.45, 0.16);
+          axeHandle.add(axeBlade);
         }
 
         g.scale.set(scale, scale, scale);
-        g.userData = { type: 'monster', monsterId: m.id };
+        g.userData = {
+          type: 'monster',
+          monsterId: m.id,
+          parts: { leftLeg, rightLeg, rightArm, leftArm }
+        };
         return g;
       }
 
@@ -2045,7 +2321,7 @@
             }
           });
 
-          const rPos = gridToWorld(8, 15);
+          const rPos = gridToWorld(9, 17);
           const rScr = projectToScreen(rPos.x, 3.0, rPos.z, w, h);
           if (rScr) {
             html += `
@@ -2202,16 +2478,22 @@
 
         // 1. Animação do Cristal Sagrado & Portal
         if (sacredCrystalMesh) {
-          sacredCrystalMesh.rotation.y += dt * 1.2;
+          sacredCrystalMesh.rotation.y += dt * 1.1;
           sacredCrystalMesh.position.y = 1.65 + Math.sin(now * 0.003) * 0.14;
         }
-        if (portalRingOuter) portalRingOuter.rotation.z += dt * 0.9;
-        if (portalRingInner) portalRingInner.rotation.z -= dt * 1.4;
+        if (portalRingOuter) portalRingOuter.rotation.z += dt * 1.4;
+        if (portalRingInner) portalRingInner.rotation.z -= dt * 2.1;
 
-        // 2. Cristais inferiores & nuvens ao redor da Ilha Flutuante
+        // 2. Cristais inferiores, fogueiras & nuvens ao redor da Ilha Flutuante
         underCrystals.forEach((c) => {
           c.mesh.rotation.y += dt * 0.6;
           c.mesh.position.y = c.baseY + Math.sin(now * 0.002 + c.phase) * 0.35;
+        });
+        campFires.forEach((cf) => {
+          const pulse = 0.88 + Math.sin(now * 0.015 + cf.phase) * 0.22;
+          cf.flame.scale.set(1, pulse, 1);
+          cf.innerFlame.scale.set(1, 0.85 + Math.cos(now * 0.02 + cf.phase) * 0.25, 1);
+          cf.light.intensity = 1.0 + Math.sin(now * 0.018 + cf.phase) * 0.35;
         });
         skyClouds.forEach((cl) => {
           cl.angle += cl.speed * dt;
@@ -2285,10 +2567,33 @@
               if (!m.alive || !monsterMeshes[m.id]) return;
               const entry = monsterMeshes[m.id];
               const tPos = gridToWorld(m.x, m.y);
-              entry.visualX += (tPos.x - entry.visualX) * Math.min(1, dt * 10);
-              entry.visualZ += (tPos.z - entry.visualZ) * Math.min(1, dt * 10);
+              const moveDx = tPos.x - entry.visualX;
+              const moveDz = tPos.z - entry.visualZ;
+              const moveDist = Math.hypot(moveDx, moveDz);
+
+              entry.visualX += moveDx * Math.min(1, dt * 10);
+              entry.visualZ += moveDz * Math.min(1, dt * 10);
               entry.group.position.set(entry.visualX, 0, entry.visualZ);
               entry.group.rotation.y = m.facingAngle;
+
+              const parts = entry.group.userData.parts;
+              if (parts) {
+                if (moveDist > 0.03) {
+                  const stride = Math.sin(now * 0.018) * 0.55;
+                  parts.leftLeg.rotation.x = stride;
+                  parts.rightLeg.rotation.x = -stride;
+                } else {
+                  parts.leftLeg.rotation.x *= 0.8;
+                  parts.rightLeg.rotation.x *= 0.8;
+                }
+
+                if (m.atkAnim > 0) {
+                  m.atkAnim = Math.max(0, m.atkAnim - dt);
+                  parts.rightArm.rotation.x = -Math.sin((m.atkAnim / 0.28) * Math.PI) * 1.3;
+                } else {
+                  parts.rightArm.rotation.x = 0;
+                }
+              }
 
               if (m.hitAnim > 0) {
                 m.hitAnim = Math.max(0, m.hitAnim - dt);
@@ -2381,7 +2686,7 @@
           return false;
         }
       } else {
-        if (nx === 8 && ny === 15) {
+        if (nx === 9 && ny === 17) {
           travelToZone('plaza');
           return false;
         }
@@ -2453,7 +2758,7 @@
         travelToZone('wild_island');
         return;
       }
-      if (currentZone === 'wild_island' && gx === 8 && gy === 15) {
+      if (currentZone === 'wild_island' && gx === 9 && gy === 17) {
         travelToZone('plaza');
         return;
       }
@@ -2495,10 +2800,10 @@
 
       if (zoneId === 'wild_island') {
         if (wildMonsters.length === 0) initWildMonsters();
-        player.x = 8;
-        player.y = 14;
+        player.x = 9;
+        player.y = 16;
         Sfx.play('spell');
-        appendLog('🌀 Você atravessou o Portal Dimensional e chegou à Ilha Selvagem (Nv. 1-8)!', 'text-purple-300');
+        appendLog('👺 Você atravessou o Portal Dimensional e invadiu o Ninho dos Goblins (Nv. 1-8)!', 'text-emerald-300');
       } else {
         player.x = 7;
         player.y = 2;
@@ -2533,16 +2838,16 @@
           hudArea.className = 'text-sky-300 font-bold';
           hudArea.textContent = 'Praça da Ilha Flutuante';
         }
-        if (btnTravel) btnTravel.textContent = '🌀 Ilha Selvagem';
+        if (btnTravel) btnTravel.textContent = '👺 Ninho dos Goblins';
         if (tabLabel) tabLabel.textContent = '🏝️ Praça';
       } else {
         if (badge) {
-          badge.className = 'ml-2 px-2 py-0.5 rounded bg-rose-950 border border-rose-500/50 text-rose-200 text-[10px] font-bold';
-          badge.textContent = '⚔️ Ilha Selvagem • Área de Caça (Nv. 1-8)';
+          badge.className = 'ml-2 px-2 py-0.5 rounded bg-emerald-950 border border-emerald-500/50 text-emerald-200 text-[10px] font-bold';
+          badge.textContent = '👺 Ninho dos Goblins • Acampamento Tribal (Nv. 1-8)';
         }
         if (hudArea) {
-          hudArea.className = 'text-rose-300 font-bold';
-          hudArea.textContent = 'Ilha Selvagem (Monstros 3D)';
+          hudArea.className = 'text-emerald-300 font-bold';
+          hudArea.textContent = 'Ninho dos Goblins (3D)';
         }
         if (btnTravel) btnTravel.textContent = '🏝️ Voltar à Praça';
         if (tabLabel) tabLabel.textContent = '⚔️ Battle List';
@@ -3082,11 +3387,16 @@
           if (m.atkCd > 0) m.atkCd = Math.max(0, m.atkCd - dt);
 
           const distToPlayer = Math.max(Math.abs(player.x - m.x), Math.abs(player.y - m.y));
-          if (distToPlayer <= 4) {
+          const mRange = m.range || 1;
+          if (distToPlayer <= 5) {
             m.facingAngle = Math.atan2(player.x - m.x, player.y - m.y);
-            if (distToPlayer <= 1) {
+            if (distToPlayer <= mRange) {
               if (m.atkCd <= 0) {
-                m.atkCd = 1.55;
+                m.atkCd = mRange > 1 ? 1.85 : 1.55;
+                m.atkAnim = 0.28;
+                if (mRange > 1) {
+                  World3D.spawnProjectile(m.x, m.y, player.x, player.y, m.projColor || 0xfbbf24);
+                }
                 const armorDef = (player.equipment.helm?.power || 0) + (player.equipment.armor?.power || 0) + (player.equipment.shield?.power || 0);
                 const mit = armorDef * 0.45 + player.skills.shield.level * 0.35;
                 const aegisRed = 1 - getTalentRank('aegis_3') * 0.08;
@@ -3097,7 +3407,7 @@
                 if (player.hp <= 0) handlePlayerDefeat();
               }
             } else if (m.moveCd <= 0) {
-              m.moveCd = m.kind === 'wolf' ? 0.55 : 0.85;
+              m.moveCd = m.kind === 'goblin_scout' ? 0.55 : 0.85;
               const mx = Math.sign(player.x - m.x);
               const my = Math.sign(player.y - m.y);
               if (isTileWalkable(m.x + mx, m.y + my, m.id) && !(m.x + mx === player.x && m.y + my === player.y)) {
@@ -3141,10 +3451,11 @@
       for (let y = 0; y < size; y++) {
         for (let x = 0; x < size; x++) {
           const code = grid[y][x];
-          if (code === 0) ctx.fillStyle = '#15803d';
-          else if (code === 1) ctx.fillStyle = currentZone === 'plaza' ? '#64748b' : '#854d0e';
-          else if (code === 2) ctx.fillStyle = currentZone === 'plaza' ? '#38bdf8' : '#52525b';
+          if (code === 0) ctx.fillStyle = currentZone === 'plaza' ? '#15803d' : '#1a2e1a';
+          else if (code === 1) ctx.fillStyle = currentZone === 'plaza' ? '#64748b' : '#78350f';
+          else if (code === 2) ctx.fillStyle = currentZone === 'plaza' ? '#38bdf8' : '#3f3f46';
           else if (code === 3) ctx.fillStyle = '#92400e';
+          else if (code === 5) ctx.fillStyle = '#4d7c0f';
           else ctx.fillStyle = '#a855f7';
           ctx.fillRect(pad + x * cell, pad + y * cell, Math.ceil(cell), Math.ceil(cell));
         }
