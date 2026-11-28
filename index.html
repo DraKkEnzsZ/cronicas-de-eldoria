@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Crônicas de Eldoria — MMORPG Clássico Estilo Tibia no Navegador</title>
-  <meta name="description" content="Explore o Templo de Eldoria, negocie com NPCs no chat, cace em masmorras 2D em grid, treine skills e conquiste loot clássico no navegador." />
-  <meta name="keywords" content="Tibia browser, MMORPG 2D grid, RPG clássico navegador, Crônicas de Eldoria, RPG pixel art" />
+  <title>Crônicas de Eldoria 3D — MMORPG Clássico na Ilha Flutuante</title>
+  <meta name="description" content="Explore a Ilha Flutuante de Eldoria em 3D, negocie com NPCs na praça central, treine skills e evolua seu personagem no navegador." />
+  <meta name="keywords" content="Tibia 3D browser, MMORPG 3D navegador, RPG ilha flutuante, Crônicas de Eldoria" />
   <meta name="robots" content="index, follow" />
 
-  <!-- Tailwind CSS & Fontes -->
+  <!-- Tailwind CSS, Three.js & Fontes -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
@@ -18,7 +19,7 @@
     * { box-sizing: border-box; }
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #161618;
+      background-color: #121318;
       color: #e4e4e7;
       margin: 0;
       overflow-x: hidden;
@@ -27,26 +28,26 @@
     .font-fantasy { font-family: 'Cinzel', serif; }
     .font-mono-retro { font-family: 'JetBrains Mono', monospace; }
 
-    /* Moldura Clássica Estilo Cliente Tibia */
+    /* Molduras Clássicas Estilo Cliente RPG */
     .tibia-panel {
-      background: linear-gradient(180deg, #2b2b2f 0%, #202024 100%);
-      border: 2px solid #48484f;
-      box-shadow: inset 1px 1px 0 #5c5c64, inset -1px -1px 0 #121214, 0 4px 12px rgba(0, 0, 0, 0.65);
+      background: linear-gradient(180deg, #292a30 0%, #1e1f24 100%);
+      border: 2px solid #464852;
+      box-shadow: inset 1px 1px 0 #5b5e6b, inset -1px -1px 0 #111215, 0 6px 16px rgba(0, 0, 0, 0.65);
     }
     .tibia-inset {
-      background: #141417;
-      border: 2px solid #101012;
-      box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.85), 1px 1px 0 #3c3c42;
+      background: #131418;
+      border: 2px solid #0e0f12;
+      box-shadow: inset 1px 1px 4px rgba(0, 0, 0, 0.85), 1px 1px 0 #393b44;
     }
     .tibia-btn {
-      background: linear-gradient(180deg, #3f3f46 0%, #27272a 100%);
-      border: 1px solid #52525b;
-      box-shadow: inset 1px 1px 0 #71717a, inset -1px -1px 0 #18181b;
+      background: linear-gradient(180deg, #3e4049 0%, #26272d 100%);
+      border: 1px solid #525561;
+      box-shadow: inset 1px 1px 0 #707485, inset -1px -1px 0 #16171b;
       color: #f4f4f5;
       transition: filter 0.12s, transform 0.08s;
     }
     .tibia-btn:hover:not(:disabled) {
-      filter: brightness(1.14);
+      filter: brightness(1.15);
     }
     .tibia-btn:active:not(:disabled) {
       transform: translateY(1px);
@@ -57,34 +58,60 @@
       cursor: not-allowed;
     }
 
-    #game-canvas {
-      display: block;
+    #viewport-3d {
+      position: relative;
       width: 100%;
       height: 100%;
-      image-rendering: pixelated;
-      cursor: crosshair;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 30%, #1e3a5f 0%, #0f172a 65%, #070b14 100%);
       touch-action: none;
+    }
+    #viewport-3d canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      outline: none;
+    }
+
+    /* Rótulos 3D projetados na tela */
+    .entity-tag {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: none;
+      text-align: center;
+      white-space: nowrap;
+      z-index: 10;
+    }
+    .float-dmg {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 13px;
+      text-shadow: 0 2px 3px #000, 0 0 2px #000;
+      z-index: 15;
     }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #141417; }
-    ::-webkit-scrollbar-thumb { background: #48484f; border-radius: 3px; }
+    ::-webkit-scrollbar-track { background: #131418; }
+    ::-webkit-scrollbar-thumb { background: #464852; border-radius: 3px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- =======================================================================
-       TELA DE LOGIN & CRIAÇÃO DE PERSONAGEM ESTILO CLIENTE CLÁSSICO
+       1. TELA DE LOGIN & CRIAÇÃO DE PERSONAGEM
   ======================================================================== -->
   <div id="auth-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 backdrop-blur-sm overflow-y-auto">
     <div class="tibia-panel w-full max-w-3xl rounded-lg p-5 sm:p-6 my-auto">
-      <div class="border-b border-zinc-700 pb-3 mb-4 flex items-center justify-between">
+      <div class="border-b border-zinc-700 pb-3 mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span class="text-[11px] uppercase tracking-widest text-amber-400 font-bold">Eldoria Online • Edição Clássica 2D</span>
-          <h1 class="font-fantasy text-xl sm:text-2xl font-black text-amber-200">Crônicas de Eldoria</h1>
+          <span class="text-[11px] uppercase tracking-widest text-sky-400 font-bold">Eldoria Online • Base 3D • Ilha Flutuante</span>
+          <h1 class="font-fantasy text-xl sm:text-2xl font-black text-amber-200">Crônicas de Eldoria 3D</h1>
         </div>
         <span class="px-2.5 py-1 rounded bg-emerald-950 border border-emerald-600/50 text-emerald-300 text-[11px] font-bold">
-          ● Servidor Online
+          ● Santuário Celeste Online
         </span>
       </div>
 
@@ -92,9 +119,9 @@
         <!-- Coluna Esquerda: Personagens Salvos -->
         <div class="md:col-span-5 flex flex-col justify-between space-y-3 border-b md:border-b-0 md:border-r border-zinc-700 pb-4 md:pb-0 md:pr-4">
           <div>
-            <div class="text-xs font-bold text-amber-300 uppercase tracking-wider mb-2">Personagens neste Navegador</div>
+            <div class="text-xs font-bold text-amber-300 uppercase tracking-wider mb-2">Personagens Salvos</div>
             <div id="saved-chars-list" class="tibia-inset rounded p-2 space-y-1.5 max-h-48 overflow-y-auto">
-              <!-- Preenchido via JS -->
+              <!-- Lista via JS -->
             </div>
           </div>
 
@@ -127,7 +154,7 @@
               <input id="inp-login-pass" type="password" required placeholder="Sua senha" class="tibia-inset w-full px-3 py-2 rounded text-sm text-white focus:outline-none focus:border-amber-500" />
             </div>
             <button type="submit" class="w-full py-2.5 rounded bg-gradient-to-b from-amber-500 to-amber-700 hover:from-amber-400 hover:to-amber-600 border border-amber-300/40 text-zinc-950 font-extrabold text-sm shadow">
-              Entrar no Mundo ⚔️
+              Descer na Ilha Flutuante ⚔️
             </button>
           </form>
 
@@ -145,29 +172,29 @@
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Escolha sua Vocação</label>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Escolha sua Vocação 3D</label>
               <div class="grid grid-cols-2 gap-2">
                 <button type="button" data-voc="Knight" onclick="pickVocation('Knight')" class="voc-card p-2 rounded border border-amber-400 bg-amber-500/15 text-left">
                   <div class="text-xs font-bold text-amber-200">⚔️ Knight</div>
-                  <div class="text-[10px] text-zinc-400">Alta Vida & Defesa corpo a corpo</div>
+                  <div class="text-[10px] text-zinc-400">Armadura pesada, Espada & Escudo</div>
                 </button>
                 <button type="button" data-voc="Paladin" onclick="pickVocation('Paladin')" class="voc-card p-2 rounded border border-zinc-700 bg-zinc-900 text-left">
                   <div class="text-xs font-bold text-emerald-200">🏹 Paladin</div>
-                  <div class="text-[10px] text-zinc-400">Ataque à distância & Magia sagrada</div>
+                  <div class="text-[10px] text-zinc-400">Capa esmeralda & Arco longo</div>
                 </button>
                 <button type="button" data-voc="Sorcerer" onclick="pickVocation('Sorcerer')" class="voc-card p-2 rounded border border-zinc-700 bg-zinc-900 text-left">
                   <div class="text-xs font-bold text-rose-200">🔥 Sorcerer</div>
-                  <div class="text-[10px] text-zinc-400">Alto dano mágico & Runas</div>
+                  <div class="text-[10px] text-zinc-400">Manto carmesim & Cajado ígneo</div>
                 </button>
                 <button type="button" data-voc="Druid" onclick="pickVocation('Druid')" class="voc-card p-2 rounded border border-zinc-700 bg-zinc-900 text-left">
                   <div class="text-xs font-bold text-sky-200">❄️ Druid</div>
-                  <div class="text-[10px] text-zinc-400">Cura poderosa & Magia glacial</div>
+                  <div class="text-[10px] text-zinc-400">Túnica glacial & Cajado rúnico</div>
                 </button>
               </div>
             </div>
 
             <button type="submit" class="w-full py-2.5 rounded bg-gradient-to-b from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 border border-emerald-300/40 text-zinc-950 font-extrabold text-sm shadow">
-              Criar Personagem & Nascer no Templo ✨
+              Criar Personagem 3D ✨
             </button>
           </form>
         </div>
@@ -176,7 +203,7 @@
   </div>
 
   <!-- =======================================================================
-       MODAL DE COMÉRCIO COM NPC (TRADE WINDOW ESTILO TIBIA)
+       2. JANELA DE COMÉRCIO COM NPC (TRADE WINDOW)
   ======================================================================== -->
   <div id="npc-trade-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 bg-black/75">
     <div class="tibia-panel w-full max-w-md rounded-lg p-4 space-y-3">
@@ -185,42 +212,42 @@
           <span id="trade-npc-icon" class="text-lg">🧙</span>
           <div>
             <h3 id="trade-npc-name" class="text-sm font-extrabold text-amber-300">Mercador NPC</h3>
-            <p id="trade-npc-greet" class="text-[11px] text-zinc-400">"Bem-vindo! Veja minhas mercadorias."</p>
+            <p id="trade-npc-greet" class="text-[11px] text-zinc-400">"Bem-vindo à Praça Celeste!"</p>
           </div>
         </div>
         <button type="button" onclick="closeNpcTrade()" class="tibia-btn px-2.5 py-1 rounded text-xs font-bold">✕</button>
       </div>
 
       <div class="flex items-center justify-between text-xs px-2 py-1.5 tibia-inset rounded">
-        <span class="text-zinc-400">Seu Ouro na Mochila:</span>
+        <span class="text-zinc-400">Ouro na Mochila:</span>
         <span id="trade-player-gold" class="font-bold text-amber-300">0 gp</span>
       </div>
 
       <div id="trade-items-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
-        <!-- Itens do NPC via JS -->
+        <!-- Itens via JS -->
       </div>
     </div>
   </div>
 
   <!-- =======================================================================
-       BARRA SUPERIOR DO CLIENTE
+       3. BARRA SUPERIOR DO CLIENTE
   ======================================================================== -->
   <header class="tibia-panel px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-20">
     <div class="flex items-center gap-2.5">
-      <div class="w-7 h-7 rounded bg-amber-600 border border-amber-300/50 flex items-center justify-center text-sm font-black text-zinc-950">
-        ⚔️
+      <div class="w-7 h-7 rounded bg-gradient-to-br from-sky-400 to-amber-500 border border-white/30 flex items-center justify-center text-sm font-black text-zinc-950 shadow">
+        🏝️
       </div>
       <div>
-        <span class="font-fantasy font-bold text-sm sm:text-base text-amber-300 tracking-wide">ELDORIA CLASSIC</span>
-        <span id="top-zone-badge" class="ml-2 px-2 py-0.5 rounded bg-emerald-950 border border-emerald-600/50 text-emerald-300 text-[10px] font-bold">
-          🛡️ Templo de Eldoria (Zona Segura)
+        <span class="font-fantasy font-bold text-sm sm:text-base text-amber-300 tracking-wide">ELDORIA 3D</span>
+        <span id="top-zone-badge" class="ml-2 px-2 py-0.5 rounded bg-sky-950 border border-sky-500/50 text-sky-200 text-[10px] font-bold">
+          🏝️ Ilha Flutuante • Praça Central (Zona Segura)
         </span>
       </div>
     </div>
 
     <div class="flex items-center gap-1.5 text-xs">
-      <button type="button" onclick="teleportTemple()" class="tibia-btn px-2.5 py-1 rounded font-bold text-amber-200" title="Retornar ao Templo Central">
-        🏛️ Templo
+      <button type="button" onclick="teleportCenter()" class="tibia-btn px-2.5 py-1 rounded font-bold text-amber-200" title="Voltar ao Cristal Central">
+        🏛️ Cristal Central
       </button>
       <button type="button" id="btn-sfx-toggle" onclick="toggleAudio()" class="tibia-btn px-2.5 py-1 rounded font-bold">
         🔊 Som
@@ -235,35 +262,45 @@
   </header>
 
   <!-- =======================================================================
-       ÁREA PRINCIPAL DO CLIENTE ESTILO TIBIA (MAPA 2D + PAINEL DIREITO + CONSOLE)
+       4. ÁREA PRINCIPAL DO CLIENTE (VIEWPORT 3D + CONSOLE + PAINEL LATERAL)
   ======================================================================== -->
   <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-2 p-2 max-w-[1600px] w-full mx-auto">
 
-    <!-- COLUNA ESQUERDA/CENTRAL: VIEWPORT DO MAPA 2D + CONSOLE DE LOG/CHAT -->
+    <!-- COLUNA ESQUERDA/CENTRAL: MUNDO 3D DA ILHA FLUTUANTE + CONSOLE -->
     <div class="lg:col-span-8 xl:col-span-9 flex flex-col gap-2">
 
-      <!-- Janela do Mapa 2D em Grid -->
-      <div class="tibia-panel rounded p-1.5 relative flex-1 min-h-[340px] sm:min-h-[430px] flex flex-col">
-        <div id="canvas-holder" class="tibia-inset relative flex-1 rounded overflow-hidden">
-          <canvas id="game-canvas"></canvas>
+      <!-- Janela 3D -->
+      <div class="tibia-panel rounded p-1.5 relative flex-1 min-h-[360px] sm:min-h-[450px] flex flex-col">
+        <div id="viewport-3d" class="tibia-inset flex-1 rounded">
+          <!-- Canvas WebGL Three.js inserido aqui -->
+          <div id="labels-overlay" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
 
-          <!-- Aviso de Posição / Controles -->
-          <div class="absolute top-2 left-2 px-2.5 py-1 rounded bg-black/70 border border-zinc-700 text-[11px] font-mono-retro text-zinc-200 pointer-events-none">
-            Pos: <span id="hud-coords">30, 30</span> • <span id="hud-area-name" class="text-amber-300 font-bold">Templo de Eldoria</span>
+          <!-- HUD Superior Esquerdo: Coordenadas & Região -->
+          <div class="absolute top-2 left-2 px-2.5 py-1 rounded bg-black/70 border border-zinc-700/80 text-[11px] font-mono-retro text-zinc-200 pointer-events-none z-20">
+            Tile: <span id="hud-coords">7, 7</span> • <span id="hud-area-name" class="text-sky-300 font-bold">Praça da Ilha Flutuante</span>
           </div>
 
-          <!-- Botão Rápido de Loot no Chão -->
-          <button type="button" id="btn-loot-nearby" onclick="lootNearbyCorpse()" class="hidden absolute top-2 right-2 px-3 py-1.5 rounded bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-xs shadow-lg animate-bounce">
-            💰 Pegar Loot (E)
-          </button>
+          <!-- Controles de Câmera 3D no Topo Direito -->
+          <div class="absolute top-2 right-2 flex items-center gap-1 z-20">
+            <button type="button" onclick="rotateCameraBy(-0.45)" class="tibia-btn w-7 h-7 rounded text-xs font-bold" title="Girar Câmera Esquerda">↺</button>
+            <button type="button" onclick="rotateCameraBy(0.45)" class="tibia-btn w-7 h-7 rounded text-xs font-bold" title="Girar Câmera Direita">↻</button>
+            <button type="button" onclick="zoomCameraBy(-2.2)" class="tibia-btn w-7 h-7 rounded text-xs font-bold" title="Aproximar Zoom">+</button>
+            <button type="button" onclick="zoomCameraBy(2.2)" class="tibia-btn w-7 h-7 rounded text-xs font-bold" title="Afastar Zoom">−</button>
+            <button type="button" onclick="resetCameraAngle()" class="tibia-btn px-2 h-7 rounded text-[10px] font-bold text-amber-200" title="Centralizar Câmera">🎥</button>
+          </div>
 
-          <!-- D-Pad Virtual para Celular / Clique -->
-          <div class="sm:hidden absolute bottom-2 right-2 grid grid-cols-3 gap-1 w-28 h-28 opacity-85">
+          <!-- Dica de Controles 3D -->
+          <div class="hidden sm:block absolute bottom-2 left-2 px-2.5 py-1 rounded bg-black/60 border border-zinc-800 text-[10px] text-zinc-300 pointer-events-none z-20">
+            🖱️ Clique no piso para andar • Clique no NPC para negociar • Botão direito + arrastar gira a câmera 3D
+          </div>
+
+          <!-- D-Pad Virtual Mobile -->
+          <div class="sm:hidden absolute bottom-2 right-2 grid grid-cols-3 gap-1 w-28 h-28 opacity-85 z-20">
             <div></div>
             <button type="button" onclick="tryMovePlayer(0, -1)" class="tibia-btn rounded flex items-center justify-center font-bold">▲</button>
             <div></div>
             <button type="button" onclick="tryMovePlayer(-1, 0)" class="tibia-btn rounded flex items-center justify-center font-bold">◀</button>
-            <button type="button" onclick="lootNearbyCorpse()" class="tibia-btn rounded flex items-center justify-center text-xs font-bold text-amber-300">E</button>
+            <button type="button" onclick="interactNearest()" class="tibia-btn rounded flex items-center justify-center text-xs font-bold text-amber-300">💬</button>
             <button type="button" onclick="tryMovePlayer(1, 0)" class="tibia-btn rounded flex items-center justify-center font-bold">▶</button>
             <div></div>
             <button type="button" onclick="tryMovePlayer(0, 1)" class="tibia-btn rounded flex items-center justify-center font-bold">▼</button>
@@ -271,7 +308,7 @@
           </div>
         </div>
 
-        <!-- Barra de Magias & Poções Rápidas (Hotkeys F1 - F5) -->
+        <!-- Barra de Magias & Poções Rápidas (Hotkeys 1 - 5) -->
         <div class="grid grid-cols-5 gap-1.5 pt-1.5">
           <button type="button" onclick="castSpell('exura')" class="tibia-btn py-1.5 px-2 rounded text-left">
             <div class="text-[10px] text-amber-300 font-bold">[1] Exura</div>
@@ -279,53 +316,51 @@
           </button>
           <button type="button" onclick="castSpell('exori')" class="tibia-btn py-1.5 px-2 rounded text-left">
             <div class="text-[10px] text-rose-300 font-bold">[2] Exori</div>
-            <div class="text-[10px] text-zinc-400 truncate">Área (35 MP)</div>
+            <div class="text-[10px] text-zinc-400 truncate">Golpe 3D (35 MP)</div>
           </button>
           <button type="button" onclick="castSpell('utani')" class="tibia-btn py-1.5 px-2 rounded text-left">
             <div class="text-[10px] text-sky-300 font-bold">[3] Utani Hur</div>
             <div class="text-[10px] text-zinc-400 truncate">Velocidade (25 MP)</div>
           </button>
           <button type="button" onclick="useConsumable('hpPot')" class="tibia-btn py-1.5 px-2 rounded text-left">
-            <div class="text-[10px] text-emerald-300 font-bold">[4] Health Pot (<span id="hk-hp-pot">2</span>)</div>
+            <div class="text-[10px] text-emerald-300 font-bold">[4] Health Pot (<span id="hk-hp-pot">3</span>)</div>
             <div class="text-[10px] text-zinc-400 truncate">+110 HP</div>
           </button>
           <button type="button" onclick="useConsumable('mpPot')" class="tibia-btn py-1.5 px-2 rounded text-left">
-            <div class="text-[10px] text-indigo-300 font-bold">[5] Mana Pot (<span id="hk-mp-pot">2</span>)</div>
+            <div class="text-[10px] text-indigo-300 font-bold">[5] Mana Pot (<span id="hk-mp-pot">3</span>)</div>
             <div class="text-[10px] text-zinc-400 truncate">+90 MP</div>
           </button>
         </div>
       </div>
 
-      <!-- Console de Mensagens & Chat NPC (Estilo Default / Server Log do Tibia) -->
-      <div class="tibia-panel rounded p-2 flex flex-col h-44">
+      <!-- Console de Mensagens & Chat NPC -->
+      <div class="tibia-panel rounded p-2 flex flex-col h-40">
         <div class="flex items-center justify-between text-[11px] font-bold text-zinc-400 border-b border-zinc-700 pb-1 mb-1">
-          <span>📜 Server Log & Chat Local (Dica: clique nos NPCs do Templo ou diga "hi" / "trade")</span>
-          <span class="text-zinc-500">WASD / Setas / Clique para andar</span>
+          <span>📜 Chat & Log da Ilha (Clique nos NPCs da Praça ou digite "hi" / "trade")</span>
+          <span class="text-zinc-500">WASD / Setas / Clique no chão</span>
         </div>
         <div id="console-log" class="tibia-inset flex-1 rounded p-2 overflow-y-auto font-mono-retro text-[11px] space-y-1 select-text">
           <!-- Mensagens via JS -->
         </div>
         <form onsubmit="handleChatSubmit(event)" class="flex gap-1.5 mt-1.5">
-          <input id="chat-input" type="text" placeholder="Fale no chat ou digite uma magia (ex: hi, trade, exura, exori)..." class="tibia-inset flex-1 px-2.5 py-1 rounded text-xs text-white focus:outline-none" />
+          <input id="chat-input" type="text" placeholder="Fale no chat ou conjure magias (hi, trade, exura, exori, utani hur)..." class="tibia-inset flex-1 px-2.5 py-1 rounded text-xs text-white focus:outline-none" />
           <button type="submit" class="tibia-btn px-3 py-1 rounded text-xs font-bold text-amber-200">Enviar</button>
         </form>
       </div>
     </div>
 
-    <!-- COLUNA DIREITA: MINIMAPA, HP/MANA, EQUIPAMENTOS, SKILLS, BATTLE LIST & MOCHILA -->
+    <!-- COLUNA DIREITA: RADAR DA ILHA, STATUS, EQUIPAMENTOS, SKILLS & MOCHILA -->
     <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-2">
 
-      <!-- Topo: Minimapa + Barras de Vida/Mana -->
+      <!-- Radar da Ilha Flutuante + Barras de Vida/Mana -->
       <div class="tibia-panel rounded p-2.5 grid grid-cols-12 gap-2.5 items-center">
-        <!-- Minimapa Radar -->
         <div class="col-span-5 flex flex-col items-center">
           <div class="tibia-inset p-0.5 rounded">
             <canvas id="minimap-canvas" width="112" height="112" class="block rounded"></canvas>
           </div>
-          <span class="text-[10px] text-zinc-400 mt-1 font-bold">Minimapa</span>
+          <span class="text-[10px] text-sky-300 mt-1 font-bold">Radar da Ilha</span>
         </div>
 
-        <!-- Status HP / MP / Soul / Cap -->
         <div class="col-span-7 space-y-2">
           <div>
             <div class="flex justify-between text-[11px] font-bold">
@@ -335,29 +370,26 @@
             <div id="side-char-voc" class="text-[10px] text-zinc-400">Knight</div>
           </div>
 
-          <!-- Barra HP -->
           <div>
             <div class="flex justify-between text-[10px] font-bold text-rose-300 mb-0.5">
               <span>HP</span>
-              <span id="side-hp-text">150 / 150</span>
+              <span id="side-hp-text">185 / 185</span>
             </div>
             <div class="tibia-inset h-3 rounded overflow-hidden p-0.5">
               <div id="side-hp-bar" class="h-full bg-rose-600 transition-all duration-100" style="width: 100%"></div>
             </div>
           </div>
 
-          <!-- Barra MP -->
           <div>
             <div class="flex justify-between text-[10px] font-bold text-sky-300 mb-0.5">
               <span>Mana</span>
-              <span id="side-mp-text">60 / 60</span>
+              <span id="side-mp-text">65 / 65</span>
             </div>
             <div class="tibia-inset h-3 rounded overflow-hidden p-0.5">
               <div id="side-mp-bar" class="h-full bg-sky-600 transition-all duration-100" style="width: 100%"></div>
             </div>
           </div>
 
-          <!-- Barra XP -->
           <div>
             <div class="flex justify-between text-[10px] font-bold text-amber-300 mb-0.5">
               <span>XP</span>
@@ -370,41 +402,25 @@
         </div>
       </div>
 
-      <!-- Inventário Equipado (Paperdoll Clássico) -->
+      <!-- Equipamentos -->
       <div class="tibia-panel rounded p-2.5">
         <div class="flex items-center justify-between text-[11px] font-bold text-zinc-300 mb-2">
           <span>🛡️ Equipamentos</span>
-          <span class="text-amber-300 font-mono-retro">🪙 <span id="side-gold">50</span> gp</span>
+          <span class="text-amber-300 font-mono-retro">🪙 <span id="side-gold">60</span> gp</span>
         </div>
         <div class="grid grid-cols-4 gap-1.5 text-center">
-          <div id="eq-slot-helm" class="tibia-inset p-1.5 rounded">
-            <div class="text-sm">🪖</div>
-            <div class="text-[10px] font-bold text-zinc-300 truncate">Elmo</div>
-            <div class="text-[9px] text-zinc-500">Def +1</div>
-          </div>
-          <div id="eq-slot-weapon" class="tibia-inset p-1.5 rounded">
-            <div class="text-sm">⚔️</div>
-            <div class="text-[10px] font-bold text-amber-200 truncate">Espada</div>
-            <div class="text-[9px] text-zinc-500">Atk 12</div>
-          </div>
-          <div id="eq-slot-armor" class="tibia-inset p-1.5 rounded">
-            <div class="text-sm">🦺</div>
-            <div class="text-[10px] font-bold text-zinc-300 truncate">Armadura</div>
-            <div class="text-[9px] text-zinc-500">Def +3</div>
-          </div>
-          <div id="eq-slot-shield" class="tibia-inset p-1.5 rounded">
-            <div class="text-sm">🛡️</div>
-            <div class="text-[10px] font-bold text-sky-200 truncate">Escudo</div>
-            <div class="text-[9px] text-zinc-500">Def +4</div>
-          </div>
+          <div id="eq-slot-helm" class="tibia-inset p-1.5 rounded"></div>
+          <div id="eq-slot-weapon" class="tibia-inset p-1.5 rounded"></div>
+          <div id="eq-slot-armor" class="tibia-inset p-1.5 rounded"></div>
+          <div id="eq-slot-shield" class="tibia-inset p-1.5 rounded"></div>
         </div>
       </div>
 
-      <!-- Abas: Skills | Battle List | Mochila -->
+      <!-- Abas: Praça / Alvos | Skills | Mochila -->
       <div class="tibia-panel rounded p-2.5 flex-1 flex flex-col min-h-[260px]">
         <div class="grid grid-cols-3 gap-1 tibia-inset p-1 rounded mb-2">
           <button type="button" id="rtab-battle" onclick="switchRightTab('battle')" class="rtab-btn py-1 rounded text-[11px] font-bold bg-amber-600 text-white">
-            ⚔️ Battle
+            🏝️ Praça
           </button>
           <button type="button" id="rtab-skills" onclick="switchRightTab('skills')" class="rtab-btn py-1 rounded text-[11px] font-bold text-zinc-400">
             📊 Skills
@@ -414,23 +430,20 @@
           </button>
         </div>
 
-        <!-- Painel Battle List (Criaturas Próximas) -->
+        <!-- Painel da Praça (NPCs & Boneco de Treino) -->
         <div id="rpanel-battle" class="rpanel flex-1 flex flex-col justify-between space-y-2">
-          <div id="battle-list-container" class="tibia-inset rounded p-1.5 space-y-1 flex-1 max-h-52 overflow-y-auto">
-            <!-- Criaturas visíveis via JS -->
+          <div id="plaza-entities-list" class="tibia-inset rounded p-1.5 space-y-1.5 flex-1 max-h-56 overflow-y-auto">
+            <!-- Lista de NPCs & Boneco de Treino via JS -->
           </div>
           <div class="flex items-center justify-between text-[11px] pt-1 border-t border-zinc-700">
-            <label class="flex items-center gap-1.5 text-zinc-300 cursor-pointer font-semibold">
-              <input type="checkbox" id="chk-auto-hunt" onchange="toggleAutoHunt(this.checked)" class="accent-amber-500" />
-              Auto-Caça (Atacar Próximo)
-            </label>
+            <span class="text-zinc-400">Clique para caminhar até o NPC</span>
             <button type="button" onclick="cancelTarget()" class="tibia-btn px-2 py-0.5 rounded text-[10px] font-bold text-rose-300">
               Parar Alvo
             </button>
           </div>
         </div>
 
-        <!-- Painel Skills (Progressão estilo Tibia) -->
+        <!-- Painel Skills -->
         <div id="rpanel-skills" class="rpanel hidden flex-1 space-y-2 text-xs">
           <div class="tibia-inset rounded p-2 space-y-2">
             <div>
@@ -464,11 +477,11 @@
             </div>
           </div>
           <p class="text-[10px] text-zinc-400 leading-relaxed">
-            Seus skills sobem automaticamente conforme você acerta golpes, bloqueia ataques e conjura magias!
+            Treine seus golpes no <strong>Boneco de Treino</strong> no sudeste da ilha ou conjure magias para evoluir suas habilidades!
           </p>
         </div>
 
-        <!-- Painel Mochila (Backpack) -->
+        <!-- Painel Mochila -->
         <div id="rpanel-bag" class="rpanel hidden flex-1 space-y-2">
           <div id="backpack-grid" class="tibia-inset rounded p-2 grid grid-cols-4 gap-1.5 max-h-56 overflow-y-auto">
             <!-- Itens da mochila via JS -->
@@ -480,7 +493,7 @@
   </main>
 
   <!-- =======================================================================
-       MOTOR COMPLETO DO RPG ESTILO TIBIA (GRID, NPCS, COMBATE, SKILLS & LOOT)
+       MOTOR 3D (THREE.JS) + ILHA FLUTUANTE ISOLADA + SISTEMAS RPG
   ======================================================================== -->
   <script>
     /**
@@ -505,22 +518,22 @@
 
           if (kind === 'hit') {
             osc.type = 'triangle';
-            osc.frequency.setValueAtTime(190, t);
-            osc.frequency.exponentialRampToValueAtTime(60, t + 0.08);
+            osc.frequency.setValueAtTime(195, t);
+            osc.frequency.exponentialRampToValueAtTime(65, t + 0.09);
             g.gain.setValueAtTime(0.08, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
-            osc.start(t); osc.stop(t + 0.08);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+            osc.start(t); osc.stop(t + 0.09);
           } else if (kind === 'spell') {
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(420, t);
-            osc.frequency.exponentialRampToValueAtTime(760, t + 0.18);
-            g.gain.setValueAtTime(0.09, t);
+            osc.frequency.setValueAtTime(440, t);
+            osc.frequency.exponentialRampToValueAtTime(790, t + 0.18);
+            g.gain.setValueAtTime(0.08, t);
             g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
             osc.start(t); osc.stop(t + 0.18);
           } else if (kind === 'coin') {
             osc.type = 'sine';
             osc.frequency.setValueAtTime(880, t);
-            osc.frequency.setValueAtTime(1180, t + 0.06);
+            osc.frequency.setValueAtTime(1200, t + 0.06);
             g.gain.setValueAtTime(0.07, t);
             g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
             osc.start(t); osc.stop(t + 0.14);
@@ -544,215 +557,128 @@
 
     /**
      * =========================================================================
-     * 2. MAPA DO MUNDO EM GRID (60x60 TILES) — TEMPLO CENTRAL + 4 ÁREAS DE CAÇA
+     * 2. CONFIGURAÇÃO DA ILHA FLUTUANTE ISOLADA (GRID 15x15 SUSPENSO NO CÉU)
      * =========================================================================
-     * Códigos dos Tiles:
-     * 0 = Grama | 1 = Piso de Pedra (Cidade) | 2 = Parede / Rocha | 3 = Água
-     * 4 = Piso Sagrado do Templo (Zona de Proteção) | 5 = Terra de Masmorra | 6 = Lava / Vulcão
+     * Códigos de Tile da Ilha:
+     * 0 = Grama Celeste (bordas ajardinadas da ilha)
+     * 1 = Calçamento de Pedra da Praça Central
+     * 2 = Piso Sagrado do Santuário (Centro com Cristal)
+     * 3 = Piso de Madeira das Tendas / Oficina
+     * 4 = Portal Dimensional (Norte da Ilha - bloqueado para travessia, interativo)
      */
-    const MAP_SIZE = 60;
-    const TEMPLE_SPAWN = { x: 30, y: 30 };
-    const worldTiles = [];
+    const ISLAND_SIZE = 15;
+    const TILE_WORLD_SIZE = 2.0; // Cada tile mede 2x2 unidades 3D
+    const ISLAND_CENTER = { x: 7, y: 7 };
+    const islandGrid = [];
 
-    function buildWorldMap() {
-      for (let y = 0; y < MAP_SIZE; y++) {
+    function buildFloatingIslandGrid() {
+      for (let y = 0; y < ISLAND_SIZE; y++) {
         const row = [];
-        for (let x = 0; x < MAP_SIZE; x++) {
-          // Bordas intransponíveis
-          if (x <= 1 || y <= 1 || x >= MAP_SIZE - 2 || y >= MAP_SIZE - 2) {
+        for (let x = 0; x < ISLAND_SIZE; x++) {
+          // Portal Dimensional no extremo Norte (x: 7, y: 1)
+          if (x === 7 && y === 1) {
+            row.push(4);
+            continue;
+          }
+          // Santuário Sagrado Central (5..9, 5..9)
+          if (x >= 5 && x <= 9 && y >= 5 && y <= 9) {
             row.push(2);
             continue;
           }
-
-          // Praça Central & Templo de Eldoria (x: 23..37, y: 23..37)
-          if (x >= 23 && x <= 37 && y >= 23 && y <= 37) {
-            // Muros da cidade com 4 portões (Norte, Sul, Leste, Oeste)
-            const isBorder = (x === 23 || x === 37 || y === 23 || y === 37);
-            const isGate = (Math.abs(x - 30) <= 1 || Math.abs(y - 30) <= 1);
-            if (isBorder && !isGate) {
-              row.push(2);
-            } else if (x >= 27 && x <= 33 && y >= 27 && y <= 33) {
-              row.push(4); // Templo Central (Zona Segura)
-            } else {
-              row.push(1); // Calçamento da Praça
-            }
-            continue;
-          }
-
-          // Norte (y < 23): Covil Vulcânico dos Dragões
-          if (y < 14 && x >= 18 && x <= 42) {
-            row.push((x + y) % 11 === 0 ? 6 : 5);
-            continue;
-          }
-
-          // Oeste (x < 23): Esgotos & Caverna de Ratos/Rotworms
-          if (x < 20 && y >= 18 && y <= 42) {
-            row.push((x * 3 + y) % 13 === 0 ? 2 : 5);
-            continue;
-          }
-
-          // Leste (x > 37): Cripta dos Esqueletos & Necromantes
-          if (x > 40 && y >= 18 && y <= 42) {
-            row.push((x + y * 2) % 12 === 0 ? 2 : 5);
-            continue;
-          }
-
-          // Lago decorativo no Sul-Oeste
-          if (x >= 12 && x <= 18 && y >= 46 && y <= 52) {
+          // Plataformas de madeira das tendas dos vendedores (Oeste e Leste)
+          if ((x >= 2 && x <= 3 && y >= 6 && y <= 8) || (x >= 11 && x <= 12 && y >= 6 && y <= 8)) {
             row.push(3);
             continue;
           }
-
-          // Floresta dos Trolls & Orcs (Restante)
-          row.push((x * 7 + y * 13) % 17 === 0 ? 2 : 0);
+          // Bordas externas ajardinadas (Grama Celeste)
+          if (x === 0 || y === 0 || x === ISLAND_SIZE - 1 || y === ISLAND_SIZE - 1) {
+            row.push(0);
+            continue;
+          }
+          // Calçamento de pedra da Praça Central
+          row.push(1);
         }
-        worldTiles.push(row);
+        islandGrid.push(row);
       }
     }
 
-    function isTileWalkable(x, y) {
-      if (x < 0 || y < 0 || x >= MAP_SIZE || y >= MAP_SIZE) return false;
-      const t = worldTiles[y][x];
-      return t !== 2 && t !== 3 && t !== 6;
-    }
-
-    function isProtectionZone(x, y) {
-      return x >= 27 && x <= 33 && y >= 27 && y <= 33;
-    }
-
-    function getRegionInfo(x, y) {
-      if (isProtectionZone(x, y)) return { name: 'Templo de Eldoria (PZ)', safe: true };
-      if (x >= 23 && x <= 37 && y >= 23 && y <= 37) return { name: 'Praça Central de Eldoria', safe: false };
-      if (y < 18) return { name: 'Montanha dos Dragões (Norte)', safe: false };
-      if (x < 23) return { name: 'Subterrâneo dos Ratos (Oeste)', safe: false };
-      if (x > 37) return { name: 'Cripta Sombria (Leste)', safe: false };
-      return { name: 'Floresta dos Trolls (Sul)', safe: false };
-    }
-
-    /**
-     * =========================================================================
-     * 3. NPCS DA PRAÇA CENTRAL (VENDEDORES & CURANDEIRO)
-     * =========================================================================
-     */
-    const TOWN_NPCS = [
+    // NPCS Vendedores da Ilha Flutuante
+    const ISLAND_NPCS = [
       {
         id: 'healer',
         name: 'Sacerdote Cipfried',
-        role: 'Curandeiro do Templo',
+        role: 'Guardião do Cristal',
         icon: '✨',
-        x: 30,
-        y: 28,
-        color: '#facc15',
-        greet: 'Que a luz de Eldoria restaure suas feridas e sua mana!',
+        x: 7,
+        y: 4,
+        robeColor: 0xfacc15,
+        trimColor: 0xffffff,
+        greet: 'Bem-vindo à Ilha Flutuante de Eldoria! Posso restaurar suas forças.',
         items: [
-          { id: 'bless_heal', name: 'Bênção de Cura Total', desc: 'Restaura 100% HP e Mana na hora', price: 15, type: 'service' },
-          { id: 'hpPot', name: 'Health Potion', desc: 'Recupera +110 HP em combate', price: 25, type: 'consumable' },
-          { id: 'mpPot', name: 'Mana Potion', desc: 'Recupera +90 MP em combate', price: 25, type: 'consumable' }
+          { id: 'bless_heal', name: 'Bênção do Cristal Celeste', desc: 'Restaura 100% HP e Mana imediatamente', price: 10, type: 'service' },
+          { id: 'hpPot', name: 'Health Potion', desc: 'Recupera +110 HP', price: 25, type: 'consumable' },
+          { id: 'mpPot', name: 'Mana Potion', desc: 'Recupera +90 MP', price: 25, type: 'consumable' }
         ]
       },
       {
         id: 'blacksmith',
         name: 'Ferreiro Sam',
-        role: 'Armas & Armaduras',
+        role: 'Forja Celeste (Armas & Escudos)',
         icon: '⚒️',
-        x: 26,
-        y: 29,
-        color: '#38bdf8',
-        greet: 'Forjo as melhores lâminas e escudos do reino! O que deseja?',
+        x: 3,
+        y: 7,
+        robeColor: 0x38bdf8,
+        trimColor: 0x94a3b8,
+        greet: 'Minha bigorna nunca esfria aqui nas nuvens! Veja minhas armas e armaduras.',
         items: [
-          { id: 'wp_iron', name: 'Espada de Aço', desc: 'Ataque 18 (+6 Atk)', price: 90, type: 'equip', slot: 'weapon', power: 18 },
-          { id: 'wp_fire', name: 'Lâmina Flamejante', desc: 'Ataque 28 (+16 Atk)', price: 320, type: 'equip', slot: 'weapon', power: 28 },
-          { id: 'wp_dragon', name: 'Espada Dracônica', desc: 'Ataque 44 (+32 Atk)', price: 950, type: 'equip', slot: 'weapon', power: 44 },
-          { id: 'ar_plate', name: 'Plate Armor', desc: 'Defesa +7', price: 140, type: 'equip', slot: 'armor', power: 7 },
-          { id: 'sh_guardian', name: 'Guardian Shield', desc: 'Defesa +9', price: 210, type: 'equip', slot: 'shield', power: 9 }
+          { id: 'wp_iron', name: 'Espada de Aço Celeste', desc: 'Ataque 18 (+6 Atk)', price: 80, type: 'equip', slot: 'weapon', power: 18 },
+          { id: 'wp_fire', name: 'Lâmina Solar', desc: 'Ataque 28 (+16 Atk)', price: 260, type: 'equip', slot: 'weapon', power: 28 },
+          { id: 'ar_plate', name: 'Plate Armor', desc: 'Defesa +7', price: 120, type: 'equip', slot: 'armor', power: 7 },
+          { id: 'sh_guardian', name: 'Guardian Shield', desc: 'Defesa +9', price: 180, type: 'equip', slot: 'shield', power: 9 }
         ]
       },
       {
         id: 'alchemist',
         name: 'Alquimista Frodo',
-        role: 'Poções, Runas & Comida',
+        role: 'Botica das Nuvens',
         icon: '⚗️',
-        x: 34,
-        y: 29,
-        color: '#34d399',
-        greet: 'Poções frescas, carne assada e runas arcanas para sua caçada!',
+        x: 11,
+        y: 7,
+        robeColor: 0x34d399,
+        trimColor: 0xa78bfa,
+        greet: 'Poções destiladas com orvalho das nuvens e carne assada bem quente!',
         items: [
           { id: 'hpPot', name: 'Health Potion', desc: 'Recupera +110 HP', price: 25, type: 'consumable' },
           { id: 'mpPot', name: 'Mana Potion', desc: 'Recupera +90 MP', price: 25, type: 'consumable' },
-          { id: 'meat', name: 'Carne Assada (Meat)', desc: 'Regenera HP/MP por 30s', price: 10, type: 'consumable' },
-          { id: 'sdRune', name: 'Sudden Death Rune', desc: 'Dano mágico massivo no alvo', price: 55, type: 'consumable' }
+          { id: 'meat', name: 'Carne Assada (Meat)', desc: 'Regenera HP e Mana por 30s', price: 10, type: 'consumable' },
+          { id: 'sdRune', name: 'Sudden Death Rune', desc: 'Disparo arcano concentrado', price: 50, type: 'consumable' }
         ]
       }
     ];
 
-    /**
-     * =========================================================================
-     * 4. MONSTROS & SPAWNS PELO MAPA
-     * =========================================================================
-     */
-    const MONSTER_TYPES = {
-      rat: { name: 'Cave Rat', maxHp: 35, atk: 6, xp: 18, gold: [4, 11], color: '#a1a1aa', size: 0.58, foodDrop: 'Cheese' },
-      troll: { name: 'Swamp Troll', maxHp: 85, atk: 13, xp: 42, gold: [10, 24], color: '#4ade80', size: 0.74, foodDrop: 'Meat' },
-      skeleton: { name: 'Skeleton Warrior', maxHp: 145, atk: 22, xp: 85, gold: [20, 45], color: '#e4e4e7', size: 0.76, rareDrop: 'Guardian Shield' },
-      dragon: { name: 'Elder Dragon', maxHp: 420, atk: 46, xp: 290, gold: [75, 160], color: '#f43f5e', size: 0.92, rareDrop: 'Espada Dracônica' }
+    // Boneco de Treino na Praça (para testar combate 3D & subir Skills na ilha)
+    const trainingDummy = {
+      id: 'dummy',
+      name: 'Boneco de Treino',
+      x: 11,
+      y: 11,
+      hp: 500,
+      maxHp: 500,
+      hitAnim: 0
     };
 
-    let monsters = [];
-    let corpses = [];
-    let floatingEffects = [];
-    let nextMonsterUid = 1;
-
-    function initWorldMonsters() {
-      monsters = [];
-      const zones = [
-        // Oeste: Ratos
-        { type: 'rat', count: 10, minX: 4, maxX: 19, minY: 18, maxY: 42 },
-        // Sul: Trolls
-        { type: 'troll', count: 10, minX: 16, maxX: 44, minY: 40, maxY: 56 },
-        // Leste: Esqueletos
-        { type: 'skeleton', count: 9, minX: 41, maxX: 56, minY: 18, maxY: 42 },
-        // Norte: Dragões
-        { type: 'dragon', count: 5, minX: 20, maxX: 40, minY: 4, maxY: 14 }
-      ];
-
-      zones.forEach((z) => {
-        for (let i = 0; i < z.count; i++) {
-          spawnMonsterInBox(z.type, z.minX, z.maxX, z.minY, z.maxY);
-        }
-      });
-    }
-
-    function spawnMonsterInBox(typeKey, minX, maxX, minY, maxY) {
-      const def = MONSTER_TYPES[typeKey];
-      for (let tries = 0; tries < 30; tries++) {
-        const x = minX + Math.floor(Math.random() * (maxX - minX + 1));
-        const y = minY + Math.floor(Math.random() * (maxY - minY + 1));
-        if (isTileWalkable(x, y) && !isProtectionZone(x, y)) {
-          monsters.push({
-            uid: nextMonsterUid++,
-            typeKey,
-            name: def.name,
-            x,
-            y,
-            spawnBox: { minX, maxX, minY, maxY },
-            hp: def.maxHp,
-            maxHp: def.maxHp,
-            atk: def.atk,
-            xp: def.xp,
-            goldRange: def.gold,
-            color: def.color,
-            size: def.size,
-            moveCd: 0,
-            atkCd: 0
-          });
-          return;
-        }
-      }
+    function isTileWalkable(x, y) {
+      if (x < 0 || y < 0 || x >= ISLAND_SIZE || y >= ISLAND_SIZE) return false;
+      // Cristal Sagrado bem no centro (7, 7) ocupa um pedestal pequeno — vamos deixar caminhável ao redor e o cristal em (7, 6) ou pedestal central passável
+      if (x === 7 && y === 1) return false; // Portal Dimensional Norte
+      if (x === trainingDummy.x && y === trainingDummy.y) return false;
+      if (ISLAND_NPCS.some((n) => n.x === x && n.y === y)) return false;
+      return true;
     }
 
     /**
      * =========================================================================
-     * 5. ESTADO DO JOGADOR, CONTAS & PERSISTÊNCIA
+     * 3. ESTADO DO JOGADOR, CONTAS & PERSISTÊNCIA
      * =========================================================================
      */
     const ACCOUNTS_KEY = 'eldoria_tibia_accounts_v1';
@@ -762,14 +688,11 @@
     let session = null;
     let selectedVoc = 'Knight';
     let player = null;
-    let targetMonsterUid = null;
-    let autoHunt = false;
+    let targetDummySelected = false;
     let walkPath = [];
 
     function getAccounts() {
-      try {
-        return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}');
-      } catch (e) { return {}; }
+      try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}'); } catch (e) { return {}; }
     }
 
     function saveAccounts(obj) {
@@ -784,14 +707,14 @@
         vocation,
         level: 1,
         xp: 0,
-        x: TEMPLE_SPAWN.x,
-        y: TEMPLE_SPAWN.y,
-        dir: 'down',
+        x: ISLAND_CENTER.x,
+        y: ISLAND_CENTER.y + 1,
+        facingAngle: 0,
         hp: isKnight ? 185 : 145,
         maxHp: isKnight ? 185 : 145,
         mp: isMage ? 110 : 65,
         maxMp: isMage ? 110 : 65,
-        gold: 60,
+        gold: 80,
         foodTimer: 0,
         hasteTimer: 0,
         skills: {
@@ -827,10 +750,6 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    function addFloatingText(x, y, text, color) {
-      floatingEffects.push({ x, y, text, color, life: 1.0 });
-    }
-
     function saveProgress(notify = false) {
       if (!player || !session) return;
       try {
@@ -845,7 +764,7 @@
         }
         if (notify) {
           Sfx.play('coin');
-          appendLog('Progresso do personagem salvo com sucesso.', 'text-emerald-300');
+          appendLog('Progresso salvo com sucesso na Ilha Flutuante.', 'text-emerald-300');
         }
       } catch (e) {}
     }
@@ -864,18 +783,24 @@
       player.equipment = Object.assign({}, fresh.equipment, player.equipment || {});
       if (!Array.isArray(player.bag)) player.bag = fresh.bag;
 
+      // Garante que o jogador nasça dentro dos limites da Ilha Flutuante 15x15
       if (!isTileWalkable(player.x, player.y)) {
-        player.x = TEMPLE_SPAWN.x;
-        player.y = TEMPLE_SPAWN.y;
+        player.x = ISLAND_CENTER.x;
+        player.y = ISLAND_CENTER.y + 1;
+      }
+
+      if (World3D.ready) {
+        World3D.rebuildPlayerMesh(player.vocation);
+        World3D.snapPlayerPosition(player.x, player.y);
       }
 
       document.getElementById('auth-modal').classList.add('hidden');
-      appendLog(`Bem-vindo a Eldoria, ${player.name} (${player.vocation} Nível ${player.level})!`, 'text-amber-300');
-      appendLog('Use WASD, Setas ou clique no mapa para caminhar. Clique em um monstro para atacar.', 'text-zinc-400');
+      appendLog(`Bem-vindo à Ilha Flutuante de Eldoria, ${player.name} (${player.vocation})!`, 'text-sky-300');
+      appendLog('Explore a praça central, converse com os vendedores ou treine no Boneco de Treino ao sudeste.', 'text-zinc-400');
       updateSideUi();
     }
 
-    // UI de Login / Registro
+    // Autenticação
     function renderSavedChars() {
       const list = document.getElementById('saved-chars-list');
       if (!list) return;
@@ -984,32 +909,848 @@
 
     /**
      * =========================================================================
-     * 6. MOVIMENTAÇÃO EM GRID, CAMINHO POR CLIQUE & INTERAÇÃO COM NPCS
+     * 4. MOTOR 3D EM THREE.JS — ILHA FLUTUANTE ISOLADA & BONECO POR VOCAÇÃO
+     * =========================================================================
+     */
+    const World3D = (() => {
+      let scene, camera, renderer, raycaster, mouseVec;
+      let ready = false;
+      let cameraYaw = Math.PI * 0.25;
+      let cameraPitch = 0.78;
+      let cameraDist = 18.5;
+
+      let isOrbiting = false;
+      let prevPointer = { x: 0, y: 0 };
+
+      let tileMeshes = [];
+      let hoverTileRing = null;
+      let targetRing = null;
+      let playerGroup = null;
+      let playerParts = {};
+      let playerVisualPos = { x: 0, z: 0 };
+      let walkBobPhase = 0;
+      let attackAnimTimer = 0;
+
+      let npcGroups = [];
+      let dummyGroup = null;
+      let sacredCrystalMesh = null;
+      let portalRingOuter = null;
+      let portalRingInner = null;
+      let underCrystals = [];
+      let skyClouds = [];
+      let floatingLabels = [];
+
+      function gridToWorld(gx, gy) {
+        const half = (ISLAND_SIZE - 1) / 2;
+        return {
+          x: (gx - half) * TILE_WORLD_SIZE,
+          z: (gy - half) * TILE_WORLD_SIZE
+        };
+      }
+
+      function init() {
+        const container = document.getElementById('viewport-3d');
+        if (!container || typeof THREE === 'undefined') return;
+
+        scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x0d1b2a, 0.014);
+
+        const w = Math.max(300, container.clientWidth);
+        const h = Math.max(300, container.clientHeight);
+        camera = new THREE.PerspectiveCamera(46, w / h, 0.1, 220);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(w, h);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.insertBefore(renderer.domElement, container.firstChild);
+
+        raycaster = new THREE.Raycaster();
+        mouseVec = new THREE.Vector2();
+
+        setupLights();
+        buildIslandTerrain();
+        buildIslandDecorations();
+        buildNpcModels();
+        buildDummyModel();
+        rebuildPlayerMesh('Knight');
+        setupControls(container);
+
+        window.addEventListener('resize', onResize);
+        ready = true;
+        requestAnimationFrame(animate);
+      }
+
+      function setupLights() {
+        const hemi = new THREE.HemisphereLight(0xbae6fd, 0x1e293b, 0.85);
+        scene.add(hemi);
+
+        const sun = new THREE.DirectionalLight(0xfffbeb, 1.05);
+        sun.position.set(18, 32, 16);
+        sun.castShadow = true;
+        sun.shadow.mapSize.width = 1024;
+        sun.shadow.mapSize.height = 1024;
+        sun.shadow.camera.near = 5;
+        sun.shadow.camera.far = 85;
+        const d = 22;
+        sun.shadow.camera.left = -d;
+        sun.shadow.camera.right = d;
+        sun.shadow.camera.top = d;
+        sun.shadow.camera.bottom = -d;
+        scene.add(sun);
+
+        // Luz azul-dourada emanando do Cristal Sagrado no centro da praça
+        const crystalLight = new THREE.PointLight(0x38bdf8, 1.35, 18);
+        crystalLight.position.set(0, 2.8, 0);
+        scene.add(crystalLight);
+      }
+
+      function buildIslandTerrain() {
+        tileMeshes = [];
+        const totalSpan = ISLAND_SIZE * TILE_WORLD_SIZE;
+
+        // 1. Base rochosa cônica invertida sob a Ilha Flutuante (isolada no céu!)
+        const rockGeo = new THREE.ConeGeometry(totalSpan * 0.68, 18, 8);
+        const rockMat = new THREE.MeshStandardMaterial({
+          color: 0x334155,
+          roughness: 0.9,
+          flatShading: true
+        });
+        const rockCone = new THREE.Mesh(rockGeo, rockMat);
+        rockCone.rotation.x = Math.PI;
+        rockCone.rotation.y = Math.PI / 8;
+        rockCone.position.set(0, -9.35, 0);
+        scene.add(rockCone);
+
+        // Cristais de sustentação flutuando abaixo da rocha
+        const crysGeo = new THREE.OctahedronGeometry(1.1, 0);
+        const crysMat = new THREE.MeshStandardMaterial({
+          color: 0x38bdf8,
+          emissive: 0x0284c7,
+          emissiveIntensity: 0.75,
+          roughness: 0.2
+        });
+        const offsets = [
+          [-7, -11, -6], [7, -12, -5], [-6, -12, 7], [6, -11, 6], [0, -19.5, 0]
+        ];
+        offsets.forEach((off, idx) => {
+          const m = new THREE.Mesh(crysGeo, crysMat);
+          m.position.set(off[0], off[1], off[2]);
+          m.scale.set(idx === 4 ? 1.4 : 0.85, idx === 4 ? 2.1 : 1.3, idx === 4 ? 1.4 : 0.85);
+          scene.add(m);
+          underCrystals.push({ mesh: m, baseY: off[1], phase: idx * 1.3 });
+        });
+
+        // 2. Tiles 15x15 da Praça da Ilha Flutuante
+        const boxGeo = new THREE.BoxGeometry(TILE_WORLD_SIZE * 0.97, 0.55, TILE_WORLD_SIZE * 0.97);
+        for (let y = 0; y < ISLAND_SIZE; y++) {
+          for (let x = 0; x < ISLAND_SIZE; x++) {
+            const code = islandGrid[y][x];
+            let color = 0x475569;
+            if (code === 0) color = (x + y) % 2 === 0 ? 0x15803d : 0x166534; // Grama celeste nas bordas
+            else if (code === 1) color = (x + y) % 2 === 0 ? 0x52525b : 0x46464f; // Pedra da praça
+            else if (code === 2) color = (x + y) % 2 === 0 ? 0x64748b : 0x78716c; // Piso sagrado central
+            else if (code === 3) color = 0x78350f; // Deck de madeira das tendas
+            else if (code === 4) color = 0x1e1b4b; // Base do Portal Dimensional
+
+            const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.75 });
+            const tile = new THREE.Mesh(boxGeo, mat);
+            const pos = gridToWorld(x, y);
+            tile.position.set(pos.x, -0.275, pos.z);
+            tile.receiveShadow = true;
+            tile.userData = { gx: x, gy: y };
+            scene.add(tile);
+            tileMeshes.push(tile);
+          }
+        }
+
+        // 3. Indicador visual de Hover sobre o piso
+        const ringGeo = new THREE.RingGeometry(0.55, 0.78, 4);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: 0xfacc15,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.75
+        });
+        hoverTileRing = new THREE.Mesh(ringGeo, ringMat);
+        hoverTileRing.rotation.x = -Math.PI / 2;
+        hoverTileRing.rotation.z = Math.PI / 4;
+        hoverTileRing.position.y = 0.03;
+        hoverTileRing.visible = false;
+        scene.add(hoverTileRing);
+
+        // Anel vermelho de alvo selecionado (Boneco de Treino)
+        const tRingGeo = new THREE.RingGeometry(0.65, 0.92, 24);
+        const tRingMat = new THREE.MeshBasicMaterial({
+          color: 0xef4444,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.85
+        });
+        targetRing = new THREE.Mesh(tRingGeo, tRingMat);
+        targetRing.rotation.x = -Math.PI / 2;
+        targetRing.position.y = 0.04;
+        targetRing.visible = false;
+        scene.add(targetRing);
+      }
+
+      function buildIslandDecorations() {
+        // 1. Cristal Sagrado Flutuante no Centro da Praça (7, 7)
+        const pedGeo = new THREE.CylinderGeometry(0.75, 0.95, 0.45, 8);
+        const pedMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 });
+        const pedestal = new THREE.Mesh(pedGeo, pedMat);
+        pedestal.position.set(0, 0.22, 0);
+        pedestal.receiveShadow = true;
+        scene.add(pedestal);
+
+        const scGeo = new THREE.OctahedronGeometry(0.65, 0);
+        const scMat = new THREE.MeshStandardMaterial({
+          color: 0x7dd3fc,
+          emissive: 0x0284c7,
+          emissiveIntensity: 0.9,
+          roughness: 0.15
+        });
+        sacredCrystalMesh = new THREE.Mesh(scGeo, scMat);
+        sacredCrystalMesh.scale.set(0.8, 1.5, 0.8);
+        sacredCrystalMesh.position.set(0, 1.65, 0);
+        scene.add(sacredCrystalMesh);
+
+        // 2. Pilares de pedra nos 4 cantos do Santuário Central
+        const pillarGeo = new THREE.CylinderGeometry(0.28, 0.34, 2.6, 8);
+        const pillarMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.6 });
+        const orbGeo = new THREE.SphereGeometry(0.22, 12, 12);
+        const orbMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+
+        [[-4, -4], [4, -4], [-4, 4], [4, 4]].forEach(([px, pz]) => {
+          const p = new THREE.Mesh(pillarGeo, pillarMat);
+          p.position.set(px, 1.3, pz);
+          p.castShadow = true;
+          scene.add(p);
+
+          const orb = new THREE.Mesh(orbGeo, orbMat);
+          orb.position.set(px, 2.8, pz);
+          scene.add(orb);
+        });
+
+        // 3. Tendas 3D para o Ferreiro (Oeste) e Alquimista (Leste)
+        buildVendorStall(-9.2, 0, 0x0284c7, 'anvil');
+        buildVendorStall(9.2, 0, 0x059669, 'cauldron');
+
+        // 4. Portal Dimensional no Norte (7, 1 -> x: 0, z: -12)
+        const pPos = gridToWorld(7, 1);
+        const baseArch = new THREE.Mesh(
+          new THREE.BoxGeometry(2.6, 0.35, 1.2),
+          new THREE.MeshStandardMaterial({ color: 0x312e81 })
+        );
+        baseArch.position.set(pPos.x, 0.17, pPos.z);
+        scene.add(baseArch);
+
+        portalRingOuter = new THREE.Mesh(
+          new THREE.TorusGeometry(1.15, 0.14, 10, 28),
+          new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x7e22ce, emissiveIntensity: 0.85 })
+        );
+        portalRingOuter.position.set(pPos.x, 1.55, pPos.z);
+        scene.add(portalRingOuter);
+
+        portalRingInner = new THREE.Mesh(
+          new THREE.CircleGeometry(0.95, 24),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
+        );
+        portalRingInner.position.set(pPos.x, 1.55, pPos.z);
+        scene.add(portalRingInner);
+
+        // 5. Nuvens flutuantes ao redor e abaixo da ilha para reforçar o isolamento no céu
+        const cloudMat = new THREE.MeshStandardMaterial({
+          color: 0xf1f5f9,
+          transparent: true,
+          opacity: 0.55,
+          roughness: 1.0
+        });
+        for (let i = 0; i < 16; i++) {
+          const cGroup = new THREE.Group();
+          const puffCount = 3 + (i % 3);
+          for (let j = 0; j < puffCount; j++) {
+            const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4 + (j % 2) * 0.6, 1), cloudMat);
+            puff.position.set((j - 1) * 1.4, (j % 2) * 0.3, ((i + j) % 2) * 0.5);
+            puff.scale.set(1.3, 0.55, 1.0);
+            cGroup.add(puff);
+          }
+          const angle = (i / 16) * Math.PI * 2;
+          const radius = 21 + (i % 4) * 5.5;
+          const yPos = -4.5 - (i % 5) * 2.2;
+          cGroup.position.set(Math.cos(angle) * radius, yPos, Math.sin(angle) * radius);
+          scene.add(cGroup);
+          skyClouds.push({ group: cGroup, angle, radius, speed: 0.02 + (i % 3) * 0.008, y: yPos });
+        }
+      }
+
+      function buildVendorStall(wx, wz, roofColor, propType) {
+        const g = new THREE.Group();
+        g.position.set(wx, 0, wz);
+
+        // Postes do toldo
+        const postGeo = new THREE.CylinderGeometry(0.09, 0.09, 2.5, 6);
+        const postMat = new THREE.MeshStandardMaterial({ color: 0x451a03 });
+        [[-1.2, -1.6], [1.2, -1.6], [-1.2, 1.6], [1.2, 1.6]].forEach(([px, pz]) => {
+          const post = new THREE.Mesh(postGeo, postMat);
+          post.position.set(px, 1.25, pz);
+          g.add(post);
+        });
+
+        // Toldo inclinado
+        const roof = new THREE.Mesh(
+          new THREE.BoxGeometry(2.8, 0.18, 3.6),
+          new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.6 })
+        );
+        roof.position.set(0, 2.55, 0);
+        g.add(roof);
+
+        // Prop temático (Bigorna ou Caldeirão)
+        if (propType === 'anvil') {
+          const anvil = new THREE.Mesh(
+            new THREE.BoxGeometry(0.75, 0.55, 0.45),
+            new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 })
+          );
+          anvil.position.set(0, 0.28, 1.15);
+          g.add(anvil);
+        } else {
+          const pot = new THREE.Mesh(
+            new THREE.SphereGeometry(0.45, 12, 10),
+            new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.5 })
+          );
+          pot.position.set(0, 0.35, 1.15);
+          g.add(pot);
+
+          const brew = new THREE.Mesh(
+            new THREE.CircleGeometry(0.36, 12),
+            new THREE.MeshBasicMaterial({ color: 0x34d399 })
+          );
+          brew.rotation.x = -Math.PI / 2;
+          brew.position.set(0, 0.68, 1.15);
+          g.add(brew);
+        }
+
+        scene.add(g);
+      }
+
+      function createHumanModel(options) {
+        const group = new THREE.Group();
+        const skinMat = new THREE.MeshStandardMaterial({ color: 0xfcd34d, roughness: 0.6 });
+        const bodyMat = new THREE.MeshStandardMaterial({ color: options.bodyColor, roughness: 0.5 });
+        const trimMat = new THREE.MeshStandardMaterial({ color: options.trimColor || 0xe2e8f0, metalness: 0.4, roughness: 0.4 });
+        const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+
+        // Pernas
+        const legGeo = new THREE.BoxGeometry(0.24, 0.58, 0.24);
+        const leftLeg = new THREE.Mesh(legGeo, legMat);
+        leftLeg.position.set(-0.16, 0.29, 0);
+        leftLeg.castShadow = true;
+        group.add(leftLeg);
+
+        const rightLeg = new THREE.Mesh(legGeo, legMat);
+        rightLeg.position.set(0.16, 0.29, 0);
+        rightLeg.castShadow = true;
+        group.add(rightLeg);
+
+        // Tronco
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.74, 0.38), bodyMat);
+        torso.position.set(0, 0.94, 0);
+        torso.castShadow = true;
+        group.add(torso);
+
+        // Cabeça
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.46), skinMat);
+        head.position.set(0, 1.56, 0);
+        head.castShadow = true;
+        group.add(head);
+
+        // Chapéu / Elmo / Capuz por vocação
+        if (options.vocation === 'Sorcerer' || options.vocation === 'Druid') {
+          const hat = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.62, 8), bodyMat);
+          hat.position.set(0, 2.02, 0);
+          group.add(hat);
+        } else {
+          const helm = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.22, 0.5), trimMat);
+          helm.position.set(0, 1.76, 0);
+          group.add(helm);
+        }
+
+        // Braço Direito + Arma
+        const armGeo = new THREE.BoxGeometry(0.2, 0.62, 0.2);
+        const rightArm = new THREE.Mesh(armGeo, bodyMat);
+        rightArm.position.set(0.44, 0.96, 0);
+        group.add(rightArm);
+
+        if (options.vocation === 'Sorcerer' || options.vocation === 'Druid') {
+          const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.5, 6), trimMat);
+          staff.position.set(0, -0.1, 0.22);
+          staff.rotation.x = Math.PI / 5;
+          rightArm.add(staff);
+
+          const gem = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.14, 0),
+            new THREE.MeshBasicMaterial({ color: options.vocation === 'Sorcerer' ? 0xf43f5e : 0x38bdf8 })
+          );
+          gem.position.set(0, 0.65, 0);
+          staff.add(gem);
+        } else if (options.vocation === 'Paladin') {
+          const bow = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.04, 6, 14, Math.PI), trimMat);
+          bow.position.set(0, -0.1, 0.25);
+          bow.rotation.y = Math.PI / 2;
+          rightArm.add(bow);
+        } else if (!options.isNpc) {
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.95, 0.16), trimMat);
+          blade.position.set(0, -0.15, 0.35);
+          blade.rotation.x = Math.PI / 3;
+          rightArm.add(blade);
+        }
+
+        // Braço Esquerdo + Escudo (Knight)
+        const leftArm = new THREE.Mesh(armGeo, bodyMat);
+        leftArm.position.set(-0.44, 0.96, 0);
+        group.add(leftArm);
+
+        if (options.vocation === 'Knight') {
+          const shield = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.65, 0.52), trimMat);
+          shield.position.set(-0.12, -0.08, 0.15);
+          leftArm.add(shield);
+        }
+
+        return { group, leftLeg, rightLeg, rightArm, leftArm };
+      }
+
+      function buildNpcModels() {
+        npcGroups = [];
+        ISLAND_NPCS.forEach((npc) => {
+          const built = createHumanModel({
+            bodyColor: npc.robeColor,
+            trimColor: npc.trimColor,
+            vocation: npc.id === 'healer' ? 'Druid' : 'Knight',
+            isNpc: true
+          });
+          const pos = gridToWorld(npc.x, npc.y);
+          built.group.position.set(pos.x, 0, pos.z);
+          // Olha para o centro da praça
+          built.group.lookAt(0, 0, 0);
+          built.group.userData = { type: 'npc', npcId: npc.id };
+          scene.add(built.group);
+          npcGroups.push({ npc, group: built.group });
+        });
+      }
+
+      function buildDummyModel() {
+        const g = new THREE.Group();
+        const post = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.14, 0.2, 1.6, 8),
+          new THREE.MeshStandardMaterial({ color: 0x78350f })
+        );
+        post.position.y = 0.8;
+        post.castShadow = true;
+        g.add(post);
+
+        const body = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.36, 0.32, 0.85, 10),
+          new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.9 })
+        );
+        body.position.y = 1.1;
+        body.castShadow = true;
+        g.add(body);
+
+        const arms = new THREE.Mesh(
+          new THREE.BoxGeometry(1.15, 0.16, 0.16),
+          new THREE.MeshStandardMaterial({ color: 0x92400e })
+        );
+        arms.position.y = 1.25;
+        g.add(arms);
+
+        const head = new THREE.Mesh(
+          new THREE.SphereGeometry(0.28, 10, 10),
+          new THREE.MeshStandardMaterial({ color: 0xfde68a })
+        );
+        head.position.y = 1.72;
+        g.add(head);
+
+        const pos = gridToWorld(trainingDummy.x, trainingDummy.y);
+        g.position.set(pos.x, 0, pos.z);
+        g.userData = { type: 'dummy' };
+        scene.add(g);
+        dummyGroup = g;
+      }
+
+      function rebuildPlayerMesh(vocation) {
+        if (!scene) return;
+        if (playerGroup) scene.remove(playerGroup);
+
+        const palettes = {
+          Knight: { bodyColor: 0xd97706, trimColor: 0xe2e8f0 },
+          Paladin: { bodyColor: 0x059669, trimColor: 0xfbbf24 },
+          Sorcerer: { bodyColor: 0xe11d48, trimColor: 0xa855f7 },
+          Druid: { bodyColor: 0x0284c7, trimColor: 0x67e8f9 }
+        };
+        const pal = palettes[vocation] || palettes.Knight;
+        const built = createHumanModel({
+          bodyColor: pal.bodyColor,
+          trimColor: pal.trimColor,
+          vocation,
+          isNpc: false
+        });
+        playerGroup = built.group;
+        playerParts = built;
+        scene.add(playerGroup);
+
+        if (player) snapPlayerPosition(player.x, player.y);
+      }
+
+      function snapPlayerPosition(gx, gy) {
+        const pos = gridToWorld(gx, gy);
+        playerVisualPos.x = pos.x;
+        playerVisualPos.z = pos.z;
+        if (playerGroup) playerGroup.position.set(pos.x, 0, pos.z);
+      }
+
+      function triggerAttackSwing() {
+        attackAnimTimer = 0.28;
+      }
+
+      function setupControls(container) {
+        const dom = renderer.domElement;
+
+        dom.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        dom.addEventListener('pointerdown', (e) => {
+          prevPointer = { x: e.clientX, y: e.clientY };
+          if (e.button === 2 || e.button === 1) {
+            isOrbiting = true;
+          }
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (isOrbiting) {
+            const dx = e.clientX - prevPointer.x;
+            const dy = e.clientY - prevPointer.y;
+            prevPointer = { x: e.clientX, y: e.clientY };
+            cameraYaw -= dx * 0.008;
+            cameraPitch = Math.max(0.32, Math.min(1.32, cameraPitch + dy * 0.006));
+            return;
+          }
+
+          // Hover no piso 3D
+          const rect = dom.getBoundingClientRect();
+          if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+            if (hoverTileRing) hoverTileRing.visible = false;
+            return;
+          }
+          mouseVec.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          mouseVec.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(mouseVec, camera);
+          const hits = raycaster.intersectObjects(tileMeshes);
+          if (hits.length > 0 && hoverTileRing) {
+            const { gx, gy } = hits[0].object.userData;
+            const wPos = gridToWorld(gx, gy);
+            hoverTileRing.position.set(wPos.x, 0.03, wPos.z);
+            hoverTileRing.visible = true;
+          } else if (hoverTileRing) {
+            hoverTileRing.visible = false;
+          }
+        });
+
+        window.addEventListener('pointerup', (e) => {
+          if (isOrbiting) {
+            isOrbiting = false;
+            return;
+          }
+          if (e.button !== 0 || !player) return;
+
+          const rect = dom.getBoundingClientRect();
+          if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
+
+          mouseVec.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          mouseVec.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(mouseVec, camera);
+
+          // 1. Verifica clique direto em NPC
+          const npcObjects = npcGroups.map((n) => n.group);
+          const npcHits = raycaster.intersectObjects(npcObjects, true);
+          if (npcHits.length > 0) {
+            let obj = npcHits[0].object;
+            while (obj && !obj.userData.npcId) obj = obj.parent;
+            if (obj && obj.userData.npcId) {
+              const found = ISLAND_NPCS.find((n) => n.id === obj.userData.npcId);
+              if (found) handleNpcInteraction(found);
+              return;
+            }
+          }
+
+          // 2. Verifica clique direto no Boneco de Treino
+          if (dummyGroup) {
+            const dummyHits = raycaster.intersectObjects([dummyGroup], true);
+            if (dummyHits.length > 0) {
+              selectTrainingDummy();
+              return;
+            }
+          }
+
+          // 3. Clique em algum Tile da Ilha Flutuante
+          const hits = raycaster.intersectObjects(tileMeshes);
+          if (hits.length > 0) {
+            const { gx, gy } = hits[0].object.userData;
+            handleTileClick(gx, gy);
+          }
+        });
+
+        dom.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          cameraDist = Math.max(9, Math.min(30, cameraDist + e.deltaY * 0.01));
+        }, { passive: false });
+      }
+
+      function onResize() {
+        const container = document.getElementById('viewport-3d');
+        if (!container || !renderer || !camera) return;
+        const w = Math.max(280, container.clientWidth);
+        const h = Math.max(260, container.clientHeight);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+
+      function addFloatingTag(gx, gy, text, color) {
+        const wPos = gridToWorld(gx, gy);
+        floatingLabels.push({
+          wx: wPos.x,
+          wy: 2.35,
+          wz: wPos.z,
+          text,
+          color,
+          life: 1.0
+        });
+      }
+
+      function projectToScreen(wx, wy, wz, w, h) {
+        const v = new THREE.Vector3(wx, wy, wz);
+        v.project(camera);
+        if (v.z > 1) return null;
+        return {
+          x: (v.x * 0.5 + 0.5) * w,
+          y: (-v.y * 0.5 + 0.5) * h
+        };
+      }
+
+      function updateOverlays() {
+        const overlay = document.getElementById('labels-overlay');
+        if (!overlay || !renderer) return;
+        const w = renderer.domElement.clientWidth;
+        const h = renderer.domElement.clientHeight;
+        let html = '';
+
+        // Rótulo do Jogador
+        if (player && playerGroup) {
+          const pScr = projectToScreen(playerVisualPos.x, 2.35, playerVisualPos.z, w, h);
+          if (pScr) {
+            const hpPct = Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100));
+            html += `
+              <div class="entity-tag" style="left:${pScr.x}px; top:${pScr.y}px;">
+                <div class="text-[11px] font-bold text-emerald-300 drop-shadow-[0_1px_2px_rgba(0,0,0,1)]">${player.name}</div>
+                <div class="w-10 h-1.5 bg-black/90 border border-zinc-700 mx-auto rounded-sm overflow-hidden">
+                  <div class="h-full bg-emerald-500" style="width:${hpPct}%"></div>
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        // Rótulos dos NPCs
+        ISLAND_NPCS.forEach((npc) => {
+          const pos = gridToWorld(npc.x, npc.y);
+          const scr = projectToScreen(pos.x, 2.35, pos.z, w, h);
+          if (scr) {
+            html += `
+              <div class="entity-tag" style="left:${scr.x}px; top:${scr.y}px;">
+                <div class="text-[10px] font-bold text-sky-300 drop-shadow-[0_1px_2px_rgba(0,0,0,1)]">${npc.icon} ${npc.name}</div>
+              </div>
+            `;
+          }
+        });
+
+        // Rótulo do Boneco de Treino
+        const dPos = gridToWorld(trainingDummy.x, trainingDummy.y);
+        const dScr = projectToScreen(dPos.x, 2.25, dPos.z, w, h);
+        if (dScr) {
+          const dPct = Math.max(0, (trainingDummy.hp / trainingDummy.maxHp) * 100);
+          html += `
+            <div class="entity-tag" style="left:${dScr.x}px; top:${dScr.y}px;">
+              <div class="text-[10px] font-bold ${targetDummySelected ? 'text-rose-300' : 'text-amber-200'} drop-shadow-[0_1px_2px_rgba(0,0,0,1)]">${trainingDummy.name}</div>
+              <div class="w-10 h-1 bg-black/90 mx-auto rounded-sm overflow-hidden">
+                <div class="h-full bg-rose-500" style="width:${dPct}%"></div>
+              </div>
+            </div>
+          `;
+        }
+
+        // Rótulo do Portal Norte
+        const pPos = gridToWorld(7, 1);
+        const pScr = projectToScreen(pPos.x, 3.0, pPos.z, w, h);
+        if (pScr) {
+          html += `
+            <div class="entity-tag" style="left:${pScr.x}px; top:${pScr.y}px;">
+              <div class="px-1.5 py-0.5 rounded bg-purple-950/85 border border-purple-400/50 text-[10px] font-bold text-purple-200">
+                🌀 Portal das Ilhas (Em Breve)
+              </div>
+            </div>
+          `;
+        }
+
+        // Números flutuantes de dano/cura
+        floatingLabels.forEach((f) => {
+          const scr = projectToScreen(f.wx, f.wy + (1 - f.life) * 1.1, f.wz, w, h);
+          if (scr) {
+            html += `<div class="float-dmg" style="left:${scr.x}px; top:${scr.y}px; color:${f.color}; opacity:${Math.min(1, f.life * 1.4)}">${f.text}</div>`;
+          }
+        });
+
+        overlay.innerHTML = html;
+      }
+
+      let lastTime = performance.now();
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        // 1. Animação do Cristal Sagrado & Portal
+        if (sacredCrystalMesh) {
+          sacredCrystalMesh.rotation.y += dt * 1.2;
+          sacredCrystalMesh.position.y = 1.65 + Math.sin(now * 0.003) * 0.14;
+        }
+        if (portalRingOuter) portalRingOuter.rotation.z += dt * 0.9;
+        if (portalRingInner) portalRingInner.rotation.z -= dt * 1.4;
+
+        // 2. Cristais inferiores & nuvens ao redor da Ilha Flutuante
+        underCrystals.forEach((c) => {
+          c.mesh.rotation.y += dt * 0.6;
+          c.mesh.position.y = c.baseY + Math.sin(now * 0.002 + c.phase) * 0.35;
+        });
+        skyClouds.forEach((cl) => {
+          cl.angle += cl.speed * dt;
+          cl.group.position.x = Math.cos(cl.angle) * cl.radius;
+          cl.group.position.z = Math.sin(cl.angle) * cl.radius;
+        });
+
+        // 3. Interpolação suave da caminhada do boneco 3D
+        if (player && playerGroup) {
+          const targetWorld = gridToWorld(player.x, player.y);
+          const dx = targetWorld.x - playerVisualPos.x;
+          const dz = targetWorld.z - playerVisualPos.z;
+          const dist = Math.hypot(dx, dz);
+
+          if (dist > 0.02) {
+            playerVisualPos.x += dx * Math.min(1, dt * 11);
+            playerVisualPos.z += dz * Math.min(1, dt * 11);
+            walkBobPhase += dt * 16;
+
+            const swing = Math.sin(walkBobPhase) * 0.45;
+            if (playerParts.leftLeg) playerParts.leftLeg.rotation.x = swing;
+            if (playerParts.rightLeg) playerParts.rightLeg.rotation.x = -swing;
+            playerGroup.position.y = Math.abs(Math.sin(walkBobPhase)) * 0.08;
+          } else {
+            playerVisualPos.x = targetWorld.x;
+            playerVisualPos.z = targetWorld.z;
+            if (playerParts.leftLeg) playerParts.leftLeg.rotation.x = 0;
+            if (playerParts.rightLeg) playerParts.rightLeg.rotation.x = 0;
+            playerGroup.position.y = 0;
+          }
+
+          playerGroup.position.x = playerVisualPos.x;
+          playerGroup.position.z = playerVisualPos.z;
+          playerGroup.rotation.y = player.facingAngle;
+
+          // Animação de golpe da arma
+          if (attackAnimTimer > 0 && playerParts.rightArm) {
+            attackAnimTimer = Math.max(0, attackAnimTimer - dt);
+            playerParts.rightArm.rotation.x = -Math.sin((attackAnimTimer / 0.28) * Math.PI) * 1.4;
+          } else if (playerParts.rightArm) {
+            playerParts.rightArm.rotation.x = 0;
+          }
+
+          // Câmera orbital seguindo suavemente o jogador
+          const cx = playerVisualPos.x + Math.sin(cameraYaw) * Math.cos(cameraPitch) * cameraDist;
+          const cy = Math.sin(cameraPitch) * cameraDist;
+          const cz = playerVisualPos.z + Math.cos(cameraYaw) * Math.cos(cameraPitch) * cameraDist;
+          camera.position.set(cx, cy, cz);
+          camera.lookAt(playerVisualPos.x, 0.85, playerVisualPos.z);
+        }
+
+        // 4. Anel de alvo & tremor do Boneco de Treino
+        if (targetRing && dummyGroup) {
+          targetRing.visible = targetDummySelected;
+          targetRing.position.x = dummyGroup.position.x;
+          targetRing.position.z = dummyGroup.position.z;
+          if (trainingDummy.hitAnim > 0) {
+            trainingDummy.hitAnim = Math.max(0, trainingDummy.hitAnim - dt);
+            dummyGroup.rotation.z = Math.sin(trainingDummy.hitAnim * 45) * 0.22;
+          } else {
+            dummyGroup.rotation.z = 0;
+          }
+        }
+
+        // 5. Textos flutuantes
+        floatingLabels.forEach((f) => { f.life -= dt * 1.05; });
+        floatingLabels = floatingLabels.filter((f) => f.life > 0);
+
+        renderer.render(scene, camera);
+        updateOverlays();
+      }
+
+      return {
+        get ready() { return ready; },
+        init,
+        rebuildPlayerMesh,
+        snapPlayerPosition,
+        triggerAttackSwing,
+        addFloatingTag,
+        rotateBy: (d) => { cameraYaw += d; },
+        zoomBy: (d) => { cameraDist = Math.max(9, Math.min(30, cameraDist + d)); },
+        resetCam: () => { cameraYaw = Math.PI * 0.25; cameraPitch = 0.78; cameraDist = 18.5; }
+      };
+    })();
+
+    function rotateCameraBy(d) { World3D.rotateBy(d); }
+    function zoomCameraBy(d) { World3D.zoomBy(d); }
+    function resetCameraAngle() { World3D.resetCam(); }
+
+    /**
+     * =========================================================================
+     * 5. MOVIMENTAÇÃO, INTERAÇÃO COM NPCS & TREINO NA ILHA FLUTUANTE
      * =========================================================================
      */
     let moveCooldown = 0;
+    let playerAtkCd = 0;
 
     function tryMovePlayer(dx, dy) {
       if (!player || moveCooldown > 0) return false;
-      if (dx < 0) player.dir = 'left';
-      else if (dx > 0) player.dir = 'right';
-      else if (dy < 0) player.dir = 'up';
-      else if (dy > 0) player.dir = 'down';
+      player.facingAngle = Math.atan2(dx, dy);
 
       const nx = player.x + dx;
       const ny = player.y + dy;
 
-      // Verifica se clicou/andou em cima de um NPC da Praça Central
-      const npc = TOWN_NPCS.find((n) => n.x === nx && n.y === ny);
+      // Interação ao encostar em NPC
+      const npc = ISLAND_NPCS.find((n) => n.x === nx && n.y === ny);
       if (npc) {
         openNpcTrade(npc);
         return false;
       }
 
-      // Verifica se há monstro bloqueando o tile
-      const mBlock = monsters.find((m) => m.x === nx && m.y === ny);
-      if (mBlock) {
-        targetMonsterUid = mBlock.uid;
+      // Interação ao encostar no Portal Norte
+      if (nx === 7 && ny === 1) {
+        appendLog('🌀 Portal Dimensional: Em breve conectará a Ilha Flutuante às ilhas de caça!', 'text-purple-300');
+        return false;
+      }
+
+      // Seleciona Boneco de Treino ao encostar nele
+      if (nx === trainingDummy.x && ny === trainingDummy.y) {
+        selectTrainingDummy();
         return false;
       }
 
@@ -1017,23 +1758,65 @@
 
       player.x = nx;
       player.y = ny;
-      moveCooldown = player.hasteTimer > 0 ? 0.12 : 0.19;
+      moveCooldown = player.hasteTimer > 0 ? 0.12 : 0.18;
       updateSideUi();
       return true;
     }
 
-    function teleportTemple() {
+    function handleTileClick(gx, gy) {
       if (!player) return;
-      player.x = TEMPLE_SPAWN.x;
-      player.y = TEMPLE_SPAWN.y;
-      targetMonsterUid = null;
-      walkPath = [];
-      Sfx.play('spell');
-      appendLog('Você retornou ao Templo Central de Eldoria.', 'text-amber-300');
+      if (gx === 7 && gy === 1) {
+        appendLog('🌀 Portal Dimensional: Aguardando abertura das primeiras masmorras 3D!', 'text-purple-300');
+        return;
+      }
+      if (isTileWalkable(gx, gy)) {
+        walkPath = [{ x: gx, y: gy }];
+      }
+    }
+
+    function handleNpcInteraction(npc) {
+      if (!player) return;
+      const dist = Math.hypot(npc.x - player.x, npc.y - player.y);
+      if (dist <= 3.2) {
+        openNpcTrade(npc);
+      } else {
+        // Caminha para um piso adjacente ao NPC
+        const adj = [
+          { x: npc.x, y: npc.y + 1 },
+          { x: npc.x + 1, y: npc.y },
+          { x: npc.x - 1, y: npc.y },
+          { x: npc.x, y: npc.y - 1 }
+        ].find((p) => isTileWalkable(p.x, p.y));
+        if (adj) walkPath = [adj];
+      }
+    }
+
+    function selectTrainingDummy() {
+      targetDummySelected = true;
+      appendLog('🎯 Alvo travado: Boneco de Treino da Praça.', 'text-rose-300');
       updateSideUi();
     }
 
-    // Trade Window com NPCs
+    function interactNearest() {
+      if (!player) return;
+      const nearNpc = ISLAND_NPCS.find((n) => Math.hypot(n.x - player.x, n.y - player.y) <= 3.2);
+      if (nearNpc) openNpcTrade(nearNpc);
+      else selectTrainingDummy();
+    }
+
+    function teleportCenter() {
+      if (!player) return;
+      player.x = ISLAND_CENTER.x;
+      player.y = ISLAND_CENTER.y + 1;
+      walkPath = [];
+      targetDummySelected = false;
+      World3D.snapPlayerPosition(player.x, player.y);
+      Sfx.play('spell');
+      appendLog('Você retornou ao Cristal Central da Ilha Flutuante.', 'text-sky-300');
+      updateSideUi();
+    }
+
+    // Comércio com NPC
     let activeTradeNpc = null;
 
     function openNpcTrade(npc) {
@@ -1083,7 +1866,8 @@
       if (item.type === 'service') {
         player.hp = player.maxHp;
         player.mp = player.maxMp;
-        appendLog('Você recebeu a Bênção de Cura Total!', 'text-emerald-300');
+        World3D.addFloatingTag(player.x, player.y, 'Cura Total!', '#4ade80');
+        appendLog('Bênção do Cristal: Vida e Mana 100% restauradas!', 'text-emerald-300');
       } else if (item.type === 'equip') {
         player.equipment[item.slot] = { name: item.name, power: item.power };
         appendLog(`Você equipou ${item.name}!`, 'text-amber-300');
@@ -1105,36 +1889,91 @@
     function useConsumable(id) {
       if (!player) return;
       const idx = player.bag.findIndex((b) => b.id === id && b.count > 0);
-      if (idx === -1) {
-        appendLog('Você não possui esse item na mochila.', 'text-zinc-500');
-        return;
-      }
+      if (idx === -1) return appendLog('Item não encontrado na mochila.', 'text-zinc-500');
 
       if (id === 'hpPot') {
         player.hp = Math.min(player.maxHp, player.hp + 110);
-        addFloatingText(player.x, player.y, '+110', '#4ade80');
-        appendLog('Você usou uma Health Potion (+110 HP).', 'text-emerald-300');
+        World3D.addFloatingTag(player.x, player.y, '+110 HP', '#4ade80');
+        appendLog('Health Potion usada (+110 HP).', 'text-emerald-300');
       } else if (id === 'mpPot') {
         player.mp = Math.min(player.maxMp, player.mp + 90);
-        addFloatingText(player.x, player.y, '+90 MP', '#38bdf8');
-        appendLog('Você usou uma Mana Potion (+90 MP).', 'text-sky-300');
-      } else if (id === 'meat' || id === 'cheese') {
+        World3D.addFloatingTag(player.x, player.y, '+90 MP', '#38bdf8');
+        appendLog('Mana Potion usada (+90 MP).', 'text-sky-300');
+      } else if (id === 'meat') {
         player.foodTimer = 30;
-        appendLog('Você comeu e está regenerando vida e mana.', 'text-amber-200');
+        appendLog('Você comeu Carne Assada e está regenerando forças.', 'text-amber-200');
       } else if (id === 'sdRune') {
-        const target = monsters.find((m) => m.uid === targetMonsterUid);
-        if (!target) {
-          appendLog('Selecione um alvo primeiro para usar a Sudden Death Rune!', 'text-rose-300');
-          return;
-        }
-        const dmg = Math.floor(65 + player.skills.magic.level * 12 + player.level * 4);
-        damageMonster(target, dmg, '#c084fc');
-        appendLog(`Sudden Death causou ${dmg} de dano em ${target.name}!`, 'text-purple-300');
+        if (!targetDummySelected) return appendLog('Selecione o Boneco de Treino primeiro!', 'text-rose-300');
+        const dmg = Math.floor(65 + player.skills.magic.level * 12);
+        hitTrainingDummy(dmg, '#c084fc');
+        appendLog(`Sudden Death causou ${dmg} no Boneco de Treino!`, 'text-purple-300');
       }
 
       Sfx.play('spell');
       player.bag[idx].count -= 1;
       if (player.bag[idx].count <= 0) player.bag.splice(idx, 1);
+      updateSideUi();
+    }
+
+    function trainSkill(skillObj, amount) {
+      skillObj.progress += amount;
+      const needed = 100 + (skillObj.level - 1) * 28;
+      if (skillObj.progress >= needed) {
+        skillObj.progress -= needed;
+        skillObj.level += 1;
+        Sfx.play('lvl');
+        appendLog(`🎉 Você avançou seu nível de skill para ${skillObj.level}!`, 'text-amber-300');
+      }
+    }
+
+    function castSpell(spellKey) {
+      if (!player) return;
+      if (spellKey === 'exura') {
+        if (player.mp < 20) return appendLog('Mana insuficiente (20 MP).', 'text-zinc-500');
+        player.mp -= 20;
+        const heal = Math.floor(45 + player.skills.magic.level * 9 + player.level * 4);
+        player.hp = Math.min(player.maxHp, player.hp + heal);
+        trainSkill(player.skills.magic, 18);
+        Sfx.play('spell');
+        World3D.addFloatingTag(player.x, player.y, `+${heal}`, '#4ade80');
+        appendLog(`${player.name}: Exura (+${heal} HP)`, 'text-emerald-300');
+      } else if (spellKey === 'exori') {
+        if (player.mp < 35) return appendLog('Mana insuficiente (35 MP).', 'text-zinc-500');
+        player.mp -= 35;
+        trainSkill(player.skills.magic, 25);
+        Sfx.play('spell');
+        World3D.triggerAttackSwing();
+        appendLog(`${player.name}: Exori!`, 'text-rose-300');
+        if (Math.abs(trainingDummy.x - player.x) <= 2 && Math.abs(trainingDummy.y - player.y) <= 2) {
+          const dmg = Math.floor(25 + player.skills.primary.level * 2.2 + player.skills.magic.level * 5);
+          hitTrainingDummy(dmg, '#fb7185');
+        }
+      } else if (spellKey === 'utani') {
+        if (player.mp < 25) return appendLog('Mana insuficiente (25 MP).', 'text-zinc-500');
+        player.mp -= 25;
+        player.hasteTimer = 18;
+        trainSkill(player.skills.magic, 16);
+        Sfx.play('spell');
+        World3D.addFloatingTag(player.x, player.y, 'Utani Hur!', '#38bdf8');
+        appendLog(`${player.name}: Utani Hur (Velocidade aumentada por 18s)`, 'text-sky-300');
+      }
+      updateSideUi();
+    }
+
+    function hitTrainingDummy(dmg, color = '#f87171') {
+      trainingDummy.hp -= dmg;
+      trainingDummy.hitAnim = 0.35;
+      World3D.addFloatingTag(trainingDummy.x, trainingDummy.y, `-${dmg}`, color);
+      if (trainingDummy.hp <= 0) {
+        trainingDummy.hp = trainingDummy.maxHp;
+        player.gold += 5;
+        World3D.addFloatingTag(trainingDummy.x, trainingDummy.y, '+5 gp', '#fde047');
+        appendLog('Boneco de Treino restaurado! (+5 gp de recompensa de treino)', 'text-amber-300');
+      }
+    }
+
+    function cancelTarget() {
+      targetDummySelected = false;
       updateSideUi();
     }
 
@@ -1148,18 +1987,13 @@
 
       appendLog(`${player.name}: ${raw}`, 'text-amber-200');
 
-      // Comandos de NPC na Praça Central
       if (lower === 'hi' || lower === 'hello' || lower === 'oi' || lower === 'trade') {
-        const nearNpc = TOWN_NPCS.find((n) => Math.hypot(n.x - player.x, n.y - player.y) <= 4);
-        if (nearNpc) {
-          openNpcTrade(nearNpc);
-        } else {
-          appendLog('Nenhum NPC próximo para conversar. Aproxime-se de um vendedor no Templo!', 'text-zinc-400');
-        }
+        const nearNpc = ISLAND_NPCS.find((n) => Math.hypot(n.x - player.x, n.y - player.y) <= 3.5);
+        if (nearNpc) openNpcTrade(nearNpc);
+        else appendLog('Aproxime-se de um vendedor na Praça para conversar!', 'text-zinc-400');
         return;
       }
 
-      // Magias digitadas no estilo Tibia
       if (lower === 'exura') return castSpell('exura');
       if (lower === 'exori') return castSpell('exori');
       if (lower === 'utani hur') return castSpell('utani');
@@ -1167,157 +2001,7 @@
 
     /**
      * =========================================================================
-     * 7. COMBATE, SKILLS, MAGIAS & LOOT NOS CORPOS
-     * =========================================================================
-     */
-    let playerAtkCd = 0;
-
-    function trainSkill(skillObj, amount) {
-      skillObj.progress += amount;
-      const needed = 100 + (skillObj.level - 1) * 28;
-      if (skillObj.progress >= needed) {
-        skillObj.progress -= needed;
-        skillObj.level += 1;
-        Sfx.play('lvl');
-        appendLog(`🎉 Você avançou um nível de skill! (Nível ${skillObj.level})`, 'text-amber-300');
-      }
-    }
-
-    function castSpell(spellKey) {
-      if (!player) return;
-      if (spellKey === 'exura') {
-        if (player.mp < 20) return appendLog('Mana insuficiente (20 MP necessários).', 'text-zinc-500');
-        player.mp -= 20;
-        const heal = Math.floor(45 + player.skills.magic.level * 9 + player.level * 4);
-        player.hp = Math.min(player.maxHp, player.hp + heal);
-        trainSkill(player.skills.magic, 18);
-        Sfx.play('spell');
-        addFloatingText(player.x, player.y, `+${heal}`, '#4ade80');
-        appendLog(`${player.name}: Exura (+${heal} HP)`, 'text-emerald-300');
-      } else if (spellKey === 'exori') {
-        if (isProtectionZone(player.x, player.y)) return appendLog('Não é permitido atacar na Zona Segura do Templo.', 'text-zinc-500');
-        if (player.mp < 35) return appendLog('Mana insuficiente (35 MP necessários).', 'text-zinc-500');
-        player.mp -= 35;
-        trainSkill(player.skills.magic, 25);
-        Sfx.play('spell');
-        appendLog(`${player.name}: Exori!`, 'text-rose-300');
-
-        const hits = monsters.filter((m) => Math.abs(m.x - player.x) <= 2 && Math.abs(m.y - player.y) <= 2);
-        hits.forEach((m) => {
-          const dmg = Math.floor(25 + player.skills.primary.level * 2.2 + player.skills.magic.level * 5);
-          damageMonster(m, dmg, '#fb7185');
-        });
-      } else if (spellKey === 'utani') {
-        if (player.mp < 25) return appendLog('Mana insuficiente (25 MP necessários).', 'text-zinc-500');
-        player.mp -= 25;
-        player.hasteTimer = 18;
-        trainSkill(player.skills.magic, 16);
-        Sfx.play('spell');
-        addFloatingText(player.x, player.y, 'Haste!', '#38bdf8');
-        appendLog(`${player.name}: Utani Hur (Velocidade aumentada por 18s)`, 'text-sky-300');
-      }
-      updateSideUi();
-    }
-
-    function damageMonster(m, dmg, color = '#ef4444') {
-      m.hp -= dmg;
-      addFloatingText(m.x, m.y, `-${dmg}`, color);
-
-      if (m.hp <= 0) {
-        onMonsterKilled(m);
-      }
-    }
-
-    function onMonsterKilled(m) {
-      const idx = monsters.findIndex((item) => item.uid === m.uid);
-      if (idx !== -1) monsters.splice(idx, 1);
-      if (targetMonsterUid === m.uid) targetMonsterUid = null;
-
-      // Experiência & Level Up
-      player.xp += m.xp;
-      addFloatingText(m.x, m.y, `+${m.xp} XP`, '#fde047');
-      appendLog(`Você derrotou ${m.name} (+${m.xp} XP).`, 'text-zinc-300');
-
-      let xpNeed = getXpForNextLevel(player.level);
-      while (player.xp >= xpNeed) {
-        player.xp -= xpNeed;
-        player.level += 1;
-        player.maxHp += player.vocation === 'Knight' ? 20 : 12;
-        player.maxMp += (player.vocation === 'Sorcerer' || player.vocation === 'Druid') ? 22 : 10;
-        player.hp = player.maxHp;
-        player.mp = player.maxMp;
-        Sfx.play('lvl');
-        appendLog(`⭐ PARABÉNS! Você avançou do nível ${player.level - 1} para o nível ${player.level}!`, 'text-amber-300');
-        xpNeed = getXpForNextLevel(player.level);
-      }
-
-      // Cria corpo com Loot no chão
-      const goldDrop = m.goldRange[0] + Math.floor(Math.random() * (m.goldRange[1] - m.goldRange[0] + 1));
-      const lootItems = [{ id: 'gold', name: `${goldDrop} Gold Coins`, amount: goldDrop }];
-      const def = MONSTER_TYPES[m.typeKey];
-      if (def.foodDrop && Math.random() < 0.55) {
-        lootItems.push({ id: 'meat', name: def.foodDrop, amount: 1 });
-      }
-      if (Math.random() < 0.25) {
-        lootItems.push({ id: 'hpPot', name: 'Health Potion', amount: 1 });
-      }
-
-      corpses.push({
-        x: m.x,
-        y: m.y,
-        name: `Corpo de ${m.name}`,
-        loot: lootItems,
-        expire: 45
-      });
-
-      // Agenda respawn do monstro
-      setTimeout(() => {
-        spawnMonsterInBox(m.typeKey, m.spawnBox.minX, m.spawnBox.maxX, m.spawnBox.minY, m.spawnBox.maxY);
-      }, 7500);
-    }
-
-    function lootNearbyCorpse() {
-      if (!player) return;
-      const idx = corpses.findIndex((c) => Math.abs(c.x - player.x) <= 1 && Math.abs(c.y - player.y) <= 1);
-      if (idx === -1) return;
-
-      const corpse = corpses[idx];
-      corpses.splice(idx, 1);
-      const summary = [];
-
-      corpse.loot.forEach((entry) => {
-        if (entry.id === 'gold') {
-          player.gold += entry.amount;
-          summary.push(`${entry.amount} gp`);
-        } else {
-          addToBag(entry.id, entry.name, entry.amount);
-          summary.push(`${entry.amount}x ${entry.name}`);
-        }
-      });
-
-      Sfx.play('coin');
-      appendLog(`Loot de ${corpse.name}: ${summary.join(', ')}.`, 'text-amber-300');
-      updateSideUi();
-    }
-
-    function getXpForNextLevel(lvl) {
-      return Math.floor(50 * Math.pow(lvl, 1.45));
-    }
-
-    function toggleAutoHunt(checked) {
-      autoHunt = checked;
-    }
-
-    function cancelTarget() {
-      targetMonsterUid = null;
-      autoHunt = false;
-      const chk = document.getElementById('chk-auto-hunt');
-      if (chk) chk.checked = false;
-    }
-
-    /**
-     * =========================================================================
-     * 8. LOOP DE SIMULAÇÃO EM TEMPO REAL (TICK 100ms)
+     * 6. LOOP DE SIMULAÇÃO (TICK 100ms) & RADAR DA ILHA
      * =========================================================================
      */
     let saveTickCounter = 0;
@@ -1329,130 +2013,51 @@
       if (moveCooldown > 0) moveCooldown = Math.max(0, moveCooldown - dt);
       if (playerAtkCd > 0) playerAtkCd = Math.max(0, playerAtkCd - dt);
       if (player.hasteTimer > 0) player.hasteTimer = Math.max(0, player.hasteTimer - dt);
+      if (player.foodTimer > 0) player.foodTimer = Math.max(0, player.foodTimer - dt);
 
-      // Regeneração de Vida & Mana (Comida ou Zona Segura do Templo)
-      const inPz = isProtectionZone(player.x, player.y);
-      if (inPz || player.foodTimer > 0) {
-        if (player.foodTimer > 0) player.foodTimer = Math.max(0, player.foodTimer - dt);
-        const mult = inPz ? 3.5 : 1.0;
-        player.hp = Math.min(player.maxHp, player.hp + 2.2 * mult * dt);
-        player.mp = Math.min(player.maxMp, player.mp + 2.8 * mult * dt);
-      }
+      // Regeneração natural do Santuário da Ilha Flutuante
+      player.hp = Math.min(player.maxHp, player.hp + 5.5 * dt);
+      player.mp = Math.min(player.maxMp, player.mp + 6.5 * dt);
 
-      // Seguir caminho clicado no mapa
+      // Seguir caminho clicado
       if (walkPath.length > 0 && moveCooldown <= 0) {
-        const nextStep = walkPath[0];
-        const dx = Math.sign(nextStep.x - player.x);
-        const dy = Math.sign(nextStep.y - player.y);
+        const step = walkPath[0];
+        const dx = Math.sign(step.x - player.x);
+        const dy = Math.sign(step.y - player.y);
         if (dx === 0 && dy === 0) {
           walkPath.shift();
         } else if (tryMovePlayer(dx, dy)) {
-          if (player.x === nextStep.x && player.y === nextStep.y) walkPath.shift();
+          if (player.x === step.x && player.y === step.y) walkPath.shift();
         } else {
           walkPath = [];
         }
       }
 
-      // Combate do Jogador contra o Alvo Selecionado
-      let target = monsters.find((m) => m.uid === targetMonsterUid);
-      if (!target && autoHunt && !inPz) {
-        const nearby = monsters
-          .filter((m) => Math.hypot(m.x - player.x, m.y - player.y) <= 7)
-          .sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y));
-        if (nearby.length > 0) {
-          target = nearby[0];
-          targetMonsterUid = target.uid;
-        }
-      }
-
-      if (target && !inPz) {
-        const dist = Math.max(Math.abs(target.x - player.x), Math.abs(target.y - player.y));
+      // Ataque automático no Boneco de Treino se selecionado
+      if (targetDummySelected) {
+        const dist = Math.max(Math.abs(trainingDummy.x - player.x), Math.abs(trainingDummy.y - player.y));
         const maxRange = player.vocation === 'Knight' ? 1 : 4;
-
-        // Se Auto-Caça estiver ligado e estiver longe, aproxima automaticamente
-        if (autoHunt && dist > maxRange && moveCooldown <= 0) {
-          const sx = Math.sign(target.x - player.x);
-          const sy = Math.sign(target.y - player.y);
-          if (!tryMovePlayer(sx, 0)) tryMovePlayer(0, sy);
-        }
-
         if (dist <= maxRange && playerAtkCd <= 0) {
           playerAtkCd = 1.1;
+          player.facingAngle = Math.atan2(trainingDummy.x - player.x, trainingDummy.y - player.y);
           const wPow = player.equipment.weapon ? player.equipment.weapon.power : 10;
-          const skillFactor = player.vocation === 'Sorcerer' || player.vocation === 'Druid'
+          const skillFactor = (player.vocation === 'Sorcerer' || player.vocation === 'Druid')
             ? player.skills.magic.level * 2.4
             : player.skills.primary.level * 1.4;
-          const rawDmg = Math.max(2, Math.floor((wPow + skillFactor + player.level * 1.5) * (0.75 + Math.random() * 0.5)));
+          const dmg = Math.max(2, Math.floor((wPow + skillFactor + player.level * 1.5) * (0.8 + Math.random() * 0.4)));
 
           Sfx.play('hit');
-          damageMonster(target, rawDmg, '#f87171');
+          World3D.triggerAttackSwing();
+          hitTrainingDummy(dmg, '#f87171');
           trainSkill(
-            player.vocation === 'Sorcerer' || player.vocation === 'Druid' ? player.skills.magic : player.skills.primary,
+            (player.vocation === 'Sorcerer' || player.vocation === 'Druid') ? player.skills.magic : player.skills.primary,
             14
           );
         }
       }
 
-      // IA dos Monstros Próximos (Perseguir & Atacar)
-      monsters.forEach((m) => {
-        if (m.moveCd > 0) m.moveCd = Math.max(0, m.moveCd - dt);
-        if (m.atkCd > 0) m.atkCd = Math.max(0, m.atkCd - dt);
-
-        const dist = Math.max(Math.abs(m.x - player.x), Math.abs(m.y - player.y));
-        if (dist <= 6 && !inPz) {
-          if (dist > 1 && m.moveCd <= 0) {
-            m.moveCd = 0.65;
-            const dx = Math.sign(player.x - m.x);
-            const dy = Math.sign(player.y - m.y);
-            const nx = m.x + dx;
-            const ny = m.y + dy;
-            if (isTileWalkable(nx, ny) && !isProtectionZone(nx, ny) && !(nx === player.x && ny === player.y)) {
-              if (!monsters.some((o) => o.uid !== m.uid && o.x === nx && o.y === ny)) {
-                m.x = nx;
-                m.y = ny;
-              }
-            }
-          } else if (dist === 1 && m.atkCd <= 0) {
-            m.atkCd = 1.45;
-            const defTotal = (player.equipment.armor?.power || 0) + (player.equipment.shield?.power || 0) + (player.equipment.helm?.power || 0);
-            const shieldMit = Math.floor(defTotal * 0.6 + player.skills.shield.level * 0.35);
-            const taken = Math.max(1, Math.floor(m.atk * (0.8 + Math.random() * 0.4) - shieldMit));
-
-            player.hp -= taken;
-            trainSkill(player.skills.shield, 12);
-            addFloatingText(player.x, player.y, `-${taken}`, '#fb7185');
-
-            if (player.hp <= 0) {
-              appendLog(`💀 Você foi derrotado por ${m.name} e retornou ao Templo!`, 'text-rose-400');
-              player.x = TEMPLE_SPAWN.x;
-              player.y = TEMPLE_SPAWN.y;
-              player.hp = player.maxHp;
-              player.mp = player.maxMp;
-              targetMonsterUid = null;
-              autoHunt = false;
-              const chk = document.getElementById('chk-auto-hunt');
-              if (chk) chk.checked = false;
-            }
-          }
-        }
-      });
-
-      // Atualiza corpos no chão & textos flutuantes
-      corpses.forEach((c) => { c.expire -= dt; });
-      corpses = corpses.filter((c) => c.expire > 0);
-
-      floatingEffects.forEach((f) => { f.life -= dt * 1.1; });
-      floatingEffects = floatingEffects.filter((f) => f.life > 0);
-
-      // Botão de Loot próximo
-      const hasCorpseNear = corpses.some((c) => Math.abs(c.x - player.x) <= 1 && Math.abs(c.y - player.y) <= 1);
-      const lootBtn = document.getElementById('btn-loot-nearby');
-      if (lootBtn) {
-        if (hasCorpseNear) lootBtn.classList.remove('hidden');
-        else lootBtn.classList.add('hidden');
-      }
-
       updateSideUi();
+      renderIslandRadar();
 
       saveTickCounter++;
       if (saveTickCounter >= 80) {
@@ -1461,254 +2066,47 @@
       }
     }
 
-    /**
-     * =========================================================================
-     * 9. RENDERIZAÇÃO DO MAPA 2D EM GRID & MINIMAPA
-     * =========================================================================
-     */
-    const TILE_PX = 40;
-    let gameCanvas, gameCtx, miniCanvas, miniCtx;
+    function renderIslandRadar() {
+      const mini = document.getElementById('minimap-canvas');
+      if (!mini || !player) return;
+      const ctx = mini.getContext('2d');
+      const W = mini.width;
+      const H = mini.height;
 
-    function initCanvases() {
-      gameCanvas = document.getElementById('game-canvas');
-      miniCanvas = document.getElementById('minimap-canvas');
-      if (gameCanvas) gameCtx = gameCanvas.getContext('2d');
-      if (miniCanvas) miniCtx = miniCanvas.getContext('2d');
+      // Céu ao redor da Ilha Flutuante
+      ctx.fillStyle = '#0c192c';
+      ctx.fillRect(0, 0, W, H);
 
-      resizeGameCanvas();
-      window.addEventListener('resize', resizeGameCanvas);
+      const pad = 12;
+      const cell = (W - pad * 2) / ISLAND_SIZE;
 
-      // Clique no mapa para andar, conversar com NPC ou travar alvo em monstro
-      gameCanvas.addEventListener('click', (e) => {
-        if (!player) return;
-        const rect = gameCanvas.getBoundingClientRect();
-        const cx = e.clientX - rect.left;
-        const cy = e.clientY - rect.top;
-
-        const tilesW = gameCanvas.width / TILE_PX;
-        const tilesH = gameCanvas.height / TILE_PX;
-        const startX = player.x - tilesW / 2;
-        const startY = player.y - tilesH / 2;
-
-        const tx = Math.floor(startX + cx / TILE_PX);
-        const ty = Math.floor(startY + cy / TILE_PX);
-
-        // 1. Clicou em NPC?
-        const clickedNpc = TOWN_NPCS.find((n) => n.x === tx && n.y === ty);
-        if (clickedNpc) {
-          if (Math.hypot(clickedNpc.x - player.x, clickedNpc.y - player.y) <= 3) {
-            openNpcTrade(clickedNpc);
-          } else {
-            walkPath = [{ x: clickedNpc.x, y: clickedNpc.y + 1 }];
-          }
-          return;
-        }
-
-        // 2. Clicou em Monstro? (Trava mira vermelha estilo Tibia)
-        const clickedMon = monsters.find((m) => m.x === tx && m.y === ty);
-        if (clickedMon) {
-          targetMonsterUid = clickedMon.uid;
-          appendLog(`Alvo selecionado: ${clickedMon.name}.`, 'text-rose-300');
-          return;
-        }
-
-        // 3. Clicou em Corpo com Loot próximo?
-        const clickedCorpse = corpses.find((c) => c.x === tx && c.y === ty);
-        if (clickedCorpse && Math.abs(clickedCorpse.x - player.x) <= 1 && Math.abs(clickedCorpse.y - player.y) <= 1) {
-          lootNearbyCorpse();
-          return;
-        }
-
-        // 4. Anda até o tile clicado
-        if (isTileWalkable(tx, ty)) {
-          walkPath = [{ x: tx, y: ty }];
-        }
-      });
-
-      requestAnimationFrame(renderLoop);
-    }
-
-    function resizeGameCanvas() {
-      const holder = document.getElementById('canvas-holder');
-      if (!holder || !gameCanvas) return;
-      gameCanvas.width = Math.max(300, holder.clientWidth);
-      gameCanvas.height = Math.max(280, holder.clientHeight);
-    }
-
-    function renderLoop() {
-      requestAnimationFrame(renderLoop);
-      if (!player || !gameCtx || !gameCanvas) return;
-
-      const W = gameCanvas.width;
-      const H = gameCanvas.height;
-      gameCtx.fillStyle = '#09090b';
-      gameCtx.fillRect(0, 0, W, H);
-
-      const tilesX = Math.ceil(W / TILE_PX) + 2;
-      const tilesY = Math.ceil(H / TILE_PX) + 2;
-      const camX = player.x - (W / TILE_PX) / 2 + 0.5;
-      const camY = player.y - (H / TILE_PX) / 2 + 0.5;
-
-      const minTx = Math.max(0, Math.floor(camX));
-      const maxTx = Math.min(MAP_SIZE - 1, Math.ceil(camX + tilesX));
-      const minTy = Math.max(0, Math.floor(camY));
-      const maxTy = Math.min(MAP_SIZE - 1, Math.ceil(camY + tilesY));
-
-      // 1. Desenha Tiles do Mapa
-      for (let ty = minTy; ty <= maxTy; ty++) {
-        for (let tx = minTx; tx <= maxTx; tx++) {
-          const sx = (tx - camX) * TILE_PX;
-          const sy = (ty - camY) * TILE_PX;
-          const tile = worldTiles[ty][tx];
-
-          if (tile === 0) gameCtx.fillStyle = (tx + ty) % 2 === 0 ? '#1e3a29' : '#1a3324';
-          else if (tile === 1) gameCtx.fillStyle = (tx + ty) % 2 === 0 ? '#3f3f46' : '#37373d';
-          else if (tile === 2) gameCtx.fillStyle = '#18181b';
-          else if (tile === 3) gameCtx.fillStyle = '#0369a1';
-          else if (tile === 4) gameCtx.fillStyle = (tx + ty) % 2 === 0 ? '#52525b' : '#4a4a52';
-          else if (tile === 5) gameCtx.fillStyle = (tx + ty) % 2 === 0 ? '#3b281c' : '#332218';
-          else if (tile === 6) gameCtx.fillStyle = '#ea580c';
-
-          gameCtx.fillRect(sx, sy, TILE_PX, TILE_PX);
-          gameCtx.strokeStyle = 'rgba(0,0,0,0.22)';
-          gameCtx.strokeRect(sx, sy, TILE_PX, TILE_PX);
-
-          // Detalhe de parede/árvore
-          if (tile === 2) {
-            gameCtx.fillStyle = '#27272a';
-            gameCtx.fillRect(sx + 4, sy + 4, TILE_PX - 8, TILE_PX - 8);
-          }
-          // Detalhe dourado no piso do Templo Central
-          if (tile === 4 && tx === 30 && ty === 30) {
-            gameCtx.strokeStyle = '#f59e0b';
-            gameCtx.lineWidth = 2;
-            gameCtx.strokeRect(sx + 5, sy + 5, TILE_PX - 10, TILE_PX - 10);
-            gameCtx.lineWidth = 1;
-          }
+      for (let y = 0; y < ISLAND_SIZE; y++) {
+        for (let x = 0; x < ISLAND_SIZE; x++) {
+          const code = islandGrid[y][x];
+          if (code === 0) ctx.fillStyle = '#15803d';
+          else if (code === 1) ctx.fillStyle = '#64748b';
+          else if (code === 2) ctx.fillStyle = '#38bdf8';
+          else if (code === 3) ctx.fillStyle = '#92400e';
+          else ctx.fillStyle = '#a855f7';
+          ctx.fillRect(pad + x * cell, pad + y * cell, Math.ceil(cell), Math.ceil(cell));
         }
       }
 
-      // 2. Desenha Corpos com Loot no Chão
-      corpses.forEach((c) => {
-        const sx = (c.x - camX) * TILE_PX;
-        const sy = (c.y - camY) * TILE_PX;
-        gameCtx.fillStyle = 'rgba(245, 158, 11, 0.25)';
-        gameCtx.fillRect(sx + 4, sy + 4, TILE_PX - 8, TILE_PX - 8);
-        gameCtx.fillStyle = '#b45309';
-        gameCtx.beginPath();
-        gameCtx.arc(sx + TILE_PX / 2, sy + TILE_PX / 2, 10, 0, Math.PI * 2);
-        gameCtx.fill();
+      // NPCs (pontos amarelos)
+      ctx.fillStyle = '#facc15';
+      ISLAND_NPCS.forEach((n) => {
+        ctx.fillRect(pad + n.x * cell, pad + n.y * cell, Math.ceil(cell), Math.ceil(cell));
       });
 
-      // 3. Desenha NPCs da Praça Central
-      TOWN_NPCS.forEach((npc) => {
-        const sx = (npc.x - camX) * TILE_PX;
-        const sy = (npc.y - camY) * TILE_PX;
-        drawCharacterSprite(sx, sy, npc.color, npc.name, 100, true);
-      });
+      // Boneco de treino (ponto vermelho)
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(pad + trainingDummy.x * cell, pad + trainingDummy.y * cell, Math.ceil(cell), Math.ceil(cell));
 
-      // 4. Desenha Monstros & Caixa Vermelha de Alvo (Target Lock)
-      monsters.forEach((m) => {
-        if (m.x < minTx - 1 || m.x > maxTx + 1 || m.y < minTy - 1 || m.y > maxTy + 1) return;
-        const sx = (m.x - camX) * TILE_PX;
-        const sy = (m.y - camY) * TILE_PX;
-
-        if (m.uid === targetMonsterUid) {
-          gameCtx.strokeStyle = '#ef4444';
-          gameCtx.lineWidth = 2.5;
-          gameCtx.strokeRect(sx + 2, sy + 2, TILE_PX - 4, TILE_PX - 4);
-          gameCtx.lineWidth = 1;
-        }
-
-        const hpPct = Math.max(0, (m.hp / m.maxHp) * 100);
-        drawCharacterSprite(sx, sy, m.color, m.name, hpPct, false, m.size);
-      });
-
-      // 5. Desenha o Jogador no Centro
-      const px = (player.x - camX) * TILE_PX;
-      const py = (player.y - camY) * TILE_PX;
-      const vocColors = { Knight: '#f59e0b', Paladin: '#10b981', Sorcerer: '#f43f5e', Druid: '#38bdf8' };
-      const pHpPct = Math.max(0, (player.hp / player.maxHp) * 100);
-      drawCharacterSprite(px, py, vocColors[player.vocation] || '#f59e0b', player.name, pHpPct, false, 0.82);
-
-      // 6. Números Flutuantes de Dano / Cura / XP
-      floatingEffects.forEach((f) => {
-        const fx = (f.x - camX) * TILE_PX + TILE_PX / 2;
-        const fy = (f.y - camY) * TILE_PX - (1 - f.life) * 24;
-        gameCtx.font = 'bold 12px "JetBrains Mono", monospace';
-        gameCtx.textAlign = 'center';
-        gameCtx.fillStyle = '#000';
-        gameCtx.fillText(f.text, fx + 1, fy + 1);
-        gameCtx.fillStyle = f.color;
-        gameCtx.fillText(f.text, fx, fy);
-      });
-
-      renderMinimap();
+      // Jogador (ponto branco)
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(pad + player.x * cell - 1, pad + player.y * cell - 1, Math.ceil(cell) + 1, Math.ceil(cell) + 1);
     }
 
-    function drawCharacterSprite(sx, sy, bodyColor, label, hpPct, isNpc = false, scale = 0.78) {
-      const cx = sx + TILE_PX / 2;
-      const cy = sy + TILE_PX / 2;
-      const r = (TILE_PX * scale) / 2.3;
-
-      // Sombra no chão
-      gameCtx.fillStyle = 'rgba(0,0,0,0.45)';
-      gameCtx.beginPath();
-      gameCtx.ellipse(cx, cy + r * 0.9, r * 0.95, r * 0.45, 0, 0, Math.PI * 2);
-      gameCtx.fill();
-
-      // Corpo
-      gameCtx.fillStyle = bodyColor;
-      gameCtx.beginPath();
-      gameCtx.arc(cx, cy, r, 0, Math.PI * 2);
-      gameCtx.fill();
-      gameCtx.strokeStyle = '#09090b';
-      gameCtx.lineWidth = 1.5;
-      gameCtx.stroke();
-      gameCtx.lineWidth = 1;
-
-      // Nome e Barra de Vida Estilo Tibia acima da cabeça
-      gameCtx.font = 'bold 10px Inter, sans-serif';
-      gameCtx.textAlign = 'center';
-      gameCtx.fillStyle = '#000';
-      gameCtx.fillText(label, cx + 1, sy - 7);
-      gameCtx.fillStyle = isNpc ? '#38bdf8' : '#4ade80';
-      gameCtx.fillText(label, cx, sy - 8);
-
-      const barW = 30;
-      const barH = 4;
-      gameCtx.fillStyle = '#09090b';
-      gameCtx.fillRect(cx - barW / 2, sy - 5, barW, barH);
-      gameCtx.fillStyle = hpPct > 55 ? '#22c55e' : (hpPct > 25 ? '#eab308' : '#ef4444');
-      gameCtx.fillRect(cx - barW / 2 + 0.5, sy - 4.5, (barW - 1) * (hpPct / 100), barH - 1);
-    }
-
-    function renderMinimap() {
-      if (!miniCtx || !miniCanvas || !player) return;
-      const scale = miniCanvas.width / MAP_SIZE;
-      for (let y = 0; y < MAP_SIZE; y++) {
-        for (let x = 0; x < MAP_SIZE; x++) {
-          const t = worldTiles[y][x];
-          if (t === 0) miniCtx.fillStyle = '#15803d';
-          else if (t === 1) miniCtx.fillStyle = '#71717a';
-          else if (t === 2) miniCtx.fillStyle = '#18181b';
-          else if (t === 3) miniCtx.fillStyle = '#0284c7';
-          else if (t === 4) miniCtx.fillStyle = '#fbbf24';
-          else if (t === 5) miniCtx.fillStyle = '#78350f';
-          else miniCtx.fillStyle = '#ea580c';
-          miniCtx.fillRect(x * scale, y * scale, Math.ceil(scale), Math.ceil(scale));
-        }
-      }
-      // Ponto branco do jogador
-      miniCtx.fillStyle = '#ffffff';
-      miniCtx.fillRect(player.x * scale - 1, player.y * scale - 1, 3, 3);
-    }
-
-    /**
-     * =========================================================================
-     * 10. ATUALIZAÇÃO DOS PAINÉIS LATERAIS (BATTLE LIST, SKILLS & MOCHILA)
-     * =========================================================================
-     */
     function switchRightTab(tab) {
       document.querySelectorAll('.rpanel').forEach((p) => p.classList.add('hidden'));
       document.getElementById(`rpanel-${tab}`).classList.remove('hidden');
@@ -1723,17 +2121,6 @@
       if (!player) return;
 
       document.getElementById('hud-coords').textContent = `${player.x}, ${player.y}`;
-      const reg = getRegionInfo(player.x, player.y);
-      document.getElementById('hud-area-name').textContent = reg.name;
-
-      const zoneBadge = document.getElementById('top-zone-badge');
-      if (zoneBadge) {
-        zoneBadge.textContent = reg.safe ? '🛡️ Templo de Eldoria (Zona Segura)' : `⚔️ ${reg.name}`;
-        zoneBadge.className = reg.safe
-          ? 'ml-2 px-2 py-0.5 rounded bg-emerald-950 border border-emerald-600/50 text-emerald-300 text-[10px] font-bold'
-          : 'ml-2 px-2 py-0.5 rounded bg-rose-950 border border-rose-600/50 text-rose-300 text-[10px] font-bold';
-      }
-
       document.getElementById('side-char-name').textContent = player.name;
       document.getElementById('side-char-lvl').textContent = player.level;
       document.getElementById('side-char-voc').textContent = player.vocation;
@@ -1747,16 +2134,13 @@
       document.getElementById('side-mp-bar').style.width = `${mpPct}%`;
       document.getElementById('side-mp-text').textContent = `${Math.ceil(player.mp)} / ${player.maxMp}`;
 
-      const xpNeed = getXpForNextLevel(player.level);
+      const xpNeed = Math.floor(50 * Math.pow(player.level, 1.45));
       const xpPct = Math.min(100, Math.floor((player.xp / xpNeed) * 100));
       document.getElementById('side-xp-bar').style.width = `${xpPct}%`;
       document.getElementById('side-xp-pct').textContent = `${xpPct}%`;
 
-      // Hotkeys contadores
-      const hpCount = player.bag.find((b) => b.id === 'hpPot')?.count || 0;
-      const mpCount = player.bag.find((b) => b.id === 'mpPot')?.count || 0;
-      document.getElementById('hk-hp-pot').textContent = hpCount;
-      document.getElementById('hk-mp-pot').textContent = mpCount;
+      document.getElementById('hk-hp-pot').textContent = player.bag.find((b) => b.id === 'hpPot')?.count || 0;
+      document.getElementById('hk-mp-pot').textContent = player.bag.find((b) => b.id === 'mpPot')?.count || 0;
 
       // Equipamentos
       document.getElementById('eq-slot-helm').innerHTML = `<div class="text-sm">🪖</div><div class="text-[10px] font-bold text-zinc-300 truncate">${player.equipment.helm.name}</div><div class="text-[9px] text-zinc-500">Def +${player.equipment.helm.power}</div>`;
@@ -1776,35 +2160,37 @@
       document.getElementById('skill-magic-val').textContent = player.skills.magic.level;
       document.getElementById('skill-magic-bar').style.width = `${Math.min(100, (player.skills.magic.progress / (100 + (player.skills.magic.level - 1) * 28)) * 100)}%`;
 
-      // Battle List
-      const bList = document.getElementById('battle-list-container');
-      const nearMonsters = monsters
-        .filter((m) => Math.hypot(m.x - player.x, m.y - player.y) <= 9)
-        .sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y));
+      // Lista de NPCs & Boneco de Treino na aba Praça
+      const pList = document.getElementById('plaza-entities-list');
+      if (pList) {
+        const npcCards = ISLAND_NPCS.map((n) => `
+          <button type="button" onclick="goToNpcById('${n.id}')" class="w-full p-1.5 rounded text-left bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 transition flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold text-sky-300">${n.icon} ${n.name}</div>
+              <div class="text-[10px] text-zinc-400">${n.role}</div>
+            </div>
+            <span class="text-[10px] text-amber-300 font-bold">Ir →</span>
+          </button>
+        `).join('');
 
-      if (nearMonsters.length === 0) {
-        bList.innerHTML = `<div class="text-[11px] text-zinc-500 text-center py-6">Nenhuma criatura por perto. Saia pelos portões do Templo para caçar!</div>`;
-      } else {
-        bList.innerHTML = nearMonsters.map((m) => {
-          const isTarget = m.uid === targetMonsterUid;
-          const mPct = Math.max(0, (m.hp / m.maxHp) * 100);
-          return `
-            <button type="button" onclick="selectBattleTarget(${m.uid})" class="w-full p-1.5 rounded text-left border transition ${
-              isTarget ? 'bg-rose-950/70 border-rose-500' : 'bg-zinc-900/90 border-zinc-800 hover:border-zinc-600'
-            }">
-              <div class="flex justify-between text-[11px] font-bold">
-                <span class="${isTarget ? 'text-rose-200' : 'text-zinc-200'}">${m.name}</span>
-                <span class="text-[10px] text-zinc-400">${Math.ceil(mPct)}%</span>
-              </div>
-              <div class="w-full h-1.5 bg-zinc-950 rounded overflow-hidden mt-1">
-                <div class="h-full bg-rose-500" style="width: ${mPct}%"></div>
-              </div>
-            </button>
-          `;
-        }).join('');
+        const dummyPct = Math.max(0, (trainingDummy.hp / trainingDummy.maxHp) * 100);
+        const dummyCard = `
+          <button type="button" onclick="selectTrainingDummy()" class="w-full p-1.5 rounded text-left border transition ${
+            targetDummySelected ? 'bg-rose-950/70 border-rose-500' : 'bg-zinc-900/90 border-zinc-800 hover:border-zinc-600'
+          }">
+            <div class="flex justify-between text-[11px] font-bold">
+              <span class="text-amber-200">🎯 ${trainingDummy.name}</span>
+              <span class="text-[10px] text-zinc-400">${Math.ceil(dummyPct)}%</span>
+            </div>
+            <div class="w-full h-1.5 bg-zinc-950 rounded overflow-hidden mt-1">
+              <div class="h-full bg-rose-500" style="width: ${dummyPct}%"></div>
+            </div>
+          </button>
+        `;
+        pList.innerHTML = npcCards + dummyCard;
       }
 
-      // Mochila (Backpack)
+      // Mochila
       const bagGrid = document.getElementById('backpack-grid');
       if (player.bag.length === 0) {
         bagGrid.innerHTML = `<div class="col-span-4 text-[11px] text-zinc-500 text-center py-6">Mochila vazia</div>`;
@@ -1818,10 +2204,9 @@
       }
     }
 
-    function selectBattleTarget(uid) {
-      targetMonsterUid = uid;
-      walkPath = [];
-      updateSideUi();
+    function goToNpcById(npcId) {
+      const npc = ISLAND_NPCS.find((n) => n.id === npcId);
+      if (npc) handleNpcInteraction(npc);
     }
 
     function toggleAudio() {
@@ -1839,7 +2224,7 @@
       else if (k === 's' || e.key === 'ArrowDown') { e.preventDefault(); walkPath = []; tryMovePlayer(0, 1); }
       else if (k === 'a' || e.key === 'ArrowLeft') { e.preventDefault(); walkPath = []; tryMovePlayer(-1, 0); }
       else if (k === 'd' || e.key === 'ArrowRight') { e.preventDefault(); walkPath = []; tryMovePlayer(1, 0); }
-      else if (k === 'e') { lootNearbyCorpse(); }
+      else if (k === 'e') { interactNearest(); }
       else if (k === '1') { castSpell('exura'); }
       else if (k === '2') { castSpell('exori'); }
       else if (k === '3') { castSpell('utani'); }
@@ -1848,9 +2233,8 @@
     });
 
     window.addEventListener('DOMContentLoaded', () => {
-      buildWorldMap();
-      initWorldMonsters();
-      initCanvases();
+      buildFloatingIslandGrid();
+      World3D.init();
       renderSavedChars();
 
       try {
