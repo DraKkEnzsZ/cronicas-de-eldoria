@@ -560,965 +560,415 @@
   <script>
     /**
      * =========================================================================
-     * 1. SINTETIZADOR DE ÁUDIO RETRO (SFX)
-     * =========================================================================
-     */
-    const Sfx = (() => {
-      let ctx = null;
-      let on = true;
-
-      function ensureCtx() {
-        if (!ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) ctx = new AudioCtx();
-        }
-        if (ctx && ctx.state === 'suspended') ctx.resume();
-      }
-
-      function play(type) {
-        if (!on) return;
-        try {
-          ensureCtx();
-          if (!ctx) return;
-          const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-
-          if (type === 'hit') {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(175, now);
-            osc.frequency.exponentialRampToValueAtTime(55, now + 0.11);
-            gain.gain.setValueAtTime(0.11, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-            osc.start(now);
-            osc.stop(now + 0.12);
-          } else if (type === 'spell') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(420, now);
-            osc.frequency.exponentialRampToValueAtTime(840, now + 0.22);
-            gain.gain.setValueAtTime(0.1, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-            osc.start(now);
-            osc.stop(now + 0.24);
-          } else if (type === 'coin') {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(980, now);
-            osc.frequency.setValueAtTime(1320, now + 0.06);
-            gain.gain.setValueAtTime(0.09, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-            osc.start(now);
-            osc.stop(now + 0.16);
-          } else if (type === 'lvl') {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(330, now);
-            osc.frequency.setValueAtTime(440, now + 0.09);
-            osc.frequency.setValueAtTime(660, now + 0.18);
-            gain.gain.setValueAtTime(0.13, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-            osc.start(now);
-            osc.stop(now + 0.36);
-          }
-        } catch (e) {}
-      }
-
-      return {
-        play,
-        toggle: () => { on = !on; return on; }
-      };
-    })();
-
-    /**
-     * =========================================================================
-     * 2. CONFIGURAÇÃO DAS ZONAS (PRAÇA CENTRAL & FLORESTA DOS GOBLINS — 1º PISO)
-     * =========================================================================
-     * Códigos de Tile:
-     * 0 = Grama Celeste (Praça) / Grama Esmeralda com Trevos (Floresta)
-     * 1 = Laje de Pedra (Praça) / Trilha de Terra & Folhas Secas (Floresta)
-     * 2 = Mármore Sagrado (Praça) / Clareira de Pedras Antigas (Floresta)
-     * 3 = Tábuas de Madeira / Pontes sobre o Riacho da Floresta
-     * 4 = Portal Dimensional
-     * 5 = Riacho Cristalino da Floresta (Obstáculo)
-     */
-    const TILE_WORLD_SIZE = 2.0;
-    const PLAZA_SIZE = 15;
-    const WILD_SIZE = 19;
-    const ISLAND_CENTER = { x: 7, y: 7 };
-
-    let currentZone = 'plaza'; // 'plaza' | 'wild_island'
-    const plazaGrid = [];
-    const wildGrid = [];
-    const wildBlockedSet = new Set();
-
-    function getZoneSize() {
-      return currentZone === 'plaza' ? PLAZA_SIZE : WILD_SIZE;
-    }
-
-    function getZoneGrid() {
-      return currentZone === 'plaza' ? plazaGrid : wildGrid;
-    }
-
-    function buildFloatingIslandGrid() {
-      // 1. Praça Central (15x15 - Zona Segura)
-      plazaGrid.length = 0;
-      for (let y = 0; y < PLAZA_SIZE; y++) {
-        const row = [];
-        for (let x = 0; x < PLAZA_SIZE; x++) {
-          if (x === 7 && y === 1) { row.push(4); continue; } // Portal Norte -> Floresta dos Goblins
-          if (x >= 5 && x <= 9 && y >= 5 && y <= 9) { row.push(2); continue; }
-          if ((x >= 2 && x <= 3 && y >= 6 && y <= 8) || (x >= 11 && x <= 12 && y >= 6 && y <= 8)) {
-            row.push(3);
-            continue;
-          }
-          if (x === 0 || y === 0 || x === PLAZA_SIZE - 1 || y === PLAZA_SIZE - 1) {
-            row.push(0);
-            continue;
-          }
-          row.push(1);
-        }
-        plazaGrid.push(row);
-      }
-
-      // 2. Floresta dos Goblins — 1º Piso (19x19 - Bosques, Riacho, Pontes e Clareiras)
-      wildGrid.length = 0;
-      wildBlockedSet.clear();
-      for (let y = 0; y < WILD_SIZE; y++) {
-        const row = [];
-        for (let x = 0; x < WILD_SIZE; x++) {
-          // Portal Sul (9, 17) -> Retorna para a Praça Central
-          if (x === 9 && y === 17) { row.push(4); continue; }
-
-          // Clareira Antiga de Pedra no Norte (7..11, 2..5)
-          if (x >= 7 && x <= 11 && y >= 2 && y <= 5) { row.push(2); continue; }
-
-          // Pontes de Madeira cruzando o Riacho na linha y = 10
-          if (y === 10 && ((x >= 4 && x <= 5) || (x >= 9 && x <= 10) || (x >= 13 && x <= 14))) {
-            row.push(3);
-            continue;
-          }
-
-          // Riacho da Floresta cortando o bosque (y = 10, exceto nas pontes)
-          if (y === 10 && x >= 1 && x <= 17) {
-            row.push(5);
-            wildBlockedSet.add(`${x},${y}`);
-            continue;
-          }
-
-          // Trilhas de Terra Batida & Folhas de Outono conectando as clareiras
-          const mainNorthTrail = (x >= 8 && x <= 10 && y >= 6 && y <= 16);
-          const southLoop = ((y === 13 || y === 14) && x >= 3 && x <= 15) || ((x === 4 || x === 14) && y >= 11 && y <= 14);
-          const northLoop = ((y === 7 || y === 8) && x >= 3 && x <= 15) || ((x === 4 || x === 14) && y >= 4 && y <= 9);
-          if (mainNorthTrail || southLoop || northLoop) {
-            row.push(1);
-            continue;
-          }
-
-          row.push(0); // Grama esmeralda da floresta
-        }
-        wildGrid.push(row);
-      }
-
-      // Obstáculos naturais da floresta (Árvores internas, Rochedos musgosos e Fogueiras)
-      const forestObstacles = [
-        [2, 15], [6, 15], [12, 15], [16, 15],
-        [2, 12], [7, 12], [11, 12], [16, 12],
-        [2, 6], [6, 6], [12, 6], [16, 6],
-        [2, 2], [5, 2], [13, 2], [16, 2],
-        [6, 13], [12, 8]
-      ];
-      forestObstacles.forEach(([bx, by]) => wildBlockedSet.add(`${bx},${by}`));
-    }
-
-    // NPCs Vendedores da Praça Central
-    const ISLAND_NPCS = [
-      {
-        id: 'healer',
-        name: 'Sacerdote Cipfried',
-        role: 'Guardião do Cristal',
-        icon: '✨',
-        x: 7,
-        y: 4,
-        robeColor: 0xfacc15,
-        trimColor: 0xffffff,
-        greet: 'Bem-vindo à Ilha Flutuante de Eldoria! Posso restaurar suas forças.',
-        items: [
-          { id: 'bless_heal', name: 'Bênção do Cristal Celeste', desc: 'Restaura 100% HP e Mana imediatamente', price: 10, type: 'service' },
-          { id: 'hpPot', name: 'Health Potion', desc: 'Recupera +110 HP', price: 25, type: 'consumable' },
-          { id: 'mpPot', name: 'Mana Potion', desc: 'Recupera +90 MP', price: 25, type: 'consumable' }
-        ]
-      },
-      {
-        id: 'blacksmith',
-        name: 'Ferreiro Sam',
-        role: 'Forja Celeste (Armas & Escudos)',
-        icon: '⚒️',
-        x: 3,
-        y: 7,
-        robeColor: 0x38bdf8,
-        trimColor: 0x94a3b8,
-        greet: 'Minha bigorna nunca esfria aqui nas nuvens! Veja minhas armas e armaduras.',
-        items: [
-          { id: 'wp_iron', name: 'Espada de Aço Celeste', desc: 'Ataque 18 (+6 Atk)', price: 80, type: 'equip', slot: 'weapon', power: 18 },
-          { id: 'wp_fire', name: 'Lâmina Solar', desc: 'Ataque 28 (+16 Atk)', price: 260, type: 'equip', slot: 'weapon', power: 28 },
-          { id: 'ar_plate', name: 'Plate Armor', desc: 'Defesa +7', price: 120, type: 'equip', slot: 'armor', power: 7 },
-          { id: 'sh_guardian', name: 'Guardian Shield', desc: 'Defesa +9', price: 180, type: 'equip', slot: 'shield', power: 9 }
-        ]
-      },
-      {
-        id: 'alchemist',
-        name: 'Alquimista Frodo',
-        role: 'Botica das Nuvens',
-        icon: '⚗️',
-        x: 11,
-        y: 7,
-        robeColor: 0x34d399,
-        trimColor: 0xa78bfa,
-        greet: 'Poções destiladas com orvalho das nuvens e carne assada bem quente!',
-        items: [
-          { id: 'hpPot', name: 'Health Potion', desc: 'Recupera +110 HP', price: 25, type: 'consumable' },
-          { id: 'mpPot', name: 'Mana Potion', desc: 'Recupera +90 MP', price: 25, type: 'consumable' },
-          { id: 'meat', name: 'Carne Assada (Meat)', desc: 'Regenera HP e Mana por 30s', price: 10, type: 'consumable' },
-          { id: 'sdRune', name: 'Sudden Death Rune', desc: 'Disparo arcano concentrado', price: 50, type: 'consumable' }
-        ]
-      }
-    ];
-
-    // Boneco de Treino na Praça
-    const trainingDummy = {
-      id: 'dummy',
-      name: 'Boneco de Treino',
-      x: 11,
-      y: 11,
-      hp: 500,
-      maxHp: 500,
-      hitAnim: 0
-    };
-
-    // Catálogo de Monstros — 1º Piso exclusivo de Goblin Batedor
-    const MONSTER_TEMPLATES = {
-      goblin_scout: {
-        kind: 'goblin_scout',
-        name: 'Goblin Batedor',
-        icon: '🗡️',
-        level: 1,
-        range: 1,
-        maxHp: 62,
-        atk: 9,
-        def: 2,
-        xp: 30,
-        goldRange: [8, 18],
-        scale: 1.0,
-        lootTable: [
-          { id: 'meat', name: 'Carne Assada', chance: 0.6 },
-          { id: 'hpPot', name: 'Health Potion', chance: 0.25 },
-          { id: 'equip_scout_dagger', name: 'Adaga de Batedor', slot: 'weapon', power: 15, isEquip: true, chance: 0.14 }
-        ]
-      }
-    };
-
-    const WILD_SPAWN_POINTS = [
-      { id: 'm_scout_1', kind: 'goblin_scout', x: 4, y: 14 },
-      { id: 'm_scout_2', kind: 'goblin_scout', x: 14, y: 14 },
-      { id: 'm_scout_3', kind: 'goblin_scout', x: 9, y: 13 },
-      { id: 'm_scout_4', kind: 'goblin_scout', x: 5, y: 11 },
-      { id: 'm_scout_5', kind: 'goblin_scout', x: 13, y: 11 },
-      { id: 'm_scout_6', kind: 'goblin_scout', x: 4, y: 8 },
-      { id: 'm_scout_7', kind: 'goblin_scout', x: 14, y: 8 },
-      { id: 'm_scout_8', kind: 'goblin_scout', x: 9, y: 7 },
-      { id: 'm_scout_9', kind: 'goblin_scout', x: 7, y: 4 },
-      { id: 'm_scout_10', kind: 'goblin_scout', x: 11, y: 3 }
-    ];
-
-    let wildMonsters = [];
-    let lootBags = [];
-
-    function initWildMonsters() {
-      wildMonsters = WILD_SPAWN_POINTS.map((sp) => {
-        const tpl = MONSTER_TEMPLATES[sp.kind];
-        return {
-          id: sp.id,
-          kind: tpl.kind,
-          name: tpl.name,
-          icon: tpl.icon,
-          level: tpl.level,
-          range: tpl.range || 1,
-          projColor: tpl.projColor || 0xfbbf24,
-          isBoss: !!tpl.isBoss,
-          homeX: sp.x,
-          homeY: sp.y,
-          x: sp.x,
-          y: sp.y,
-          facingAngle: 0,
-          hp: tpl.maxHp,
-          maxHp: tpl.maxHp,
-          atk: tpl.atk,
-          def: tpl.def,
-          xp: tpl.xp,
-          goldRange: tpl.goldRange,
-          lootTable: tpl.lootTable,
-          alive: true,
-          respawnTimer: 0,
-          moveCd: Math.random() * 0.8,
-          atkCd: 0,
-          hitAnim: 0,
-          atkAnim: 0
-        };
-      });
-      lootBags = [];
-    }
-
-    function isTileWalkable(x, y, ignoreMonsterId = null) {
-      const size = getZoneSize();
-      if (x < 0 || y < 0 || x >= size || y >= size) return false;
-
-      if (currentZone === 'plaza') {
-        if (x === 7 && y === 1) return false; // Portal Dimensional Norte
-        if (x === trainingDummy.x && y === trainingDummy.y) return false;
-        if (ISLAND_NPCS.some((n) => n.x === x && n.y === y)) return false;
-        return true;
-      } else {
-        if (x === 9 && y === 17) return false; // Portal Sul de retorno
-        if (wildBlockedSet.has(`${x},${y}`)) return false;
-        const blockingMonster = wildMonsters.some((m) => m.alive && m.id !== ignoreMonsterId && m.x === x && m.y === y);
-        if (blockingMonster) return false;
-        return true;
-      }
-    }
-
-    /**
-     * =========================================================================
-     * 3. ESTADO DO JOGADOR, CONTAS, HUNT ANALYZER & ÁRVORE DE SKILLS
-     * =========================================================================
-     */
-    const ACCOUNTS_KEY = 'eldoria_tibia_accounts_v1';
-    const SESSION_KEY = 'eldoria_tibia_session_v1';
-    const SAVE_PREFIX = 'eldoria_tibia_char_v1_';
-
-    let session = null;
-    let selectedVoc = 'Knight';
-    let player = null;
-    let targetDummySelected = false;
-    let selectedMonsterId = null;
-    let walkPath = [];
-    let autoHunt = true;
-
-    // Estatísticas do Hunt Analyzer
-    const huntStats = {
-      startTime: Date.now(),
-      kills: 0,
-      xp: 0,
-      gold: 0
-    };
-
-    function resetHuntAnalyzer() {
-      huntStats.startTime = Date.now();
-      huntStats.kills = 0;
-      huntStats.xp = 0;
-      huntStats.gold = 0;
-      updateHuntAnalyzerUi();
-    }
-
-    function updateHuntAnalyzerUi() {
-      const hud = document.getElementById('hunt-analyzer-hud');
-      if (!hud) return;
-      if (currentZone !== 'wild_island') {
-        hud.classList.add('hidden');
-        return;
-      }
-      hud.classList.remove('hidden');
-
-      const elapsedSec = Math.max(1, Math.floor((Date.now() - huntStats.startTime) / 1000));
-      const mins = Math.floor(elapsedSec / 60);
-      const secs = elapsedSec % 60;
-      const hours = elapsedSec / 3600;
-
-      document.getElementById('ha-time').textContent = `${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
-      document.getElementById('ha-kills').textContent = huntStats.kills;
-      document.getElementById('ha-kph').textContent = Math.round(huntStats.kills / hours);
-      document.getElementById('ha-xp').textContent = huntStats.xp.toLocaleString('pt-BR');
-      document.getElementById('ha-xph').textContent = `${Math.round(huntStats.xp / hours).toLocaleString('pt-BR')} XP/h`;
-      document.getElementById('ha-gold').textContent = `${huntStats.gold.toLocaleString('pt-BR')} gp`;
-      document.getElementById('ha-gph').textContent = `${Math.round(huntStats.gold / hours).toLocaleString('pt-BR')} gp/h`;
-    }
-
-    // Configuração da Árvore de Skills
-    const SKILL_TREE_BRANCHES = [
-      {
-        id: 'combat',
-        title: '⚔️ Ramo da Fúria',
-        color: 'text-rose-300',
-        nodes: [
-          { id: 'atk_1', tier: 1, name: 'Golpe Afiado', icon: '🗡️', max: 5, req: null, desc: '+8% Dano Base por nível' },
-          { id: 'crit_2', tier: 2, name: 'Instinto Crítico', icon: '💥', max: 5, req: 'atk_1', desc: '+6% Chance Crítica (1.75x) por nível' },
-          { id: 'swift_3', tier: 3, name: 'Frenesi Bélico', icon: '⚡', max: 3, req: 'crit_2', desc: '+10% Vel. Ataque e +15% Dano Exori' }
-        ]
-      },
-      {
-        id: 'defense',
-        title: '🛡️ Ramo do Bastião',
-        color: 'text-sky-300',
-        nodes: [
-          { id: 'hp_1', tier: 1, name: 'Vigor Celeste', icon: '❤️', max: 5, req: null, desc: '+30 HP Máximo por nível' },
-          { id: 'leech_2', tier: 2, name: 'Sede Vital', icon: '🩸', max: 5, req: 'hp_1', desc: 'Cura +3% do dano causado como HP' },
-          { id: 'aegis_3', tier: 3, name: 'Égide Sagrada', icon: '🔰', max: 3, req: 'leech_2', desc: '-8% Dano Recebido e +40% Regen' }
-        ]
-      },
-      {
-        id: 'arcane',
-        title: '✨ Ramo da Fortuna',
-        color: 'text-amber-300',
-        nodes: [
-          { id: 'mp_1', tier: 1, name: 'Fonte Arcana', icon: '🔮', max: 5, req: null, desc: '+25 Mana Máx. e +12% Dano Mágico' },
-          { id: 'greed_2', tier: 2, name: 'Olho do Caçador', icon: '💰', max: 5, req: 'mp_1', desc: '+15% Ouro e +15% XP em caçadas' },
-          { id: 'stride_3', tier: 3, name: 'Passo Etéreo', icon: '👟', max: 3, req: 'greed_2', desc: '+12% Vel. Movimento e -10% Custo Mana' }
-        ]
-      }
-    ];
-
-    function getTalentRank(nodeId) {
-      if (!player || !player.talents) return 0;
-      return player.talents[nodeId] || 0;
-    }
-
-    function getSpentTalentPoints() {
-      if (!player || !player.talents) return 0;
-      return Object.values(player.talents).reduce((acc, v) => acc + (v || 0), 0);
-    }
-
-    function getAvailableTalentPoints() {
-      if (!player) return 0;
-      const totalEarned = Math.max(1, player.level);
-      return Math.max(0, totalEarned - getSpentTalentPoints());
-    }
-
-    function getEffectiveMaxHp() {
-      if (!player) return 185;
-      return player.maxHp + getTalentRank('hp_1') * 30;
-    }
-
-    function getEffectiveMaxMp() {
-      if (!player) return 65;
-      return player.maxMp + getTalentRank('mp_1') * 25;
-    }
-
-    function allocateTalentPoint(nodeId) {
-      if (!player) return;
-      if (!player.talents) player.talents = {};
-      if (getAvailableTalentPoints() <= 0) {
-        return appendLog('Sem pontos de talento disponíveis. Suba de nível para ganhar mais!', 'text-zinc-400');
-      }
-
-      let foundNode = null;
-      SKILL_TREE_BRANCHES.forEach((b) => {
-        const n = b.nodes.find((item) => item.id === nodeId);
-        if (n) foundNode = n;
-      });
-      if (!foundNode) return;
-
-      const cur = getTalentRank(nodeId);
-      if (cur >= foundNode.max) return;
-      if (foundNode.req && getTalentRank(foundNode.req) < 1) {
-        return appendLog('Desbloqueie o talento anterior deste ramo primeiro!', 'text-rose-300');
-      }
-
-      player.talents[nodeId] = cur + 1;
-      if (nodeId === 'hp_1') player.hp = Math.min(getEffectiveMaxHp(), player.hp + 30);
-      if (nodeId === 'mp_1') player.mp = Math.min(getEffectiveMaxMp(), player.mp + 25);
-
-      Sfx.play('lvl');
-      appendLog(`🌳 Talento aprimorado: ${foundNode.name} (Nível ${player.talents[nodeId]}/${foundNode.max})!`, 'text-emerald-300');
-      updateSideUi();
-    }
-
-    function resetTalentPoints() {
-      if (!player) return;
-      if (getSpentTalentPoints() === 0) return;
-      const cost = player.level <= 3 ? 0 : 50;
-      if (player.gold < cost) {
-        return appendLog(`Você precisa de ${cost} gp para resetar a Árvore de Skills.`, 'text-rose-300');
-      }
-      player.gold -= cost;
-      player.talents = {};
-      player.hp = Math.min(getEffectiveMaxHp(), player.hp);
-      player.mp = Math.min(getEffectiveMaxMp(), player.mp);
-      Sfx.play('spell');
-      appendLog(`🔄 Árvore de Skills resetada${cost > 0 ? ` (-${cost} gp)` : ' (Grátis)'}!`, 'text-amber-300');
-      updateSideUi();
-    }
-
-    function getAccounts() {
-      try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}'); } catch (e) { return {}; }
-    }
-
-    function saveAccounts(obj) {
-      try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(obj)); } catch (e) {}
-    }
-
-    function createFreshPlayer(name, vocation) {
-      const isMage = vocation === 'Sorcerer' || vocation === 'Druid';
-      const isKnight = vocation === 'Knight';
-      return {
-        name,
-        vocation,
-        level: 1,
-        xp: 0,
-        x: ISLAND_CENTER.x,
-        y: ISLAND_CENTER.y + 1,
-        facingAngle: 0,
-        hp: isKnight ? 185 : 145,
-        maxHp: isKnight ? 185 : 145,
-        mp: isMage ? 110 : 65,
-        maxMp: isMage ? 110 : 65,
-        gold: 80,
-        foodTimer: 0,
-        hasteTimer: 0,
-        skills: {
-          primary: { level: 10, progress: 0 },
-          shield: { level: 10, progress: 0 },
-          magic: { level: isMage ? 4 : 1, progress: 0 }
-        },
-        equipment: {
-          helm: { name: 'Leather Helmet', power: 1 },
-          weapon: { name: vocation === 'Paladin' ? 'Bow & Arrows' : (isMage ? 'Wand of Vortex' : 'Jagged Sword'), power: 12 },
-          armor: { name: 'Leather Armor', power: 3 },
-          shield: { name: 'Wooden Shield', power: 4 }
-        },
-        talents: {},
-        bag: [
-          { id: 'hpPot', name: 'Health Potion', count: 3 },
-          { id: 'mpPot', name: 'Mana Potion', count: 3 },
-          { id: 'meat', name: 'Carne Assada', count: 2 }
-        ]
-      };
-    }
-
-    function appendLog(text, color = 'text-zinc-200') {
-      const box = document.getElementById('console-log');
-      if (!box) return;
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      const line = document.createElement('div');
-      line.className = color;
-      line.textContent = `${hh}:${mm} ${text}`;
-      box.appendChild(line);
-      while (box.children.length > 70) box.removeChild(box.firstChild);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function saveProgress(notify = false) {
-      if (!player || !session) return;
-      try {
-        localStorage.setItem(SAVE_PREFIX + session.key, JSON.stringify(player));
-        if (!session.isGuest) {
-          const accs = getAccounts();
-          if (accs[session.key]) {
-            accs[session.key].level = player.level;
-            accs[session.key].vocation = player.vocation;
-            saveAccounts(accs);
-          }
-        }
-        if (notify) {
-          Sfx.play('coin');
-          appendLog('Progresso salvo com sucesso em Eldoria.', 'text-emerald-300');
-        }
-      } catch (e) {}
-    }
-
-    function loadPlayerForSession(sess) {
-      session = sess;
-      let loaded = null;
-      try {
-        const raw = localStorage.getItem(SAVE_PREFIX + sess.key);
-        if (raw) loaded = JSON.parse(raw);
-      } catch (e) {}
-
-      const fresh = createFreshPlayer(sess.name, sess.vocation || 'Knight');
-      player = loaded ? Object.assign(fresh, loaded) : fresh;
-      if (!player.skills) player.skills = fresh.skills;
-      if (!player.equipment) player.equipment = fresh.equipment;
-      if (!player.talents) player.talents = {};
-      if (!Array.isArray(player.bag)) player.bag = fresh.bag;
-
-      currentZone = 'plaza';
-      targetDummySelected = false;
-      selectedMonsterId = null;
-      if (!isTileWalkable(player.x, player.y)) {
-        player.x = ISLAND_CENTER.x;
-        player.y = ISLAND_CENTER.y + 1;
-      }
-
-      if (World3D.ready) {
-        World3D.rebuildZoneEnvironment('plaza');
-        World3D.rebuildPlayerMesh(player.vocation);
-        World3D.snapPlayerPosition(player.x, player.y);
-      }
-
-      document.getElementById('auth-modal').classList.add('hidden');
-      appendLog(`Bem-vindo à Ilha Flutuante de Eldoria, ${player.name} (${player.vocation})!`, 'text-sky-300');
-      appendLog('Atravesse o Portal Norte (ou clique em "🌲 Floresta dos Goblins") para caçar Goblins Batedores!', 'text-emerald-300');
-      updateZoneBanner();
-      updateHuntAnalyzerUi();
-      updateSideUi();
-    }
-
-    // Autenticação
-    function renderSavedChars() {
-      const list = document.getElementById('saved-chars-list');
-      if (!list) return;
-      const accs = Object.values(getAccounts());
-      if (accs.length === 0) {
-        list.innerHTML = `<div class="text-[11px] text-zinc-500 text-center py-4">Nenhum personagem salvo ainda.</div>`;
-        return;
-      }
-      list.innerHTML = accs.map((a) => `
-        <div class="flex items-center justify-between p-2 rounded bg-zinc-900 border border-zinc-700/80">
-          <div>
-            <div class="text-xs font-bold text-amber-200">${a.name}</div>
-            <div class="text-[10px] text-zinc-400">${a.vocation} • Nível ${a.level || 1}</div>
-          </div>
-          <button type="button" onclick="quickSelectChar('${a.name}')" class="tibia-btn px-2.5 py-1 rounded text-[11px] font-bold">
-            Escolher
-          </button>
-        </div>
-      `).join('');
-    }
-
-    function quickSelectChar(name) {
-      switchAuthMode('login');
-      document.getElementById('inp-login-user').value = name;
-      document.getElementById('inp-login-pass').focus();
-    }
-
-    function switchAuthMode(mode) {
-      const fLog = document.getElementById('login-form');
-      const fReg = document.getElementById('register-form');
-      const bLog = document.getElementById('auth-tab-login');
-      const bReg = document.getElementById('auth-tab-register');
-      document.getElementById('auth-msg').classList.add('hidden');
-
-      if (mode === 'login') {
-        fLog.classList.remove('hidden');
-        fReg.classList.add('hidden');
-        bLog.className = 'py-1.5 rounded text-xs font-bold bg-amber-600 text-white';
-        bReg.className = 'py-1.5 rounded text-xs font-bold text-zinc-400 hover:text-white';
-      } else {
-        fLog.classList.add('hidden');
-        fReg.classList.remove('hidden');
-        bReg.className = 'py-1.5 rounded text-xs font-bold bg-emerald-600 text-white';
-        bLog.className = 'py-1.5 rounded text-xs font-bold text-zinc-400 hover:text-white';
-      }
-    }
-
-    function pickVocation(voc) {
-      selectedVoc = voc;
-      document.querySelectorAll('.voc-card').forEach((c) => {
-        if (c.dataset.voc === voc) {
-          c.className = 'voc-card p-2 rounded border border-amber-400 bg-amber-500/15 text-left';
-        } else {
-          c.className = 'voc-card p-2 rounded border border-zinc-700 bg-zinc-900 text-left';
-        }
-      });
-    }
-
-    function showAuthError(msg) {
-      const el = document.getElementById('auth-msg');
-      el.textContent = msg;
-      el.className = 'p-2.5 rounded text-xs font-semibold border bg-rose-950/80 border-rose-500/50 text-rose-200';
-      el.classList.remove('hidden');
-    }
-
-    function submitLogin(e) {
-      e.preventDefault();
-      const name = document.getElementById('inp-login-user').value.trim();
-      const pass = document.getElementById('inp-login-pass').value;
-      const key = name.toLowerCase();
-      const accs = getAccounts();
-      if (!accs[key]) return showAuthError('Personagem não encontrado.');
-      if (accs[key].password !== pass) return showAuthError('Senha incorreta.');
-
-      const sess = { isGuest: false, key, name: accs[key].name, vocation: accs[key].vocation };
-      localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
-      loadPlayerForSession(sess);
-    }
-
-    function submitRegister(e) {
-      e.preventDefault();
-      const name = document.getElementById('inp-reg-user').value.trim();
-      const pass = document.getElementById('inp-reg-pass').value;
-      const key = name.toLowerCase();
-      const accs = getAccounts();
-      if (accs[key]) return showAuthError('Já existe um personagem com esse nome.');
-
-      accs[key] = { name, key, password: pass, vocation: selectedVoc, level: 1 };
-      saveAccounts(accs);
-      const sess = { isGuest: false, key, name, vocation: selectedVoc };
-      localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
-      loadPlayerForSession(sess);
-    }
-
-    function loginAsGuest() {
-      const sess = { isGuest: true, key: 'guest', name: 'Aventureiro', vocation: 'Knight' };
-      localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
-      loadPlayerForSession(sess);
-    }
-
-    function openAccountSwitch() {
-      saveProgress(false);
-      renderSavedChars();
-      document.getElementById('auth-modal').classList.remove('hidden');
-    }
-
-    /**
-     * =========================================================================
-     * 4. GERADOR DE TEXTURAS PIXEL-ART PROCEDURAIS (ESTILO SPRITE CLÁSSICO)
+     * 4. GERADOR DE TEXTURAS PIXEL-ART DO BANCO DE DADOS CLÁSSICO DE TIBIA (32x32)
      * =========================================================================
      */
     const PixelTextures = (() => {
       const cache = {};
 
-      function buildCanvasTexture(key, drawFn, repeat = 1) {
+      function buildCanvasTexture(key, drawFn, transparent = false) {
         if (cache[key]) return cache[key];
         const canvas = document.createElement('canvas');
         canvas.width = 32;
         canvas.height = 32;
         const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
         drawFn(ctx, 32);
 
         const tex = new THREE.CanvasTexture(canvas);
         tex.magFilter = THREE.NearestFilter;
         tex.minFilter = THREE.NearestFilter;
-        if (repeat > 1) {
-          tex.wrapS = THREE.RepeatWrapping;
-          tex.wrapT = THREE.RepeatWrapping;
-          tex.repeat.set(repeat, repeat);
-        }
+        if (transparent) tex.needsUpdate = true;
         cache[key] = tex;
         return tex;
       }
 
-      // Hash determinístico simples para ruído pixel-art consistente
       function pRand(x, y, seed = 1) {
         const n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
         return n - Math.floor(n);
       }
 
+      // Desenha uma matriz de caracteres em pixel-art 32x32 com paleta Tibia
+      function drawPixelGrid(ctx, rows, palette) {
+        for (let y = 0; y < rows.length; y++) {
+          const row = rows[y];
+          for (let x = 0; x < row.length; x++) {
+            const ch = row[x];
+            if (ch !== '.' && palette[ch]) {
+              ctx.fillStyle = palette[ch];
+              ctx.fillRect(x, y, 1, 1);
+            }
+          }
+        }
+      }
+
+      // Sprite Clássico de Outfit Humano (Banco de Dados Tibia: Citizen / Knight / Hunter / Mage)
+      function buildTibiaOutfitSprite(key, cfg, frame = 0) {
+        return buildCanvasTexture(`${key}_f${frame}`, (ctx) => {
+          const legOffL = frame === 1 ? -1 : (frame === 2 ? 1 : 0);
+          const legOffR = frame === 1 ? 1 : (frame === 2 ? -1 : 0);
+          const atkSwing = frame === 3 ? 2 : 0;
+
+          const pal = {
+            'O': '#0e0e12', // Contorno preto clássico Tibia
+            'S': '#f2c18d', // Pele
+            's': '#c98e5b', // Sombra pele
+            'H': cfg.hair,  // Cabelo / Capuz
+            'h': cfg.hairDark,
+            'A': cfg.armor, // Armadura / Túnica
+            'a': cfg.armorDark,
+            'L': cfg.legs,  // Calças
+            'B': '#4a2b13', // Botas de couro
+            'W': cfg.weapon,// Arma / Cajado
+            'w': cfg.weaponGlow || '#f8fafc',
+            'C': cfg.shield || cfg.accent
+          };
+
+          // Base do corpo 32x32 estilo Tibia Outfit
+          const sprite = [
+            '................................',
+            '...........OOOOOOOO.............',
+            '..........OHHHHHHHHO............',
+            '.........OHHHHHHHHHHO...........',
+            '.........OHhHHHHHHhHO...........',
+            '.........OSSSSSSSSSSO...........',
+            '.........OSOOSSSSOOSO...........',
+            '.........OSSSSSSSSSSO...........',
+            '..........OSSSSSSSSO............',
+            '.........OOAAAAAAAAOO...........',
+            '........OAAaAAAAAAaAAO..........',
+            '.......OAAaAAAAAAAAaAAO.........',
+            '.......OAAaAAAAAAAAaAAO.........',
+            '.......OSSAaaAAAAaaASSO.........',
+            '.......OSSOAAAAAAAAOSSO.........',
+            '.......OSSOAAAAAAAAOSSO.........',
+            '........OO.OLLLLLLO.OO..........',
+            '...........OLLLLLLO.............',
+            '...........OLLOOLLO.............',
+            '...........OLLOOLLO.............',
+            '...........OBBOOOBBO............',
+            '..........OBBBO.OBBBO...........',
+            '..........OOOO...OOOO...........',
+            '................................'
+          ];
+          drawPixelGrid(ctx, sprite, pal);
+
+          // Ajuste de passos nas pernas
+          if (frame === 1 || frame === 2) {
+            ctx.clearRect(10, 17, 12, 6);
+            ctx.fillStyle = '#0e0e12';
+            ctx.fillRect(11, 17 + legOffL, 4, 4);
+            ctx.fillRect(17, 17 + legOffR, 4, 4);
+            ctx.fillStyle = cfg.legs;
+            ctx.fillRect(12, 17 + legOffL, 2, 3);
+            ctx.fillRect(18, 17 + legOffR, 2, 3);
+            ctx.fillStyle = '#4a2b13';
+            ctx.fillRect(11, 20 + legOffL, 4, 2);
+            ctx.fillRect(17, 20 + legOffR, 4, 2);
+          }
+
+          // Acessórios específicos da Vocação (Espada/Escudo, Arco, Cajado)
+          if (cfg.style === 'knight') {
+            // Escudo clássico na esquerda (Steel/Wooden Shield)
+            ctx.fillStyle = '#0e0e12';
+            ctx.fillRect(4, 10, 6, 8);
+            ctx.fillStyle = pal.C;
+            ctx.fillRect(5, 11, 4, 6);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(6, 13, 2, 2);
+
+            // Espada clássica Tibia na direita
+            const sy = 5 + atkSwing;
+            ctx.fillStyle = '#0e0e12';
+            ctx.fillRect(23, sy, 3, 10);
+            ctx.fillRect(21, sy + 7, 7, 3);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(24, sy + 1, 1, 6);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(22, sy + 8, 5, 1);
+          } else if (cfg.style === 'paladin') {
+            // Arco longo na mão direita
+            ctx.fillStyle = '#0e0e12';
+            ctx.fillRect(23, 6, 4, 13);
+            ctx.fillStyle = '#92400e';
+            ctx.fillRect(24, 7, 2, 11);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(23, 7, 1, 11);
+          } else if (cfg.style === 'mage') {
+            // Chapéu pontudo / Capuz arcano + Wand/Rod brilhante
+            ctx.fillStyle = '#0e0e12';
+            ctx.fillRect(12, 0, 8, 2);
+            ctx.fillStyle = cfg.hair;
+            ctx.fillRect(13, 1, 6, 1);
+
+            const wy = 4 + atkSwing;
+            ctx.fillStyle = '#0e0e12';
+            ctx.fillRect(23, wy, 4, 14);
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(24, wy + 3, 2, 10);
+            ctx.fillStyle = pal.w;
+            ctx.fillRect(24, wy + 1, 2, 2);
+          }
+        }, true);
+      }
+
+      // Sprite Clássico do Goblin (Banco de Dados Tibia: Creature ID Goblin)
+      function buildTibiaGoblinSprite(frame = 0) {
+        return buildCanvasTexture(`tibia_goblin_f${frame}`, (ctx) => {
+          const pal = {
+            'O': '#0b0d0b', // Contorno escuro clássico Tibia
+            'G': '#4d9e39', // Pele verde Goblin Tibia
+            'g': '#336e24', // Sombra verde musgo
+            'L': '#74c45c', // Luz pele Goblin
+            'E': '#ef4444', // Olhos vermelhos Tibia
+            'T': '#f8fafc', // Presas brancas
+            'C': '#7c4a21', // Tangas/Couro marrom
+            'c': '#4a2b11', // Sombra couro
+            'B': '#b91c1c', // Bandana/Detalhe batedor
+            'W': '#cbd5e1'  // Adaga de osso/ferro
+          };
+
+          const goblinBase = [
+            '................................',
+            '................................',
+            '..........OOOOOOOOOO............',
+            '........OOGGGGGGGGGGOO..........',
+            '......OOGGLLGGGGGGLLGGOO........',
+            '.....OGGGgGGGGGGGGGGgGGGO.......',
+            '.....OGG.OGGGGGGGGGGO.GGO.......',
+            '......OO.OGGEEGGEEGGO.OO........',
+            '.........OGGGGGGGGGGO...........',
+            '.........OGgGGLLGGgGO...........',
+            '..........OGTGGGGTG0............',
+            '..........OOOOOOOOOO............',
+            '........OOCCCCCCCCCCOO..........',
+            '.......OGGCCCCccCCCCGGO.........',
+            '......OGGgCCCCccCCCCgGGO........',
+            '......OGG.OCCCCCCCCO.GGO........',
+            '.....OWWO.OCCCCCCCCO.OWWO.......',
+            '.....OWO...OCCCCCCOO..OWO.......',
+            '...........OGGOOGGO.............',
+            '...........OGGOOGGO.............',
+            '..........OGGGOOGGGO............',
+            '..........OOOO..OOOO............',
+            '................................',
+            '................................'
+          ];
+          drawPixelGrid(ctx, goblinBase, pal);
+
+          // Animação de caminhada e golpe das adagas
+          if (frame === 1 || frame === 2) {
+            const off = frame === 1 ? -1 : 1;
+            ctx.clearRect(9, 18, 14, 5);
+            ctx.fillStyle = '#0b0d0b';
+            ctx.fillRect(10, 18 + off, 5, 4);
+            ctx.fillRect(17, 18 - off, 5, 4);
+            ctx.fillStyle = '#4d9e39';
+            ctx.fillRect(11, 18 + off, 3, 3);
+            ctx.fillRect(18, 18 - off, 3, 3);
+          } else if (frame === 3) {
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(5, 14, 3, 3);
+            ctx.fillRect(24, 14, 3, 3);
+          }
+        }, true);
+      }
+
+      // Sprite Clássico do Boneco de Treino (Exercise Dummy Tibia)
+      function buildTibiaDummySprite() {
+        return buildCanvasTexture('tibia_dummy', (ctx) => {
+          const pal = {
+            'O': '#0e0e12',
+            'Y': '#eab308',
+            'y': '#a16207',
+            'W': '#78350f',
+            'R': '#dc2626',
+            'S': '#cbd5e1'
+          };
+          const dummyRows = [
+            '................................',
+            '............OOOOOO..............',
+            '...........OYYYYYYO.............',
+            '..........OYYyOOyYYO............',
+            '..........OYYYYYYYYO............',
+            '...........OYYYYYYO.............',
+            '............OOOOOO..............',
+            '.......OOOOOOYYYYOOOOOO.........',
+            '......OWWWWWYYYYYYWWWWWO........',
+            '......OOOOOOYYYYYYOOOOOO........',
+            '...........OYYRRYYO.............',
+            '...........OYYRRYYO.............',
+            '...........OYYYYYYO.............',
+            '............OYYYYO..............',
+            '............OWWWWO..............',
+            '............OWWWWO..............',
+            '...........OSSSSSSO.............',
+            '..........OSSSSSSSSO............',
+            '..........OOOOOOOOOO............',
+            '................................'
+          ];
+          drawPixelGrid(ctx, dummyRows, pal);
+        }, true);
+      }
+
       function getTextures() {
         return {
+          // Pisos Autênticos do Banco de Dados Tibia (32x32)
           plazaGrass: buildCanvasTexture('plazaGrass', (ctx, s) => {
-            ctx.fillStyle = '#15803d';
+            ctx.fillStyle = '#337a2c';
             ctx.fillRect(0, 0, s, s);
             for (let y = 0; y < s; y += 2) {
               for (let x = 0; x < s; x += 2) {
                 const r = pRand(x, y, 2);
-                if (r < 0.25) { ctx.fillStyle = '#166534'; ctx.fillRect(x, y, 2, 2); }
-                else if (r > 0.82) { ctx.fillStyle = '#22c55e'; ctx.fillRect(x, y, 2, 2); }
+                if (r < 0.28) { ctx.fillStyle = '#255c20'; ctx.fillRect(x, y, 2, 2); }
+                else if (r > 0.78) { ctx.fillStyle = '#479c3e'; ctx.fillRect(x, y, 2, 1); }
               }
             }
           }),
+          // Calçamento de Pedra Clássico de Thais / Depot (Tibia Stone Tile)
           plazaStone: buildCanvasTexture('plazaStone', (ctx, s) => {
-            ctx.fillStyle = '#4b5563';
+            ctx.fillStyle = '#7b7d80';
             ctx.fillRect(0, 0, s, s);
-            ctx.fillStyle = '#374151';
-            ctx.fillRect(0, 0, s, 2);
-            ctx.fillRect(0, 16, s, 2);
-            ctx.fillRect(0, 0, 2, 16);
-            ctx.fillRect(16, 16, 2, 16);
-            ctx.fillStyle = '#6b7280';
-            ctx.fillRect(2, 2, s - 4, 2);
-            ctx.fillRect(2, 18, s - 4, 2);
+            // Rejunte escuro clássico entre as lajes
+            ctx.fillStyle = '#3e4042';
+            ctx.fillRect(0, 0, s, 1);
+            ctx.fillRect(0, 15, s, 2);
+            ctx.fillRect(0, 0, 1, 16);
+            ctx.fillRect(15, 0, 2, 16);
+            ctx.fillRect(7, 16, 2, 16);
+            ctx.fillRect(23, 16, 2, 16);
+            // Borda iluminada superior/esquerda estilo Tibia
+            ctx.fillStyle = '#9ea1a6';
+            ctx.fillRect(1, 1, 14, 1);
+            ctx.fillRect(17, 1, 14, 1);
+            ctx.fillRect(1, 17, 6, 1);
+            ctx.fillRect(9, 17, 14, 1);
+            ctx.fillRect(25, 17, 6, 1);
+            // Granulação sutil da pedra
+            ctx.fillStyle = '#65676a';
+            ctx.fillRect(5, 6, 2, 2);
+            ctx.fillRect(21, 9, 2, 2);
+            ctx.fillRect(13, 23, 2, 2);
           }),
+          // Piso de Templo Sagrado (Temple White/Blue Marble Tibia)
           sacredMarble: buildCanvasTexture('sacredMarble', (ctx, s) => {
+            ctx.fillStyle = '#c4ccd4';
+            ctx.fillRect(0, 0, s, s);
             ctx.fillStyle = '#64748b';
-            ctx.fillRect(0, 0, s, s);
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(3, 3, s - 6, s - 6);
-            ctx.fillStyle = '#94a3b8';
-            ctx.fillRect(12, 12, 8, 8);
+            ctx.fillRect(0, 0, s, 1);
+            ctx.fillRect(0, 0, 1, s);
+            ctx.fillStyle = '#0284c7';
+            ctx.fillRect(4, 4, s - 8, 1);
+            ctx.fillRect(4, s - 5, s - 8, 1);
+            ctx.fillRect(4, 4, 1, s - 8);
+            ctx.fillRect(s - 5, 4, 1, s - 8);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(14, 14, 4, 4);
           }),
+          // Tábuas de Madeira Clássicas Tibia (Wooden Floor / Bridge)
           woodPlank: buildCanvasTexture('woodPlank', (ctx, s) => {
-            ctx.fillStyle = '#6b3410';
+            ctx.fillStyle = '#7c4722';
             ctx.fillRect(0, 0, s, s);
-            ctx.fillStyle = '#3b1a0a';
+            ctx.fillStyle = '#3d1f0b';
             for (let y = 0; y < s; y += 8) ctx.fillRect(0, y, s, 1);
-            ctx.fillStyle = '#854d27';
-            for (let y = 2; y < s; y += 8) ctx.fillRect(2, y, s - 4, 2);
-            // Pregos pixel-art nas tábuas
-            ctx.fillStyle = '#1f2937';
-            ctx.fillRect(4, 3, 2, 2);
-            ctx.fillRect(26, 11, 2, 2);
+            ctx.fillStyle = '#9a5b2e';
+            for (let y = 1; y < s; y += 8) ctx.fillRect(0, y, s, 1);
+            ctx.fillStyle = '#261205';
+            ctx.fillRect(3, 3, 1, 1);
+            ctx.fillRect(28, 3, 1, 1);
+            ctx.fillRect(14, 11, 1, 1);
+            ctx.fillRect(4, 19, 1, 1);
+            ctx.fillRect(27, 27, 1, 1);
           }),
+          // Grama Clássica Tibia com tufos (Grass Tile ID 4526)
           forestGrass: buildCanvasTexture('forestGrass', (ctx, s) => {
-            ctx.fillStyle = '#14532d';
+            ctx.fillStyle = '#2d6e26';
             ctx.fillRect(0, 0, s, s);
             for (let y = 0; y < s; y += 2) {
               for (let x = 0; x < s; x += 2) {
                 const r = pRand(x, y, 7);
-                if (r < 0.30) { ctx.fillStyle = '#0f3d21'; ctx.fillRect(x, y, 2, 2); }
-                else if (r > 0.62 && r < 0.88) { ctx.fillStyle = '#166534'; ctx.fillRect(x, y, 2, 2); }
-                else if (r >= 0.88 && r < 0.96) { ctx.fillStyle = '#22c55e'; ctx.fillRect(x, y, 2, 2); }
-                else if (r >= 0.96) { ctx.fillStyle = '#eab308'; ctx.fillRect(x, y, 2, 2); } // Pequenas flores silvestres
+                if (r < 0.32) { ctx.fillStyle = '#1f521a'; ctx.fillRect(x, y, 2, 2); }
+                else if (r > 0.65 && r < 0.90) { ctx.fillStyle = '#3e8c35'; ctx.fillRect(x, y, 2, 1); }
+                else if (r >= 0.94) { ctx.fillStyle = '#eab308'; ctx.fillRect(x, y, 1, 1); }
               }
             }
           }),
+          // Terra Batida Clássica Tibia (Dirt Path Tile)
           forestDirt: buildCanvasTexture('forestDirt', (ctx, s) => {
-            ctx.fillStyle = '#4a3219';
+            ctx.fillStyle = '#6b4726';
             ctx.fillRect(0, 0, s, s);
             for (let y = 0; y < s; y += 2) {
               for (let x = 0; x < s; x += 2) {
                 const r = pRand(x, y, 11);
-                if (r < 0.25) { ctx.fillStyle = '#362310'; ctx.fillRect(x, y, 2, 2); }
-                else if (r > 0.72 && r < 0.88) { ctx.fillStyle = '#634323'; ctx.fillRect(x, y, 2, 2); }
-                else if (r >= 0.88 && r < 0.95) { ctx.fillStyle = '#b45309'; ctx.fillRect(x, y, 2, 2); } // Folhas secas caídas
-                else if (r >= 0.95) { ctx.fillStyle = '#78716c'; ctx.fillRect(x, y, 2, 2); } // Pedregulhos
+                if (r < 0.28) { ctx.fillStyle = '#4d3118'; ctx.fillRect(x, y, 2, 2); }
+                else if (r > 0.72 && r < 0.90) { ctx.fillStyle = '#855931'; ctx.fillRect(x, y, 2, 1); }
+                else if (r >= 0.92) { ctx.fillStyle = '#57534e'; ctx.fillRect(x, y, 2, 2); }
               }
             }
           }),
+          // Pedra Musgosa de Ruína Tibia
           forestClearing: buildCanvasTexture('forestClearing', (ctx, s) => {
-            ctx.fillStyle = '#3f4742';
+            ctx.fillStyle = '#575c58';
             ctx.fillRect(0, 0, s, s);
-            ctx.fillStyle = '#525c56';
-            ctx.fillRect(2, 2, 12, 12);
-            ctx.fillRect(18, 18, 12, 12);
-            ctx.fillStyle = '#29302c';
+            ctx.fillStyle = '#363b37';
             ctx.fillRect(0, 15, s, 2);
             ctx.fillRect(15, 0, 2, s);
-            // Musgo entre as pedras
-            ctx.fillStyle = '#15803d';
-            ctx.fillRect(14, 6, 4, 3);
-            ctx.fillRect(6, 14, 3, 4);
+            ctx.fillStyle = '#2d6e26';
+            ctx.fillRect(13, 4, 4, 3);
+            ctx.fillRect(5, 14, 3, 4);
+            ctx.fillRect(22, 24, 4, 3);
           }),
           cliffRock: buildCanvasTexture('cliffRock', (ctx, s) => {
-            ctx.fillStyle = '#374151';
+            ctx.fillStyle = '#4b4e52';
             ctx.fillRect(0, 0, s, s);
             for (let y = 0; y < s; y += 2) {
               for (let x = 0; x < s; x += 2) {
                 const r = pRand(x, y, 19);
-                if (r < 0.3) { ctx.fillStyle = '#1f2937'; ctx.fillRect(x, y, 2, 2); }
-                else if (r > 0.72) { ctx.fillStyle = '#4b5563'; ctx.fillRect(x, y, 2, 2); }
+                if (r < 0.34) { ctx.fillStyle = '#2c2e30'; ctx.fillRect(x, y, 2, 2); }
+                else if (r > 0.72) { ctx.fillStyle = '#686c70'; ctx.fillRect(x, y, 2, 2); }
               }
             }
           }),
+          // Água Clássica Azul Tibia (Water Tile ID 4608)
           forestStream: buildCanvasTexture('forestStream', (ctx, s) => {
-            ctx.fillStyle = '#0369a1';
+            ctx.fillStyle = '#1b5e91';
             ctx.fillRect(0, 0, s, s);
-            ctx.fillStyle = '#0ea5e9';
-            ctx.fillRect(4, 4, 10, 3);
-            ctx.fillRect(16, 18, 12, 3);
-            ctx.fillStyle = '#7dd3fc';
-            ctx.fillRect(6, 5, 4, 1);
-            ctx.fillRect(20, 19, 5, 1);
+            ctx.fillStyle = '#287ab8';
+            ctx.fillRect(3, 5, 8, 2);
+            ctx.fillRect(18, 12, 9, 2);
+            ctx.fillRect(7, 23, 10, 2);
+            ctx.fillStyle = '#60a5fa';
+            ctx.fillRect(5, 5, 3, 1);
+            ctx.fillRect(21, 12, 4, 1);
+            ctx.fillRect(10, 23, 3, 1);
           }),
           treeBark: buildCanvasTexture('treeBark', (ctx, s) => {
-            ctx.fillStyle = '#451a03';
+            ctx.fillStyle = '#542c11';
             ctx.fillRect(0, 0, s, s);
-            ctx.fillStyle = '#290f02';
-            for (let x = 2; x < s; x += 6) ctx.fillRect(x, 0, 2, s);
-            ctx.fillStyle = '#78350f';
-            for (let x = 5; x < s; x += 6) ctx.fillRect(x, 0, 2, s);
+            ctx.fillStyle = '#2e1606';
+            for (let x = 2; x < s; x += 5) ctx.fillRect(x, 0, 2, s);
+            ctx.fillStyle = '#733e19';
+            for (let x = 4; x < s; x += 5) ctx.fillRect(x, 0, 1, s);
           }),
           foliagePine: buildCanvasTexture('foliagePine', (ctx, s) => {
-            ctx.fillStyle = '#064e3b';
+            ctx.fillStyle = '#1a4d1e';
             ctx.fillRect(0, 0, s, s);
             for (let y = 0; y < s; y += 2) {
               for (let x = 0; x < s; x += 2) {
                 const r = pRand(x, y, 29);
-                if (r < 0.35) { ctx.fillStyle = '#022c22'; ctx.fillRect(x, y, 2, 2); }
-                else if (r > 0.72) { ctx.fillStyle = '#047857'; ctx.fillRect(x, y, 2, 2); }
+                if (r < 0.35) { ctx.fillStyle = '#0f3012'; ctx.fillRect(x, y, 2, 2); }
+                else if (r > 0.7) { ctx.fillStyle = '#29702f'; ctx.fillRect(x, y, 2, 2); }
               }
             }
           }),
-          // Texturas Chibi Idle RPG (Rostos expressivos e auras de chão)
-          heroChibiFace: buildCanvasTexture('heroChibiFace', (ctx, s) => {
-            ctx.fillStyle = '#fde68a';
-            ctx.fillRect(0, 0, s, s);
-            // Sombreamento suave nas bordas
-            ctx.fillStyle = '#f59e0b';
-            ctx.fillRect(0, 0, 2, s);
-            ctx.fillRect(s - 2, 0, 2, s);
-            ctx.fillRect(0, s - 3, s, 3);
-            // Olhos estilo Chibi Idle com brilho
-            ctx.fillStyle = '#1e293b';
-            ctx.fillRect(6, 12, 6, 8);
-            ctx.fillRect(20, 12, 6, 8);
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(7, 13, 3, 3);
-            ctx.fillRect(21, 13, 3, 3);
-            // Rubor leve nas bochechas e sorriso
-            ctx.fillStyle = '#fb7185';
-            ctx.fillRect(4, 21, 4, 2);
-            ctx.fillRect(24, 21, 4, 2);
-            ctx.fillStyle = '#92400e';
-            ctx.fillRect(13, 23, 6, 2);
-          }),
-          goblinChibiFace: buildCanvasTexture('goblinChibiFace', (ctx, s) => {
-            ctx.fillStyle = '#4ade80';
-            ctx.fillRect(0, 0, s, s);
-            ctx.fillStyle = '#16a34a';
-            ctx.fillRect(0, 0, 3, s);
-            ctx.fillRect(s - 3, 0, 3, s);
-            ctx.fillRect(0, s - 4, s, 4);
-            // Sobrancelhas marcantes e olhos grandes estilo Idle RPG
-            ctx.fillStyle = '#14532d';
-            ctx.fillRect(4, 9, 9, 3);
-            ctx.fillRect(19, 9, 9, 3);
-            ctx.fillStyle = '#fef08a';
-            ctx.fillRect(5, 12, 8, 7);
-            ctx.fillRect(19, 12, 8, 7);
-            ctx.fillStyle = '#b91c1c';
-            ctx.fillRect(8, 13, 3, 5);
-            ctx.fillRect(21, 13, 3, 5);
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(7, 13, 2, 2);
-            ctx.fillRect(20, 13, 2, 2);
-            // Cicatriz & sorriso maroto com presas
-            ctx.fillStyle = '#15803d';
-            ctx.fillRect(23, 20, 2, 5);
-            ctx.fillStyle = '#052e16';
-            ctx.fillRect(8, 24, 16, 3);
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillRect(9, 22, 3, 3);
-            ctx.fillRect(20, 22, 3, 3);
-          }),
-          goblinTunic: buildCanvasTexture('goblinTunic', (ctx, s) => {
-            ctx.fillStyle = '#5c2d16';
-            ctx.fillRect(0, 0, s, s);
-            // Colete de couro reforçado e costuras pixel-art
-            ctx.fillStyle = '#3b1a0a';
-            ctx.fillRect(0, 0, s, 3);
-            ctx.fillRect(0, s - 3, s, 3);
-            ctx.fillStyle = '#783f21';
-            ctx.fillRect(4, 4, 10, 22);
-            ctx.fillRect(18, 4, 10, 22);
-            // Cordões cruzados no peito
-            ctx.fillStyle = '#d97706';
-            ctx.fillRect(14, 7, 4, 2);
-            ctx.fillRect(14, 13, 4, 2);
-            ctx.fillRect(14, 19, 4, 2);
-          }),
-          goblinBandana: buildCanvasTexture('goblinBandana', (ctx, s) => {
-            ctx.fillStyle = '#b91c1c';
-            ctx.fillRect(0, 0, s, s);
-            ctx.fillStyle = '#7f1d1d';
-            ctx.fillRect(0, 0, s, 4);
-            ctx.fillRect(0, s - 4, s, 4);
-            // Detalhes tribais amarelos na bandana
-            ctx.fillStyle = '#facc15';
-            for (let x = 2; x < s; x += 8) {
-              ctx.fillRect(x, 12, 4, 4);
-            }
-          }),
-          steelBlade: buildCanvasTexture('steelBlade', (ctx, s) => {
-            ctx.fillStyle = '#cbd5e1';
-            ctx.fillRect(0, 0, s, s);
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillRect(12, 0, 8, s);
-            ctx.fillStyle = '#64748b';
-            ctx.fillRect(0, 0, 6, s);
-            ctx.fillRect(26, 0, 6, s);
-          })
+          // Conjuntos de Frames dos Sprites Clássicos Tibia (0=Idle, 1=Passo A, 2=Passo B, 3=Ataque)
+          outfitFrames(vocKey, cfg) {
+            return [0, 1, 2, 3].map((f) => buildTibiaOutfitSprite(vocKey, cfg, f));
+          },
+          goblinFrames() {
+            return [0, 1, 2, 3].map((f) => buildTibiaGoblinSprite(f));
+          },
+          dummySprite: buildTibiaDummySprite()
         };
       }
 
@@ -2143,119 +1593,52 @@
         group.add(createContactShadow(0.62, auraHex));
 
         const tex = PixelTextures.getTextures();
-        const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.45 });
-        const faceMat = new THREE.MeshStandardMaterial({ map: tex.heroChibiFace, roughness: 0.42 });
-        const bodyMat = new THREE.MeshStandardMaterial({ color: options.bodyColor, roughness: 0.42 });
-        const trimMat = new THREE.MeshStandardMaterial({ color: options.trimColor || 0xe2e8f0, metalness: 0.45, roughness: 0.3 });
-        const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75 });
+        const vocStyleMap = {
+          Knight: { style: 'knight', hair: '#92400e', hairDark: '#451a03', armor: '#b91c1c', armorDark: '#7f1d1d', legs: '#475569', shield: '#94a3b8' },
+          Paladin: { style: 'paladin', hair: '#ca8a04', hairDark: '#854d0e', armor: '#15803d', armorDark: '#14532d', legs: '#78350f', accent: '#facc15' },
+          Sorcerer: { style: 'mage', hair: '#581c87', hairDark: '#3b0764', armor: '#991b1b', armorDark: '#450a0a', legs: '#1e1b4b', weaponGlow: '#f43f5e' },
+          Druid: { style: 'mage', hair: '#0369a1', hairDark: '#0c4a6e', armor: '#1d4ed8', armorDark: '#1e3a8a', legs: '#1e293b', weaponGlow: '#38bdf8' }
+        };
 
-        // Corpo compacto estilo Chibi Idle RPG (pernas curtas, tronco estilizado e cabeça expressiva bem legível de cima)
-        const legGeo = new THREE.BoxGeometry(0.24, 0.34, 0.24);
-        const leftLeg = new THREE.Mesh(legGeo, legMat);
-        leftLeg.position.set(-0.16, 0.17, 0);
-        leftLeg.castShadow = true;
-        group.add(leftLeg);
-
-        const rightLeg = new THREE.Mesh(legGeo, legMat);
-        rightLeg.position.set(0.16, 0.17, 0);
-        rightLeg.castShadow = true;
-        group.add(rightLeg);
-
-        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.56, 0.44), bodyMat);
-        torso.position.set(0, 0.62, 0);
-        torso.castShadow = true;
-        group.add(torso);
-
-        // Capa traseira estilizada (dá leitura imediata de silhueta na visão aérea)
-        const cape = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.54, 0.08), trimMat);
-        cape.position.set(0, 0.6, -0.24);
-        cape.rotation.x = 0.18;
-        group.add(cape);
-
-        // Ombreiras arredondadas estilo Idle RPG
-        [-0.42, 0.42].forEach((sx) => {
-          const pad = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 8), trimMat);
-          pad.position.set(sx, 0.86, 0);
-          pad.scale.set(1.0, 0.85, 1.1);
-          group.add(pad);
-        });
-
-        // Cabeça Chibi grande com sprite facial e cabelo/elmo estilizado
-        const headGroup = new THREE.Group();
-        headGroup.position.set(0, 1.24, 0);
-        group.add(headGroup);
-
-        const headMats = [skinMat, skinMat, skinMat, skinMat, faceMat, skinMat];
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.6, 0.62), headMats);
-        head.castShadow = true;
-        headGroup.add(head);
-
-        if (options.vocation === 'Sorcerer' || options.vocation === 'Druid') {
-          const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.54, 0.07, 12), bodyMat);
-          brim.position.set(0, 0.31, 0);
-          headGroup.add(brim);
-
-          const hat = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.62, 10), bodyMat);
-          hat.position.set(0, 0.62, -0.04);
-          hat.rotation.x = -0.14;
-          headGroup.add(hat);
-        } else {
-          const helm = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.24, 0.66), trimMat);
-          helm.position.set(0, 0.26, 0);
-          headGroup.add(helm);
-
-          const crest = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 0.56), bodyMat);
-          crest.position.set(0, 0.42, 0);
-          headGroup.add(crest);
+        let cfg = vocStyleMap[options.vocation] || vocStyleMap.Knight;
+        let spriteKey = `outfit_${options.vocation || 'Knight'}`;
+        if (options.isNpc) {
+          spriteKey = `npc_${options.npcId || 'vendor'}`;
+          cfg = {
+            style: options.npcId === 'healer' ? 'mage' : 'knight',
+            hair: '#e2e8f0',
+            hairDark: '#94a3b8',
+            armor: options.npcId === 'healer' ? '#eab308' : (options.npcId === 'blacksmith' ? '#0284c7' : '#059669'),
+            armorDark: '#1e293b',
+            legs: '#334155',
+            shield: '#cbd5e1',
+            weaponGlow: '#fef08a'
+          };
         }
 
-        // Braços & Armas maiores para leitura nítida na câmera de cima
-        const armGeo = new THREE.BoxGeometry(0.22, 0.46, 0.22);
-        const rightArm = new THREE.Mesh(armGeo, bodyMat);
-        rightArm.position.set(0.46, 0.66, 0.04);
-        group.add(rightArm);
+        const frames = tex.outfitFrames(spriteKey, cfg);
+        const spriteMat = new THREE.SpriteMaterial({ map: frames[0], transparent: true });
+        const sprite = new THREE.Sprite(spriteMat);
+        sprite.scale.set(2.05, 2.05, 1);
+        sprite.position.set(0, 0.98, 0);
+        group.add(sprite);
 
-        if (options.vocation === 'Sorcerer' || options.vocation === 'Druid') {
-          const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.45, 6), trimMat);
-          staff.position.set(0, -0.05, 0.26);
-          staff.rotation.x = Math.PI / 4;
-          rightArm.add(staff);
+        // Hitbox invisível para clique preciso no cenário
+        const hitBox = new THREE.Mesh(
+          new THREE.BoxGeometry(1.1, 1.8, 1.1),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hitBox.position.y = 0.9;
+        group.add(hitBox);
 
-          const gem = new THREE.Mesh(
-            new THREE.OctahedronGeometry(0.2, 0),
-            new THREE.MeshBasicMaterial({ color: options.vocation === 'Sorcerer' ? 0xf43f5e : 0x38bdf8 })
-          );
-          gem.position.set(0, 0.68, 0);
-          staff.add(gem);
-        } else if (options.vocation === 'Paladin') {
-          const bow = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.055, 6, 14, Math.PI), trimMat);
-          bow.position.set(0, -0.06, 0.3);
-          bow.rotation.y = Math.PI / 2;
-          rightArm.add(bow);
-        } else if (!options.isNpc) {
-          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.05, 0.22), trimMat);
-          blade.position.set(0, -0.1, 0.42);
-          blade.rotation.x = Math.PI / 2.6;
-          rightArm.add(blade);
-        }
-
-        const leftArm = new THREE.Mesh(armGeo, bodyMat);
-        leftArm.position.set(-0.46, 0.66, 0.04);
-        group.add(leftArm);
-
-        if (options.vocation === 'Knight') {
-          const shield = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.68, 0.58), trimMat);
-          shield.position.set(-0.14, -0.04, 0.2);
-          leftArm.add(shield);
-        }
-
-        return { group, headGroup, leftLeg, rightLeg, rightArm, leftArm };
+        return { group, sprite, frames };
       }
 
       function buildNpcModels() {
         npcGroups = [];
         ISLAND_NPCS.forEach((npc) => {
           const built = createHumanModel({
+            npcId: npc.id,
             bodyColor: npc.robeColor,
             trimColor: npc.trimColor,
             vocation: npc.id === 'healer' ? 'Druid' : 'Knight',
@@ -2263,7 +1646,6 @@
           });
           const pos = gridToWorld(npc.x, npc.y);
           built.group.position.set(pos.x, 0, pos.z);
-          built.group.lookAt(0, 0, 0);
           built.group.userData = { type: 'npc', npcId: npc.id };
           envGroup.add(built.group);
           npcGroups.push({ npc, group: built.group });
@@ -2272,37 +1654,20 @@
 
       function buildDummyModel() {
         const g = new THREE.Group();
-        g.add(createContactShadow(0.48));
+        g.add(createContactShadow(0.54, 0xf59e0b));
 
-        const post = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.14, 0.2, 1.6, 8),
-          new THREE.MeshStandardMaterial({ color: 0x78350f })
-        );
-        post.position.y = 0.8;
-        post.castShadow = true;
-        g.add(post);
+        const tex = PixelTextures.getTextures();
+        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.dummySprite, transparent: true }));
+        sprite.scale.set(1.9, 1.9, 1);
+        sprite.position.set(0, 0.92, 0);
+        g.add(sprite);
 
-        const body = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.36, 0.32, 0.85, 10),
-          new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.9 })
+        const hitBox = new THREE.Mesh(
+          new THREE.BoxGeometry(1.1, 1.7, 1.1),
+          new THREE.MeshBasicMaterial({ visible: false })
         );
-        body.position.y = 1.1;
-        body.castShadow = true;
-        g.add(body);
-
-        const arms = new THREE.Mesh(
-          new THREE.BoxGeometry(1.15, 0.16, 0.16),
-          new THREE.MeshStandardMaterial({ color: 0x92400e })
-        );
-        arms.position.y = 1.25;
-        g.add(arms);
-
-        const head = new THREE.Mesh(
-          new THREE.SphereGeometry(0.28, 10, 10),
-          new THREE.MeshStandardMaterial({ color: 0xfde68a })
-        );
-        head.position.y = 1.72;
-        g.add(head);
+        hitBox.position.y = 0.85;
+        g.add(hitBox);
 
         const pos = gridToWorld(trainingDummy.x, trainingDummy.y);
         g.position.set(pos.x, 0, pos.z);
@@ -2313,192 +1678,28 @@
 
       function createMonsterMesh(m) {
         const g = new THREE.Group();
-        g.add(createContactShadow(0.6, 0xef4444));
+        g.add(createContactShadow(0.58, 0xef4444));
 
         const tex = PixelTextures.getTextures();
-        const tpl = MONSTER_TEMPLATES[m.kind];
-        const scale = tpl ? tpl.scale : 1.0;
+        const frames = tex.goblinFrames();
+        const spriteMat = new THREE.SpriteMaterial({ map: frames[0], transparent: true });
+        const sprite = new THREE.Sprite(spriteMat);
+        sprite.scale.set(1.9, 1.9, 1);
+        sprite.position.set(0, 0.9, 0);
+        g.add(sprite);
 
-        // Materiais Chibi Idle RPG do Goblin Batedor (altamente legíveis na câmera superior)
-        const skinMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.45 });
-        const darkSkinMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.55 });
-        const faceMat = new THREE.MeshStandardMaterial({ map: tex.goblinChibiFace, roughness: 0.42 });
-        const tunicMat = new THREE.MeshStandardMaterial({ map: tex.goblinTunic, roughness: 0.68 });
-        const bandanaMat = new THREE.MeshStandardMaterial({ map: tex.goblinBandana, roughness: 0.6 });
-        const leatherMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.78 });
-        const bootMat = new THREE.MeshStandardMaterial({ color: 0x291509, roughness: 0.82 });
-        const bladeMat = new THREE.MeshStandardMaterial({ map: tex.steelBlade, metalness: 0.75, roughness: 0.22 });
-        const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.75, roughness: 0.25 });
-        const boneMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f4, roughness: 0.45 });
+        const hitBox = new THREE.Mesh(
+          new THREE.BoxGeometry(1.1, 1.6, 1.1),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hitBox.position.y = 0.8;
+        g.add(hitBox);
 
-        // 1. Pernas Chibi Curtas com Botas Reforçadas
-        const leftLegGroup = new THREE.Group();
-        leftLegGroup.position.set(-0.16, 0.34, 0);
-        g.add(leftLegGroup);
-
-        const lThigh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.18, 0.22), skinMat);
-        lThigh.position.y = -0.08;
-        leftLegGroup.add(lThigh);
-
-        const lBoot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.3), bootMat);
-        lBoot.position.set(0, -0.24, 0.03);
-        leftLegGroup.add(lBoot);
-
-        const rightLegGroup = new THREE.Group();
-        rightLegGroup.position.set(0.16, 0.34, 0);
-        g.add(rightLegGroup);
-
-        const rThigh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.18, 0.22), skinMat);
-        rThigh.position.y = -0.08;
-        rightLegGroup.add(rThigh);
-
-        const rBoot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.3), bootMat);
-        rBoot.position.set(0, -0.24, 0.03);
-        rightLegGroup.add(rBoot);
-
-        // 2. Tronco Compacto Chibi com Túnica Costurada, Cinto & Mochila de Batedor
-        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.48, 0.42), tunicMat);
-        torso.position.set(0, 0.56, 0.02);
-        torso.castShadow = true;
-        g.add(torso);
-
-        const belt = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.11, 0.46), leatherMat);
-        belt.position.set(0, 0.36, 0.02);
-        g.add(belt);
-
-        const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.06), goldMat);
-        buckle.position.set(0, 0.36, 0.25);
-        g.add(buckle);
-
-        const scoutPack = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.38, 0.24), leatherMat);
-        scoutPack.position.set(0, 0.6, -0.28);
-        g.add(scoutPack);
-
-        const bedroll = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.5, 7), bandanaMat);
-        bedroll.rotation.z = Math.PI / 2;
-        bedroll.position.set(0, 0.84, -0.28);
-        g.add(bedroll);
-
-        const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), leatherMat);
-        pauldron.position.set(-0.4, 0.78, 0.02);
-        g.add(pauldron);
-
-        // 3. Cabeça Chibi Expressiva com Orelhas Longas e Bandana Vermelha Vibrante
-        const headGroup = new THREE.Group();
-        headGroup.position.set(0, 1.12, 0.04);
-        g.add(headGroup);
-
-        const headMats = [skinMat, skinMat, skinMat, skinMat, faceMat, skinMat];
-        const cranium = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.56, 0.58), headMats);
-        cranium.castShadow = true;
-        headGroup.add(cranium);
-
-        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.28, 4), darkSkinMat);
-        nose.position.set(0, -0.02, 0.37);
-        nose.rotation.x = Math.PI / 2.2;
-        headGroup.add(nose);
-
-        const tuskGeo = new THREE.ConeGeometry(0.035, 0.11, 4);
-        [-0.13, 0.13].forEach((tx) => {
-          const tusk = new THREE.Mesh(tuskGeo, boneMat);
-          tusk.position.set(tx, -0.17, 0.3);
-          headGroup.add(tusk);
-        });
-
-        const earGeo = new THREE.ConeGeometry(0.12, 0.48, 4);
-        const lEar = new THREE.Mesh(earGeo, skinMat);
-        lEar.position.set(-0.5, 0.04, -0.02);
-        lEar.rotation.z = Math.PI / 2.3;
-        headGroup.add(lEar);
-
-        const earring = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.018, 6, 12), goldMat);
-        earring.position.set(-0.58, -0.06, 0.02);
-        headGroup.add(earring);
-
-        const rEar = new THREE.Mesh(earGeo, skinMat);
-        rEar.position.set(0.5, 0.04, -0.02);
-        rEar.rotation.z = -Math.PI / 2.3;
-        headGroup.add(rEar);
-
-        // Bandana Vermelha com Topo Visível de Cima e Pontas Esvoaçantes
-        const bandana = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.18, 0.62), bandanaMat);
-        bandana.position.set(0, 0.21, 0);
-        headGroup.add(bandana);
-
-        const knot = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.15), bandanaMat);
-        knot.position.set(0, 0.18, -0.34);
-        headGroup.add(knot);
-
-        const bandanaTailL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.3, 0.05), bandanaMat);
-        bandanaTailL.position.set(-0.08, 0.04, -0.4);
-        bandanaTailL.rotation.x = 0.4;
-        bandanaTailL.rotation.z = 0.22;
-        headGroup.add(bandanaTailL);
-
-        const bandanaTailR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.3, 0.05), bandanaMat);
-        bandanaTailR.position.set(0.08, 0.04, -0.4);
-        bandanaTailR.rotation.x = 0.4;
-        bandanaTailR.rotation.z = -0.22;
-        headGroup.add(bandanaTailR);
-
-        // 4. Braços Chibi & Adagas Gêmeas com Brilho Metálico
-        const rightArm = new THREE.Group();
-        rightArm.position.set(0.42, 0.64, 0.04);
-        g.add(rightArm);
-
-        const rArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.4, 0.18), skinMat);
-        rArmMesh.position.y = -0.16;
-        rightArm.add(rArmMesh);
-
-        const rDaggerGroup = new THREE.Group();
-        rDaggerGroup.position.set(0, -0.34, 0.22);
-        rDaggerGroup.rotation.x = Math.PI / 2.1;
-        rightArm.add(rDaggerGroup);
-
-        const rHilt = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.2, 6), leatherMat);
-        rDaggerGroup.add(rHilt);
-        const rGuard = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.08), goldMat);
-        rGuard.position.y = 0.11;
-        rDaggerGroup.add(rGuard);
-        const rBlade = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.52, 0.14), bladeMat);
-        rBlade.position.y = 0.38;
-        rDaggerGroup.add(rBlade);
-
-        const leftArm = new THREE.Group();
-        leftArm.position.set(-0.42, 0.64, 0.04);
-        g.add(leftArm);
-
-        const lArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.4, 0.18), skinMat);
-        lArmMesh.position.y = -0.16;
-        leftArm.add(lArmMesh);
-
-        const lDaggerGroup = new THREE.Group();
-        lDaggerGroup.position.set(0, -0.34, 0.22);
-        lDaggerGroup.rotation.x = Math.PI / 2.1;
-        leftArm.add(lDaggerGroup);
-
-        const lHilt = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.2, 6), leatherMat);
-        lDaggerGroup.add(lHilt);
-        const lGuard = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.08), goldMat);
-        lGuard.position.y = 0.11;
-        lDaggerGroup.add(lGuard);
-        const lBlade = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.52, 0.14), bladeMat);
-        lBlade.position.y = 0.38;
-        lDaggerGroup.add(lBlade);
-
-        g.scale.set(scale, scale, scale);
         g.userData = {
           type: 'monster',
           monsterId: m.id,
-          parts: {
-            leftLeg: leftLegGroup,
-            rightLeg: rightLegGroup,
-            rightArm,
-            leftArm,
-            headGroup,
-            bandanaTailL,
-            bandanaTailR
-          }
+          sprite,
+          frames
         };
         return g;
       }
@@ -2912,37 +2113,26 @@
             const step = Math.min(1, dt * 12);
             playerVisualPos.x += dx * step;
             playerVisualPos.z += dz * step;
-            walkBobPhase += dt * 18;
-            const hopY = Math.abs(Math.sin(walkBobPhase)) * 0.14;
-            playerGroup.position.set(playerVisualPos.x, hopY, playerVisualPos.z);
-            if (playerParts.leftLeg && playerParts.rightLeg) {
-              playerParts.leftLeg.rotation.x = Math.sin(walkBobPhase) * 0.65;
-              playerParts.rightLeg.rotation.x = -Math.sin(walkBobPhase) * 0.65;
+            walkBobPhase += dt * 14;
+            playerGroup.position.set(playerVisualPos.x, 0, playerVisualPos.z);
+            if (playerParts.sprite && playerParts.frames) {
+              const walkFrame = Math.floor(walkBobPhase) % 2 === 0 ? 1 : 2;
+              playerParts.sprite.material.map = playerParts.frames[walkFrame];
             }
           } else {
             playerVisualPos.x = targetWorld.x;
             playerVisualPos.z = targetWorld.z;
-            // Respiração/balanço Idle contínuo quando parado
-            const idleBounce = Math.abs(Math.sin(now * 0.0045)) * 0.05;
-            playerGroup.position.set(playerVisualPos.x, idleBounce, playerVisualPos.z);
-            if (playerParts.headGroup) {
-              playerParts.headGroup.rotation.z = Math.sin(now * 0.003) * 0.06;
-            }
-            if (playerParts.leftLeg && playerParts.rightLeg) {
-              playerParts.leftLeg.rotation.x *= 0.8;
-              playerParts.rightLeg.rotation.x *= 0.8;
+            playerGroup.position.set(playerVisualPos.x, 0, playerVisualPos.z);
+            if (playerParts.sprite && playerParts.frames && attackAnimTimer <= 0) {
+              playerParts.sprite.material.map = playerParts.frames[0];
             }
           }
 
-          playerGroup.rotation.y = player.facingAngle;
-
           if (attackAnimTimer > 0) {
             attackAnimTimer = Math.max(0, attackAnimTimer - dt);
-            if (playerParts.rightArm) {
-              playerParts.rightArm.rotation.x = -Math.sin((attackAnimTimer / 0.28) * Math.PI) * 1.45;
+            if (playerParts.sprite && playerParts.frames) {
+              playerParts.sprite.material.map = playerParts.frames[3];
             }
-          } else if (playerParts.rightArm) {
-            playerParts.rightArm.rotation.x = Math.sin(now * 0.0045) * 0.08;
           }
 
           // Câmera aérea top-down acompanhando o jogador
@@ -2956,7 +2146,7 @@
           camera.lookAt(playerVisualPos.x, 0.6, playerVisualPos.z);
         }
 
-        // 4. Anel de alvo & movimentação suave dos monstros / boneco
+        // 4. Anel de alvo & animação dos Sprites Tibia (Goblins / Boneco)
         if (targetRing) {
           if (currentZone === 'plaza' && dummyGroup) {
             targetRing.visible = targetDummySelected;
@@ -2964,9 +2154,9 @@
             targetRing.position.z = dummyGroup.position.z;
             if (trainingDummy.hitAnim > 0) {
               trainingDummy.hitAnim = Math.max(0, trainingDummy.hitAnim - dt);
-              dummyGroup.rotation.z = Math.sin(trainingDummy.hitAnim * 45) * 0.22;
+              dummyGroup.position.x = gridToWorld(trainingDummy.x, trainingDummy.y).x + Math.sin(trainingDummy.hitAnim * 50) * 0.12;
             } else {
-              dummyGroup.rotation.z = 0;
+              dummyGroup.position.x = gridToWorld(trainingDummy.x, trainingDummy.y).x;
             }
           } else if (currentZone === 'wild_island') {
             let showRing = false;
@@ -2980,47 +2170,26 @@
 
               entry.visualX += moveDx * Math.min(1, dt * 10);
               entry.visualZ += moveDz * Math.min(1, dt * 10);
-              const goblinBounce = moveDist > 0.03
-                ? Math.abs(Math.sin(now * 0.02)) * 0.14
-                : Math.abs(Math.sin(now * 0.005 + m.x)) * 0.055;
-              entry.group.position.set(entry.visualX, goblinBounce, entry.visualZ);
-              entry.group.rotation.y = m.facingAngle;
+              entry.group.position.set(entry.visualX, 0, entry.visualZ);
 
-              const parts = entry.group.userData.parts;
-              if (parts) {
-                if (parts.bandanaTailL && parts.bandanaTailR) {
-                  const flutter = Math.sin(now * 0.014) * 0.2;
-                  parts.bandanaTailL.rotation.x = 0.4 + flutter;
-                  parts.bandanaTailR.rotation.x = 0.4 - flutter;
-                }
-                if (moveDist > 0.03) {
-                  const stride = Math.sin(now * 0.02) * 0.68;
-                  parts.leftLeg.rotation.x = stride;
-                  parts.rightLeg.rotation.x = -stride;
-                  if (parts.headGroup) parts.headGroup.rotation.z = Math.sin(now * 0.02) * 0.08;
-                } else {
-                  parts.leftLeg.rotation.x *= 0.8;
-                  parts.rightLeg.rotation.x *= 0.8;
-                  if (parts.headGroup) parts.headGroup.rotation.z = Math.sin(now * 0.004 + m.y) * 0.07;
-                }
-
+              const { sprite, frames } = entry.group.userData;
+              if (sprite && frames) {
                 if (m.atkAnim > 0) {
                   m.atkAnim = Math.max(0, m.atkAnim - dt);
-                  const swing = Math.sin((m.atkAnim / 0.28) * Math.PI);
-                  parts.rightArm.rotation.x = -swing * 1.45;
-                  parts.leftArm.rotation.x = -swing * 1.15;
+                  sprite.material.map = frames[3];
+                } else if (moveDist > 0.03) {
+                  const walkFrame = Math.floor(now * 0.01) % 2 === 0 ? 1 : 2;
+                  sprite.material.map = frames[walkFrame];
                 } else {
-                  const idleArm = Math.sin(now * 0.005 + m.x) * 0.1;
-                  parts.rightArm.rotation.x = idleArm;
-                  parts.leftArm.rotation.x = -idleArm;
+                  sprite.material.map = frames[0];
                 }
-              }
 
-              if (m.hitAnim > 0) {
-                m.hitAnim = Math.max(0, m.hitAnim - dt);
-                entry.group.rotation.z = Math.sin(m.hitAnim * 45) * 0.2;
-              } else {
-                entry.group.rotation.z = 0;
+                if (m.hitAnim > 0) {
+                  m.hitAnim = Math.max(0, m.hitAnim - dt);
+                  sprite.material.color.setHex(0xff8888);
+                } else {
+                  sprite.material.color.setHex(0xffffff);
+                }
               }
 
               if (selectedMonsterId === m.id) {
