@@ -420,177 +420,144 @@
           <!-- Left Portal Intro -->
           <div class="lg:col-span-7 space-y-4">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[11px] font-bold">
-              <span>✨ ARENA 3D INTERATIVA • BONECOS ARTICULADOS POR CLASSE</span>
+              <span>🏘️ PRAÇA CENTRAL 3D • CIDADE DE DESCANSO & ARENA DE COMBATE</span>
             </div>
             <h2 class="font-fantasy text-2xl sm:text-4xl font-extrabold text-slate-100 leading-tight">
-              Forje sua Lenda nas Terras de <span class="text-amber-300">Eldoria</span>
+              Bem-vindo à Praça de <span class="text-amber-300">Eldoria</span>
             </h2>
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
-              Assista ao seu campeão 3D lutar em tempo real com armas e armaduras exclusivas de sua classe, gire a câmera livremente pela arena, derrote Chefes colossais e evolua mesmo offline.
+              Comece sua jornada na Praça Central dos Aventureiros: visite o Ferreiro, a Alquimista, o Mestre de Treino e o Mercador Ambulante em 3D antes de partir para a Arena de Combate!
             </p>
             <div class="flex flex-wrap items-center gap-3 pt-1">
-              <button type="button" onclick="scrollToGame()"
+              <button type="button" onclick="enterWorldMode('town', true)"
                 class="px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-400 hover:from-amber-500 hover:to-yellow-300 text-slate-950 font-fantasy font-extrabold text-xs sm:text-sm tracking-wide shadow-lg shadow-amber-950/60 transition active:scale-95">
+                🏘️ Praça Central (Cidade)
+              </button>
+              <button type="button" onclick="enterWorldMode('arena', true)"
+                class="px-5 py-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-amber-500/40 text-amber-200 text-xs sm:text-sm font-bold transition">
                 ⚔️ Ir para a Arena 3D
               </button>
-              <a href="#bestiario"
-                class="px-5 py-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold transition">
-                🐉 Explorar Bestiário
-              </a>
             </div>
           </div>
 
           <!-- Right Live Adventurer Profile Card -->
-          <aside class="lg:col-span-5 bg-slate-950/85 border border-amber-500/25 rounded-2xl p-5 space-y-4 shadow-xl">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-              <div class="flex items-center gap-2.5">
-                <div id="hero-card-crest" class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-xl">
-                  🛡️
-                </div>
-                <div>
-                  <span id="hero-card-account-tag" class="text-[10px] uppercase tracking-wider text-amber-300 font-bold block">Perfil do Aventureiro</span>
-                  <h3 id="hero-card-title" class="font-fantasy font-bold text-sm text-slate-100">Paladino de Eldoria</h3>
-                </div>
-              </div>
-              <span id="hero-card-level" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold">
-                Nível 1
-              </span>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5 text-xs">
-              <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
-                <span class="text-[10px] text-slate-400 block">Estágio Atual</span>
-                <strong id="hero-card-stage" class="text-slate-100 font-bold">Estágio 1</strong>
-              </div>
-              <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
-                <span class="text-[10px] text-slate-400 block">Poder de Ataque</span>
-                <strong id="hero-card-dps" class="text-amber-300 font-bold">15 ATK</strong>
-              </div>
-              <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
-                <span class="text-[10px] text-slate-400 block">Almas Ancestrais</span>
-                <strong id="hero-card-souls" class="text-purple-300 font-bold">0</strong>
-              </div>
-              <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
-                <span class="text-[10px] text-slate-400 block">Inimigos Derrotados</span>
-                <strong id="hero-card-kills" class="text-emerald-300 font-bold">0</strong>
-              </div>
-            </div>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- 4. EMBEDDED INTERACTIVE 3D IDLE RPG WINDOW                          -->
-    <!-- =================================================================== -->
-    <main id="jogar-agora" class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
-      <div id="game-window-frame" class="rpg-panel rounded-3xl border-amber-500/30 overflow-hidden shadow-2xl">
-
-        <!-- TOP RESOURCE & CONTROLS BAR -->
-        <div class="bg-slate-950/95 border-b border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <!-- Currencies -->
-          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs">
-              <span>🪙</span>
-              <span class="text-slate-400 hidden sm:inline">Ouro:</span>
-              <strong id="res-gold" class="text-amber-300 font-extrabold">0</strong>
-            </div>
-            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs">
-              <span>🌿</span>
-              <span class="text-slate-400 hidden sm:inline">Ervas:</span>
-              <strong id="res-herbs" class="text-emerald-300 font-extrabold">0</strong>
-            </div>
-            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/10 border border-sky-500/30 text-xs">
-              <span>💎</span>
-              <span class="text-slate-400 hidden sm:inline">Fragmentos:</span>
-              <strong id="res-shards" class="text-sky-300 font-extrabold">0</strong>
-            </div>
-            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-500/10 border border-purple-500/30 text-xs">
-              <span>👻</span>
-              <span class="text-slate-400 hidden sm:inline">Almas:</span>
-              <strong id="res-souls" class="text-purple-300 font-extrabold">0</strong>
-            </div>
-          </div>
-
-          <!-- Utility Buttons -->
-          <div class="flex items-center gap-1.5 text-xs">
-            <button id="btn-toggle-fx" type="button" onclick="toggleFX()"
-              class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 font-bold transition">
-              ✨ FX: ON
-            </button>
-            <button id="btn-toggle-sfx" type="button" onclick="toggleSFX()"
-              class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-300 font-bold transition">
-              🔊 SFX: ON
-            </button>
-            <button type="button" onclick="manualSaveGame()"
-              class="px-2.5 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-bold transition">
-              💾 Salvar
-            </button>
-            <button type="button" onclick="openResetModal()"
-              class="px-2.5 py-1.5 rounded-xl bg-red-950/60 hover:bg-red-900/70 border border-red-500/30 text-red-300 font-bold transition">
-              🔄 Reset
-            </button>
-            <button id="btn-fullscreen" type="button" onclick="toggleGameFullscreen()" title="Alternar Tela Cheia"
-              class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold transition">
-              ⛶
-            </button>
-          </div>
-        </div>
-
-        <!-- MAIN GAME SPLIT LAYOUT (3D ARENA LEFT + MANAGEMENT TABS RIGHT) -->
+        <!-- MAIN GAME SPLIT LAYOUT (3D WORLD VIEWPORT LEFT + MANAGEMENT TABS RIGHT) -->
         <div class="grid grid-cols-1 lg:grid-cols-12">
 
-          <!-- LEFT: REAL-TIME 3D COMBAT ARENA -->
-          <div id="arena-box" class="lg:col-span-5 relative border-b lg:border-b-0 lg:border-r border-slate-800 p-4 sm:p-5 flex flex-col justify-between min-h-[510px] overflow-hidden bg-slate-950">
+          <!-- LEFT: REAL-TIME 3D TOWN HUB & COMBAT ARENA -->
+          <div id="arena-box" class="lg:col-span-5 relative border-b lg:border-b-0 lg:border-r border-slate-800 p-4 sm:p-5 flex flex-col justify-between min-h-[530px] overflow-hidden bg-slate-950">
 
-            <!-- Stage & Wave Header -->
+            <!-- World Mode Switcher (Praça Central vs Arena de Combate) -->
             <div class="relative z-10 space-y-2">
-              <div class="flex items-center justify-between gap-2 bg-slate-950/90 border border-slate-800 rounded-2xl p-2.5">
-                <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="changeStage(-1)" aria-label="Estágio anterior"
-                    class="w-8 h-8 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold transition">
-                    ◀
-                  </button>
-                  <div class="px-2 text-center">
-                    <span id="ui-biome-name" class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold block">Floresta Sombria</span>
-                    <strong class="font-fantasy text-sm text-slate-100">Estágio <span id="ui-stage-num">1</span></strong>
-                  </div>
-                  <button type="button" onclick="changeStage(1)" aria-label="Próximo estágio"
-                    class="w-8 h-8 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold transition">
-                    ▶
-                  </button>
-                </div>
-
-                <div class="text-right">
-                  <span id="ui-wave-text" class="text-xs font-extrabold text-amber-300 block">Onda 1 / 5</span>
-                  <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer mt-0.5">
-                    <input id="chk-auto-advance" type="checkbox" checked onchange="toggleSetting('autoAdvance', this.checked)"
-                      class="rounded accent-amber-500 cursor-pointer" />
-                    <span>Avanço Auto</span>
-                  </label>
-                </div>
+              <div class="grid grid-cols-2 gap-1.5 bg-slate-950/95 p-1 rounded-2xl border border-amber-500/30">
+                <button id="btn-mode-town" type="button" onclick="enterWorldMode('town')"
+                  class="py-2 px-2 rounded-xl text-[11px] font-extrabold bg-amber-500 text-slate-950 transition flex items-center justify-center gap-1.5">
+                  <span>🏘️ Praça Central</span>
+                  <span class="text-[9px] px-1.5 py-0.2 rounded bg-slate-950/20 font-bold">Início</span>
+                </button>
+                <button id="btn-mode-arena" type="button" onclick="enterWorldMode('arena')"
+                  class="py-2 px-2 rounded-xl text-[11px] font-extrabold text-slate-300 hover:text-amber-300 transition flex items-center justify-center gap-1.5">
+                  <span>⚔️ Arena de Combate</span>
+                  <span id="arena-live-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" title="Combate automático ativo"></span>
+                </button>
               </div>
 
-              <!-- Boss Timer Bar (Only visible on Wave 5 Boss) -->
-              <div id="ui-boss-timer-wrap" class="hidden bg-red-950/90 border border-red-500/45 rounded-xl px-3 py-1.5 flex items-center justify-between text-xs">
-                <span class="font-bold text-red-200">🔥 CHEFE DE ESTÁGIO!</span>
-                <span class="font-extrabold text-amber-300">⏱️ <span id="ui-boss-timer">30.0</span>s</span>
+              <!-- TOWN HEADER (Visible when in Central Square) -->
+              <div id="town-header-bar" class="bg-slate-950/90 border border-amber-500/25 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider text-amber-300 font-bold block">Zona Segura • Refúgio dos Heróis</span>
+                  <strong class="font-fantasy text-sm text-slate-100">Praça da Aurora — Eldoria</strong>
+                </div>
+                <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold shrink-0">
+                  ❤️ +2x Regen
+                </span>
+              </div>
+
+              <!-- COMBAT HEADER (Visible when in Combat Arena) -->
+              <div id="combat-header-bar" class="hidden space-y-2">
+                <div class="flex items-center justify-between gap-2 bg-slate-950/90 border border-slate-800 rounded-2xl p-2.5">
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="changeStage(-1)" aria-label="Estágio anterior"
+                      class="w-8 h-8 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold transition">
+                      ◀
+                    </button>
+                    <div class="px-2 text-center">
+                      <span id="ui-biome-name" class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold block">Floresta Sombria</span>
+                      <strong class="font-fantasy text-sm text-slate-100">Estágio <span id="ui-stage-num">1</span></strong>
+                    </div>
+                    <button type="button" onclick="changeStage(1)" aria-label="Próximo estágio"
+                      class="w-8 h-8 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold transition">
+                      ▶
+                    </button>
+                  </div>
+
+                  <div class="text-right">
+                    <span id="ui-wave-text" class="text-xs font-extrabold text-amber-300 block">Onda 1 / 5</span>
+                    <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer mt-0.5">
+                      <input id="chk-auto-advance" type="checkbox" checked onchange="toggleSetting('autoAdvance', this.checked)"
+                        class="rounded accent-amber-500 cursor-pointer" />
+                      <span>Avanço Auto</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Boss Timer Bar (Only visible on Wave 5 Boss) -->
+                <div id="ui-boss-timer-wrap" class="hidden bg-red-950/90 border border-red-500/45 rounded-xl px-3 py-1.5 flex items-center justify-between text-xs">
+                  <span class="font-bold text-red-200">🔥 CHEFE DE ESTÁGIO!</span>
+                  <span class="font-extrabold text-amber-300">⏱️ <span id="ui-boss-timer">30.0</span>s</span>
+                </div>
               </div>
 
               <!-- Active Potion & Skill Buffs Pills -->
               <div id="active-buffs-bar" class="flex flex-wrap gap-1.5 min-h-[20px]"></div>
             </div>
 
-            <!-- CENTER 3D VIEWPORT STAGE (THREE.JS CHARACTERS & COMBAT) -->
-            <div id="arena-3d-wrapper" class="relative z-10 my-2.5 rounded-2xl bg-slate-950 border border-slate-800/90 overflow-hidden shadow-inner h-[275px] sm:h-[300px]">
+            <!-- CENTER 3D VIEWPORT STAGE (THREE.JS TOWN HUB & COMBAT ARENA) -->
+            <div id="arena-3d-wrapper" class="relative z-10 my-2.5 rounded-2xl bg-slate-950 border border-slate-800/90 overflow-hidden shadow-inner h-[285px] sm:h-[305px]">
               <!-- Three.js WebGL Canvas -->
               <canvas id="arena-3d-canvas"></canvas>
 
               <!-- Floating Damage / Heal Numbers Layer -->
               <div id="floating-text-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
 
-              <!-- Top Overlay HUD Bars (Hero & Enemy HP/ATB) -->
-              <div class="absolute top-2.5 inset-x-2.5 grid grid-cols-2 gap-2.5 pointer-events-none z-20">
+              <!-- TOWN OVERLAY HUD (Vendor Quick Interact Buttons in Central Square) -->
+              <div id="town-hud-overlay" class="absolute inset-x-2.5 top-2.5 z-20 space-y-2 pointer-events-none">
+                <div class="flex items-center justify-between bg-slate-950/85 backdrop-blur-sm border border-amber-500/30 rounded-xl px-3 py-1.5">
+                  <span class="text-[11px] font-bold text-amber-200">⛲ Fonte do Descanso & Comércio</span>
+                  <span id="town-selected-npc-label" class="text-[10px] text-slate-300 font-semibold">Clique em um vendedor abaixo</span>
+                </div>
+
+                <div class="grid grid-cols-5 gap-1.5 pointer-events-auto">
+                  <button type="button" onclick="visitTownVendor('forge')"
+                    class="p-1.5 rounded-xl bg-slate-950/90 hover:bg-sky-950/90 border border-sky-500/40 text-center transition active:scale-95">
+                    <span class="text-sm block">🔨</span>
+                    <span class="text-[9px] font-extrabold text-sky-200 block truncate">Ferreiro</span>
+                  </button>
+                  <button type="button" onclick="visitTownVendor('alchemy')"
+                    class="p-1.5 rounded-xl bg-slate-950/90 hover:bg-emerald-950/90 border border-emerald-500/40 text-center transition active:scale-95">
+                    <span class="text-sm block">⚗️</span>
+                    <span class="text-[9px] font-extrabold text-emerald-200 block truncate">Alquimista</span>
+                  </button>
+                  <button type="button" onclick="visitTownVendor('training')"
+                    class="p-1.5 rounded-xl bg-slate-950/90 hover:bg-amber-950/90 border border-amber-500/40 text-center transition active:scale-95">
+                    <span class="text-sm block">💪</span>
+                    <span class="text-[9px] font-extrabold text-amber-200 block truncate">Instrutor</span>
+                  </button>
+                  <button type="button" onclick="visitTownVendor('merchant')"
+                    class="p-1.5 rounded-xl bg-slate-950/90 hover:bg-yellow-950/90 border border-yellow-500/40 text-center transition active:scale-95">
+                    <span class="text-sm block">⛺</span>
+                    <span class="text-[9px] font-extrabold text-yellow-200 block truncate">Mercador</span>
+                  </button>
+                  <button type="button" onclick="visitTownVendor('ascension')"
+                    class="p-1.5 rounded-xl bg-slate-950/90 hover:bg-purple-950/90 border border-purple-500/40 text-center transition active:scale-95">
+                    <span class="text-sm block">🔮</span>
+                    <span class="text-[9px] font-extrabold text-purple-200 block truncate">Oráculo</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- COMBAT OVERLAY HUD BARS (Visible only in Arena Mode) -->
+              <div id="combat-hud-overlay" class="hidden absolute top-2.5 inset-x-2.5 grid grid-cols-2 gap-2.5 pointer-events-none z-20">
                 <!-- Hero Status Overlay -->
                 <div class="bg-slate-950/80 backdrop-blur-sm border border-sky-500/30 rounded-xl p-2">
                   <div class="flex items-center justify-between text-[10px] mb-1 gap-1">
@@ -625,7 +592,7 @@
               <!-- Bottom 3D Camera Controls & Class Switcher Pill -->
               <div class="absolute bottom-2 inset-x-2.5 flex items-center justify-between gap-2 z-20">
                 <div class="flex items-center gap-1 bg-slate-950/85 backdrop-blur-sm border border-slate-800 rounded-xl px-2 py-1 text-[10px] text-slate-300">
-                  <span>🎥 Arraste para girar 3D</span>
+                  <span>🎥 Arraste 3D</span>
                   <button type="button" onclick="resetArenaCamera()" title="Centralizar câmera 3D"
                     class="ml-1 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 font-bold transition">
                     Resetar
@@ -643,8 +610,48 @@
               </div>
             </div>
 
-            <!-- ACTIVE SKILLS & AUTO-CAST -->
-            <div class="relative z-10 space-y-2">
+            <!-- BOTTOM PANEL: TOWN DIALOGUE & MERCHANT STALL OR ACTIVE SKILLS -->
+            <div id="town-bottom-box" class="relative z-10 bg-slate-900/95 border border-amber-500/30 rounded-2xl p-3 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div id="town-npc-avatar" class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-lg shrink-0">
+                    ⛲
+                  </div>
+                  <div>
+                    <strong id="town-npc-name" class="text-xs text-amber-200 block">Praça Central de Eldoria</strong>
+                    <p id="town-npc-dialogue" class="text-[11px] text-slate-300 leading-snug">
+                      "Descanse junto à Fonte da Aurora ou visite os mercadores da praça para fortalecer seu herói!"
+                    </p>
+                  </div>
+                </div>
+                <button type="button" onclick="enterWorldMode('arena')"
+                  class="px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-extrabold shrink-0 transition">
+                  ⚔️ Batalhar
+                </button>
+              </div>
+
+              <!-- Traveling Merchant Quick Deals -->
+              <div class="grid grid-cols-3 gap-1.5 pt-1 border-t border-slate-800">
+                <button type="button" onclick="buyMerchantBundle('herbs')"
+                  class="p-2 rounded-xl bg-slate-950/90 hover:bg-slate-800 border border-emerald-500/30 text-left transition">
+                  <span class="text-[10px] font-extrabold text-emerald-300 block">🌿 +15 Ervas</span>
+                  <span class="text-[9px] text-slate-400 block">🪙 <span id="merch-cost-herbs">60</span> Ouro</span>
+                </button>
+                <button type="button" onclick="buyMerchantBundle('shards')"
+                  class="p-2 rounded-xl bg-slate-950/90 hover:bg-slate-800 border border-sky-500/30 text-left transition">
+                  <span class="text-[10px] font-extrabold text-sky-300 block">💎 +8 Fragm.</span>
+                  <span class="text-[9px] text-slate-400 block">🪙 <span id="merch-cost-shards">95</span> Ouro</span>
+                </button>
+                <button type="button" onclick="buyMerchantBundle('chest')"
+                  class="p-2 rounded-xl bg-slate-950/90 hover:bg-slate-800 border border-purple-500/30 text-left transition">
+                  <span class="text-[10px] font-extrabold text-purple-300 block">🎁 Baú Raro+</span>
+                  <span class="text-[9px] text-slate-400 block">🪙 <span id="merch-cost-chest">150</span> Ouro</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- ACTIVE SKILLS & AUTO-CAST (Visible in Arena Mode) -->
+            <div id="combat-skills-box" class="hidden relative z-10 space-y-2">
               <div class="flex items-center justify-between text-[11px]">
                 <span class="font-bold text-slate-400 uppercase tracking-wider">⚡ Habilidades Táticas</span>
                 <label class="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer">
@@ -1024,16 +1031,435 @@
 
     /**
      * =========================================================================
-     * 2. SYNTHESIZED WEB AUDIO SOUND EFFECTS
+     * 4. 3D THREE.JS CENTRAL TOWN HUB & COMBAT ARENA
      * =========================================================================
      */
-    const SoundFX = (() => {
-      let enabled = true;
-      let ctx = null;
+    const Arena3D = (() => {
+      let scene, camera, renderer, canvasEl, wrapperEl;
+      let initialized = false;
+      let worldMode = 'town'; // 'town' (Praça Central) | 'arena' (Combate)
+      let combatGroup = null;
+      let townGroup = null;
+      let heroRig = null;
+      let enemyRig = null;
+      let arenaRingMat = null;
+      let biomePointLight = null;
+      let slashMesh = null;
+      let dustPoints = null;
+      let fountainWaterMesh = null;
+      let townVendorMarkers = {};
+      let heroTargetPos = { x: 0, z: 0.95 };
 
-      function getCtx() {
-        if (!ctx && (window.AudioContext || window.webkitAudioContext)) {
-          ctx = new (window.AudioContext || window.webkitAudioContext)();
+      // Camera spherical orbit controls
+      let camAzimuth = 0.0;
+      let camElevation = 0.44;
+      let camRadius = 8.1;
+      let isDragging = false;
+      let prevPointerX = 0;
+      let prevPointerY = 0;
+
+      // Combat animation state timers
+      let heroAttackAnim = 0;
+      let heroHitAnim = 0;
+      let heroDodgeAnim = 0;
+      let enemyAttackAnim = 0;
+      let enemyHitAnim = 0;
+      let slashAnim = 0;
+      let buffActiveFlag = false;
+      let clockTime = 0;
+
+      function matStd(color, metalness = 0.3, roughness = 0.55, emissive = 0x000000, emissiveIntensity = 0) {
+        return new THREE.MeshStandardMaterial({
+          color,
+          metalness,
+          roughness,
+          emissive,
+          emissiveIntensity
+        });
+      }
+
+      function buildTownSquare() {
+        townGroup = new THREE.Group();
+
+        // Warm Cobblestone Plaza Floor
+        const plazaBase = new THREE.Mesh(
+          new THREE.CylinderGeometry(4.4, 4.7, 0.35, 40),
+          matStd(0x1e293b, 0.2, 0.85)
+        );
+        plazaBase.position.y = -0.18;
+        plazaBase.receiveShadow = true;
+        townGroup.add(plazaBase);
+
+        const innerCobble = new THREE.Mesh(
+          new THREE.CylinderGeometry(3.6, 3.6, 0.37, 40),
+          matStd(0x334155, 0.15, 0.8)
+        );
+        innerCobble.position.y = -0.175;
+        innerCobble.receiveShadow = true;
+        townGroup.add(innerCobble);
+
+        const goldTrim = new THREE.Mesh(
+          new THREE.TorusGeometry(3.65, 0.055, 10, 48),
+          matStd(0xf59e0b, 0.7, 0.25, 0xd97706, 0.5)
+        );
+        goldTrim.rotation.x = Math.PI / 2;
+        goldTrim.position.y = 0.02;
+        townGroup.add(goldTrim);
+
+        // Central Fountain of Dawn (Fonte do Descanso)
+        const fountainBasin = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.95, 1.1, 0.42, 24),
+          matStd(0x475569, 0.3, 0.65)
+        );
+        fountainBasin.position.set(0, 0.21, -0.35);
+        fountainBasin.castShadow = true;
+        townGroup.add(fountainBasin);
+
+        fountainWaterMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.84, 0.84, 0.06, 24),
+          matStd(0x38bdf8, 0.2, 0.15, 0x0284c7, 0.9)
+        );
+        fountainWaterMesh.position.set(0, 0.41, -0.35);
+        townGroup.add(fountainWaterMesh);
+
+        const fountainPillar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.16, 0.24, 0.85, 14),
+          matStd(0x64748b, 0.35, 0.55)
+        );
+        fountainPillar.position.set(0, 0.65, -0.35);
+        const fountainCrystal = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.22, 0),
+          matStd(0x7dd3fc, 0.2, 0.1, 0x38bdf8, 1.4)
+        );
+        fountainCrystal.position.set(0, 1.25, -0.35);
+        townGroup.add(fountainPillar, fountainCrystal);
+
+        // 5 Vendor Stalls around the Town Square
+        const stalls = [
+          { id: 'forge', x: -2.45, z: -1.15, rot: 0.75, canopy: 0x0284c7, npcColor: 0x38bdf8, standX: -1.75, standZ: -0.75 },
+          { id: 'alchemy', x: 2.45, z: -1.15, rot: -0.75, canopy: 0x059669, npcColor: 0x34d399, standX: 1.75, standZ: -0.75 },
+          { id: 'training', x: -2.25, z: 1.45, rot: 2.25, canopy: 0xd97706, npcColor: 0xfbbf24, standX: -1.55, standZ: 1.05 },
+          { id: 'merchant', x: 2.25, z: 1.45, rot: -2.25, canopy: 0xeab308, npcColor: 0xfef08a, standX: 1.55, standZ: 1.05 },
+          { id: 'ascension', x: 0, z: -2.75, rot: 0, canopy: 0x7c3aed, npcColor: 0xc084fc, standX: 0, standZ: -1.9 }
+        ];
+
+        stalls.forEach((st) => {
+          const stallGrp = new THREE.Group();
+          stallGrp.position.set(st.x, 0, st.z);
+          stallGrp.rotation.y = st.rot;
+
+          // Wooden Counter
+          const counter = new THREE.Mesh(
+            new THREE.BoxGeometry(1.15, 0.55, 0.52),
+            matStd(0x78350f, 0.15, 0.85)
+          );
+          counter.position.y = 0.28;
+          counter.castShadow = true;
+          stallGrp.add(counter);
+
+          // Canopy Poles & Roof
+          const poleGeo = new THREE.CylinderGeometry(0.035, 0.035, 1.35, 8);
+          const p1 = new THREE.Mesh(poleGeo, matStd(0x451a03, 0.2, 0.8));
+          p1.position.set(-0.5, 0.68, -0.2);
+          const p2 = new THREE.Mesh(poleGeo, matStd(0x451a03, 0.2, 0.8));
+          p2.position.set(0.5, 0.68, -0.2);
+
+          const roof = new THREE.Mesh(
+            new THREE.BoxGeometry(1.3, 0.12, 0.78),
+            matStd(st.canopy, 0.25, 0.55, st.canopy, 0.25)
+          );
+          roof.position.set(0, 1.35, 0.02);
+          roof.rotation.x = 0.16;
+          stallGrp.add(p1, p2, roof);
+
+          // Vendor NPC behind the counter
+          const npcBody = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.18, 0.24, 0.68, 12),
+            matStd(st.canopy, 0.2, 0.6)
+          );
+          npcBody.position.set(0, 0.58, -0.35);
+          const npcHead = new THREE.Mesh(
+            new THREE.SphereGeometry(0.17, 12, 12),
+            matStd(0xfde68a, 0.1, 0.6)
+          );
+          npcHead.position.set(0, 1.05, -0.35);
+          stallGrp.add(npcBody, npcHead);
+
+          // Floating Glowing Beacon Diamond above the Stall
+          const beacon = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.14, 0),
+            matStd(st.npcColor, 0.2, 0.1, st.npcColor, 1.3)
+          );
+          beacon.position.set(0, 1.72, 0);
+          stallGrp.add(beacon);
+
+          townGroup.add(stallGrp);
+          townVendorMarkers[st.id] = {
+            beacon,
+            standX: st.standX,
+            standZ: st.standZ
+          };
+        });
+
+        // Warm Street Lanterns
+        [[-1.35, -2.1], [1.35, -2.1], [-1.35, 2.25], [1.35, 2.25]].forEach(([lx, lz]) => {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 1.5, 8), matStd(0x1e293b, 0.6, 0.4));
+          post.position.set(lx, 0.75, lz);
+          const lantern = new THREE.Mesh(
+            new THREE.SphereGeometry(0.11, 10, 10),
+            matStd(0xfef08a, 0.1, 0.1, 0xf59e0b, 1.6)
+          );
+          lantern.position.set(lx, 1.55, lz);
+          townGroup.add(post, lantern);
+        });
+
+        scene.add(townGroup);
+      }
+
+      function init() {
+        if (initialized || typeof THREE === 'undefined') return;
+        canvasEl = document.getElementById('arena-3d-canvas');
+        wrapperEl = document.getElementById('arena-3d-wrapper');
+        if (!canvasEl || !wrapperEl) return;
+
+        initialized = true;
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x090d18);
+        scene.fog = new THREE.FogExp2(0x090d18, 0.048);
+
+        const w = Math.max(260, wrapperEl.clientWidth);
+        const h = Math.max(240, wrapperEl.clientHeight);
+        camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 60);
+        updateCameraPosition();
+
+        renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(w, h, false);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        // Lighting
+        const hemiLight = new THREE.HemisphereLight(0xfef3c7, 0x0f172a, 1.05);
+        scene.add(hemiLight);
+
+        const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
+        dirLight.position.set(4, 9, 6);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+        scene.add(dirLight);
+
+        const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+        rimLight.position.set(-5, 5, -6);
+        scene.add(rimLight);
+
+        biomePointLight = new THREE.PointLight(0xf59e0b, 1.4, 15);
+        biomePointLight.position.set(0, 2.5, 0);
+        scene.add(biomePointLight);
+
+        // Build Town Square Group
+        buildTownSquare();
+
+        // Build Combat Arena Group
+        combatGroup = new THREE.Group();
+        combatGroup.visible = false;
+        scene.add(combatGroup);
+
+        const floorGeo = new THREE.CylinderGeometry(3.8, 4.1, 0.35, 36);
+        const floorMat = matStd(0x111827, 0.35, 0.75);
+        const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+        floorMesh.position.y = -0.18;
+        floorMesh.receiveShadow = true;
+        combatGroup.add(floorMesh);
+
+        const innerDiskGeo = new THREE.CylinderGeometry(3.15, 3.15, 0.37, 36);
+        const innerDiskMat = matStd(0x1e293b, 0.25, 0.65);
+        const innerDisk = new THREE.Mesh(innerDiskGeo, innerDiskMat);
+        innerDisk.position.y = -0.175;
+        innerDisk.receiveShadow = true;
+        combatGroup.add(innerDisk);
+
+        const ringGeo = new THREE.TorusGeometry(3.35, 0.055, 12, 48);
+        arenaRingMat = matStd(0x10b981, 0.6, 0.2, 0x10b981, 0.85);
+        const ringMesh = new THREE.Mesh(ringGeo, arenaRingMat);
+        ringMesh.rotation.x = Math.PI / 2;
+        ringMesh.position.y = 0.02;
+        combatGroup.add(ringMesh);
+
+        // Background Stone Pillars with Glowing Crystals
+        [[-3.3, -2.2], [3.3, -2.2], [-2.1, -3.2], [2.1, -3.2]].forEach(([px, pz]) => {
+          const pGroup = new THREE.Group();
+          pGroup.position.set(px, 0, pz);
+          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 1.7, 8), matStd(0x1e293b, 0.2, 0.85));
+          col.position.y = 0.85;
+          col.castShadow = true;
+          pGroup.add(col);
+
+          const crys = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), arenaRingMat);
+          crys.position.y = 1.95;
+          pGroup.add(crys);
+          combatGroup.add(pGroup);
+        });
+
+        // 3D Crescent Slash Effect Mesh
+        const slashGeo = new THREE.TorusGeometry(0.95, 0.07, 8, 24, Math.PI * 0.85);
+        const slashMat = matStd(0xfbbf24, 0.1, 0.1, 0xfbbf24, 1.4);
+        slashMat.transparent = true;
+        slashMat.opacity = 0;
+        slashMesh = new THREE.Mesh(slashGeo, slashMat);
+        slashMesh.position.set(0.9, 1.15, 0.2);
+        combatGroup.add(slashMesh);
+
+        // Ambient 3D Floating Motes
+        const moteCount = 45;
+        const moteGeo = new THREE.BufferGeometry();
+        const motePos = new Float32Array(moteCount * 3);
+        for (let i = 0; i < moteCount; i++) {
+          motePos[i * 3] = (Math.random() - 0.5) * 7.8;
+          motePos[i * 3 + 1] = 0.2 + Math.random() * 3.2;
+          motePos[i * 3 + 2] = (Math.random() - 0.5) * 7.8;
+        }
+        moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+        const moteMat = new THREE.PointsMaterial({ color: 0xfde68a, size: 0.06, transparent: true, opacity: 0.75 });
+        dustPoints = new THREE.Points(moteGeo, moteMat);
+        scene.add(dustPoints);
+
+        // Pointer & Touch Orbit Events
+        canvasEl.addEventListener('mousedown', (e) => {
+          isDragging = true;
+          prevPointerX = e.clientX;
+          prevPointerY = e.clientY;
+        });
+        window.addEventListener('mouseup', () => { isDragging = false; });
+        window.addEventListener('mousemove', (e) => {
+          if (!isDragging) return;
+          const dx = e.clientX - prevPointerX;
+          const dy = e.clientY - prevPointerY;
+          prevPointerX = e.clientX;
+          prevPointerY = e.clientY;
+          camAzimuth -= dx * 0.008;
+          camElevation = Math.max(0.14, Math.min(0.95, camElevation + dy * 0.006));
+          updateCameraPosition();
+        });
+
+        canvasEl.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            isDragging = true;
+            prevPointerX = e.touches[0].clientX;
+            prevPointerY = e.touches[0].clientY;
+          }
+        }, { passive: true });
+        window.addEventListener('touchend', () => { isDragging = false; });
+        canvasEl.addEventListener('touchmove', (e) => {
+          if (!isDragging || e.touches.length !== 1) return;
+          const dx = e.touches[0].clientX - prevPointerX;
+          const dy = e.touches[0].clientY - prevPointerY;
+          prevPointerX = e.touches[0].clientX;
+          prevPointerY = e.touches[0].clientY;
+          camAzimuth -= dx * 0.009;
+          camElevation = Math.max(0.14, Math.min(0.95, camElevation + dy * 0.007));
+          updateCameraPosition();
+        }, { passive: true });
+
+        window.addEventListener('resize', onResize);
+        requestAnimationFrame(animate);
+      }
+
+      function setMode(mode) {
+        worldMode = mode;
+        if (townGroup) townGroup.visible = mode === 'town';
+        if (combatGroup) combatGroup.visible = mode === 'arena';
+
+        if (mode === 'town') {
+          heroTargetPos = { x: 0, z: 0.95 };
+          if (scene) {
+            scene.background.setHex(0x0a0e1a);
+            scene.fog.color.setHex(0x0a0e1a);
+          }
+          if (biomePointLight) biomePointLight.color.setHex(0xf59e0b);
+          camRadius = 8.1;
+          camElevation = 0.44;
+          updateCameraPosition();
+        } else {
+          if (heroRig && heroRig.root) {
+            heroRig.root.position.set(-1.55, 0, 0.15);
+            heroRig.root.rotation.y = Math.PI / 2;
+          }
+          camRadius = 7.4;
+          camElevation = 0.38;
+          updateCameraPosition();
+          updateBiomeVisuals();
+        }
+      }
+
+      function focusTownVendor(vendorId) {
+        const marker = townVendorMarkers[vendorId];
+        if (!marker) return;
+        heroTargetPos = { x: marker.standX, z: marker.standZ };
+      }
+
+      function onResize() {
+        if (!initialized || !renderer || !camera || !wrapperEl) return;
+        const w = Math.max(260, wrapperEl.clientWidth);
+        const h = Math.max(240, wrapperEl.clientHeight);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+
+      function updateCameraPosition() {
+        if (!camera) return;
+        camera.position.x = Math.sin(camAzimuth) * Math.cos(camElevation) * camRadius;
+        camera.position.y = 1.05 + Math.sin(camElevation) * camRadius;
+        camera.position.z = Math.cos(camAzimuth) * Math.cos(camElevation) * camRadius;
+        camera.lookAt(0, 0.95, 0);
+      }
+
+      function resetCamera() {
+        camAzimuth = 0.0;
+        camElevation = worldMode === 'town' ? 0.44 : 0.38;
+        camRadius = worldMode === 'town' ? 8.1 : 7.4;
+        updateCameraPosition();
+      }
+
+      function setBiomeTheme(biomeId) {
+        if (!initialized || worldMode !== 'arena') return;
+        const themes = {
+          forest: { hex: 0x10b981, bg: 0x05100c },
+          ruins: { hex: 0xf59e0b, bg: 0x100c05 },
+          abyss: { hex: 0xf43f5e, bg: 0x130609 },
+          astral: { hex: 0xa855f7, bg: 0x0b0614 }
+        };
+        const t = themes[biomeId] || themes.forest;
+        if (arenaRingMat) {
+          arenaRingMat.color.setHex(t.hex);
+          arenaRingMat.emissive.setHex(t.hex);
+        }
+        if (biomePointLight) biomePointLight.color.setHex(t.hex);
+        if (scene) {
+          scene.background.setHex(t.bg);
+          scene.fog.color.setHex(t.bg);
+        }
+      }
+
+      /**
+       * Builds a detailed, articulated 3D character tailored to the selected class
+       */
+      function setHeroClass(heroClass) {
+        if (!initialized) init();
+        if (!scene) return;
+
+        if (heroRig && heroRig.root) {
+          scene.remove(heroRig.root);
+        }
+
+        const root = new THREE.Group();
+        if (worldMode === 'town') {
+          root.position.set(heroTargetPos.x, 0, heroTargetPos.z);
+          root.rotation.y = 0;
+        } else {
+          root.position.set(-1.55, 0, 0.15);
+          root.rotation.y = Math.PI / 2;
         }
         if (ctx && ctx.state === 'suspended') ctx.resume();
         return ctx;
@@ -1728,7 +2154,7 @@
         if (!scene) return;
 
         if (enemyRig && enemyRig.root) {
-          scene.remove(enemyRig.root);
+          combatGroup.remove(enemyRig.root);
         }
 
         const root = new THREE.Group();
@@ -1805,41 +2231,7 @@
           neck.position.set(0, 1.45, 0.48);
           neck.rotation.x = 0.35;
           const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.3, 0.54), scales);
-          head.position.set(0, 1.72, 0.72);
-          const jawGlow = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.42), fireGlow);
-          jawGlow.position.set(0, 1.62, 0.76);
-
-          wingL = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.05, 0.62), scales);
-          wingL.position.set(-0.75, 1.32, 0.05);
-          wingL.rotation.z = 0.35;
-
-          wingR = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.05, 0.62), scales);
-          wingR.position.set(0.75, 1.32, 0.05);
-          wingR.rotation.z = -0.35;
-
-          bodyGroup.add(torso, neck, head, jawGlow, wingL, wingR);
-        } else {
-          // Skeleton / Treant / Lich default articulated dark entity
-          const bodyCol = templateId === 'treant' ? 0x064e3b : (templateId === 'lich' ? 0x3b0764 : 0x334155);
-          const eyeCol = templateId === 'treant' ? 0x34d399 : (templateId === 'lich' ? 0xe879f9 : 0xf43f5e);
-          const armor = matStd(bodyCol, 0.35, 0.65);
-          const glow = matStd(eyeCol, 0.1, 0.1, eyeCol, 1.4);
-
-          const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 0.95, 12), armor);
-          torso.position.y = 0.95;
-          torso.castShadow = true;
-          const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), armor);
-          head.position.y = 1.62;
-          const eye1 = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), glow);
-          eye1.position.set(-0.09, 1.64, 0.25);
-          const eye2 = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), glow);
-          eye2.position.set(0.09, 1.64, 0.25);
-          const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), glow);
-          core.position.set(0, 1.05, 0.36);
-          bodyGroup.add(torso, head, eye1, eye2, core);
-        }
-
-        scene.add(root);
+        combatGroup.add(root);
         enemyRig = {
           root,
           bodyGroup,
@@ -1850,6 +2242,7 @@
       }
 
       function triggerHeroAttack(isCrit) {
+        if (worldMode !== 'arena') return;
         heroAttackAnim = 1.0;
         enemyHitAnim = 1.0;
         slashAnim = 1.0;
@@ -1860,6 +2253,7 @@
       }
 
       function triggerEnemyAttack(wasDodged) {
+        if (worldMode !== 'arena') return;
         enemyAttackAnim = 1.0;
         if (wasDodged) {
           heroDodgeAnim = 1.0;
@@ -1878,15 +2272,22 @@
 
         clockTime += 0.04;
 
+        // Animate Town Square Stalls & Fountain
+        if (worldMode === 'town') {
+          if (fountainWaterMesh) fountainWaterMesh.rotation.y += 0.015;
+          Object.values(townVendorMarkers).forEach((m, i) => {
+            if (m.beacon) {
+              m.beacon.rotation.y += 0.04;
+              m.beacon.position.y = 1.72 + Math.sin(clockTime * 2 + i) * 0.07;
+            }
+          });
+        }
+
         // Animate Hero 3D Rig
         if (heroRig) {
           const breathe = Math.sin(clockTime * 1.4) * 0.035;
           heroRig.torsoGroup.position.y = 1.12 + breathe;
           heroRig.headGroup.position.y = 1.66 + breathe * 1.1;
-
-          // Subtle combat footwork
-          heroRig.leftLeg.rotation.x = Math.sin(clockTime * 1.4) * 0.08;
-          heroRig.rightLeg.rotation.x = -Math.sin(clockTime * 1.4) * 0.08;
 
           // Orbiting crystal orb for Arcanista
           if (heroRig.extraSpinOrb) {
@@ -1896,49 +2297,72 @@
 
           // Buff aura under feet
           if (heroRig.auraMat && heroRig.auraMesh) {
-            heroRig.auraMat.opacity = buffActiveFlag ? (0.45 + Math.sin(clockTime * 3) * 0.2) : 0.0;
+            heroRig.auraMat.opacity = (buffActiveFlag || worldMode === 'town') ? (0.4 + Math.sin(clockTime * 3) * 0.18) : 0.0;
             heroRig.auraMesh.rotation.z += 0.025;
           }
 
-          // Hero Attack Lunge & Weapon Swing
-          if (heroAttackAnim > 0) {
-            const p = Math.sin(heroAttackAnim * Math.PI);
-            heroRig.root.position.x = heroRig.baseX + p * 1.35;
-            heroRig.rightArm.rotation.x = -0.9 + p * 2.1;
-            heroRig.leftArm.rotation.x = -0.5 + p * 1.4;
-            heroRig.torsoGroup.rotation.y = p * 0.35;
-            heroAttackAnim = Math.max(0, heroAttackAnim - 0.085);
-          } else {
-            heroRig.root.position.x = heroRig.baseX;
-            heroRig.rightArm.rotation.x = -0.25 + Math.sin(clockTime * 1.4) * 0.08;
-            heroRig.leftArm.rotation.x = -0.2 - Math.sin(clockTime * 1.4) * 0.08;
-            heroRig.torsoGroup.rotation.y = 0;
-          }
+          if (worldMode === 'town') {
+            // Smoothly walk hero across the Central Plaza toward the visited vendor
+            const dx = heroTargetPos.x - heroRig.root.position.x;
+            const dz = heroTargetPos.z - heroRig.root.position.z;
+            const dist = Math.hypot(dx, dz);
 
-          // Hero Dodge Sidestep
-          if (heroDodgeAnim > 0) {
-            const d = Math.sin(heroDodgeAnim * Math.PI);
-            heroRig.root.position.z = 0.15 + d * 0.75;
-            heroRig.bodyGroup.rotation.z = d * 0.25;
-            heroDodgeAnim = Math.max(0, heroDodgeAnim - 0.08);
+            if (dist > 0.06) {
+              heroRig.root.position.x += dx * 0.08;
+              heroRig.root.position.z += dz * 0.08;
+              heroRig.root.rotation.y = Math.atan2(dx, dz);
+              heroRig.leftLeg.rotation.x = Math.sin(clockTime * 5) * 0.45;
+              heroRig.rightLeg.rotation.x = -Math.sin(clockTime * 5) * 0.45;
+              heroRig.rightArm.rotation.x = -Math.sin(clockTime * 5) * 0.35;
+              heroRig.leftArm.rotation.x = Math.sin(clockTime * 5) * 0.35;
+            } else {
+              heroRig.leftLeg.rotation.x = 0;
+              heroRig.rightLeg.rotation.x = 0;
+              heroRig.rightArm.rotation.x = -0.2 + Math.sin(clockTime * 1.2) * 0.06;
+              heroRig.leftArm.rotation.x = -0.2 - Math.sin(clockTime * 1.2) * 0.06;
+            }
           } else {
-            heroRig.root.position.z = 0.15;
-            heroRig.bodyGroup.rotation.z = 0;
-          }
+            // Combat Arena Animations
+            heroRig.leftLeg.rotation.x = Math.sin(clockTime * 1.4) * 0.08;
+            heroRig.rightLeg.rotation.x = -Math.sin(clockTime * 1.4) * 0.08;
 
-          // Hero Hit Recoil
-          if (heroHitAnim > 0) {
-            const h = Math.sin(heroHitAnim * Math.PI);
-            heroRig.bodyGroup.position.x = -h * 0.22;
-            heroHitAnim = Math.max(0, heroHitAnim - 0.09);
-          } else {
-            heroRig.bodyGroup.position.x = 0;
+            if (heroAttackAnim > 0) {
+              const p = Math.sin(heroAttackAnim * Math.PI);
+              heroRig.root.position.x = heroRig.baseX + p * 1.35;
+              heroRig.rightArm.rotation.x = -0.9 + p * 2.1;
+              heroRig.leftArm.rotation.x = -0.5 + p * 1.4;
+              heroRig.torsoGroup.rotation.y = p * 0.35;
+              heroAttackAnim = Math.max(0, heroAttackAnim - 0.085);
+            } else {
+              heroRig.root.position.x = heroRig.baseX;
+              heroRig.rightArm.rotation.x = -0.25 + Math.sin(clockTime * 1.4) * 0.08;
+              heroRig.leftArm.rotation.x = -0.2 - Math.sin(clockTime * 1.4) * 0.08;
+              heroRig.torsoGroup.rotation.y = 0;
+            }
+
+            if (heroDodgeAnim > 0) {
+              const d = Math.sin(heroDodgeAnim * Math.PI);
+              heroRig.root.position.z = 0.15 + d * 0.75;
+              heroRig.bodyGroup.rotation.z = d * 0.25;
+              heroDodgeAnim = Math.max(0, heroDodgeAnim - 0.08);
+            } else {
+              heroRig.root.position.z = 0.15;
+              heroRig.bodyGroup.rotation.z = 0;
+            }
+
+            if (heroHitAnim > 0) {
+              const h = Math.sin(heroHitAnim * Math.PI);
+              heroRig.bodyGroup.position.x = -h * 0.22;
+              heroHitAnim = Math.max(0, heroHitAnim - 0.09);
+            } else {
+              heroRig.bodyGroup.position.x = 0;
+            }
           }
         }
 
         // Animate Slash Wave
         if (slashMesh) {
-          if (slashAnim > 0) {
+          if (slashAnim > 0 && worldMode === 'arena') {
             slashMesh.material.opacity = slashAnim * 0.9;
             slashMesh.scale.setScalar(0.8 + (1 - slashAnim) * 0.7);
             slashMesh.rotation.z = (1 - slashAnim) * 1.6;
@@ -1949,7 +2373,7 @@
         }
 
         // Animate Enemy 3D Rig
-        if (enemyRig) {
+        if (enemyRig && worldMode === 'arena') {
           enemyRig.bodyGroup.position.y = Math.sin(clockTime * 1.6 + 1) * 0.05;
           if (enemyRig.wingL && enemyRig.wingR) {
             const flap = Math.sin(clockTime * 3.2) * 0.35;
@@ -1983,6 +2407,8 @@
 
       return {
         init,
+        setMode,
+        focusTownVendor,
         onResize,
         resetCamera,
         setBiomeTheme,
@@ -2104,62 +2530,116 @@
 
     let state = null;
     let activeTab = 'training';
+    let currentWorldMode = 'town'; // Starts in Central Town Square
     let buyMultiplier = 1;
     let lastBiomeId = '';
     let lastTickTime = Date.now();
     let saveAccumulator = 0;
 
-    function createDefaultState(heroClass = 'Paladino') {
+    const TOWN_VENDORS = {
+      forge: {
+        name: 'Ferreiro Gorin',
+        avatar: '🔨',
+        tab: 'forge',
+        dialogue: '"Traga seus Fragmentos! Minhas bigornas reforçam suas armas e armaduras para sempre."'
+      },
+      alchemy: {
+        name: 'Alquimista Lyra',
+        avatar: '⚗️',
+        tab: 'alchemy',
+        dialogue: '"Meus três caldeirões borbulham sem parar. Escolha quais elixires deseja beber!"'
+      },
+      training: {
+        name: 'Mestre de Armas Vael',
+        avatar: '💪',
+        tab: 'training',
+        dialogue: '"Ouro bem investido em treino transforma qualquer recruta em uma lenda imbatível."'
+      },
+      merchant: {
+        name: 'Mercador Ambulante Barnabé',
+        avatar: '⛺',
+        tab: 'equipment',
+        dialogue: '"Tenho suprimentos raros, ervas frescas e baús misteriosos direto das fronteiras!"'
+      },
+      ascension: {
+        name: 'Oráculo Astral Seraphina',
+        avatar: '🔮',
+        tab: 'ascension',
+        dialogue: '"Quando alcançar o Estágio 10, canalizarei suas vitórias em Almas Ancestrais eternas."'
+      }
+    };
+
+    function enterWorldMode(mode, shouldScroll = false) {
+      currentWorldMode = mode;
+      SoundFX.play('click');
+
+      const isTown = mode === 'town';
+      document.getElementById('btn-mode-town').className = isTown
+        ? 'py-2 px-2 rounded-xl text-[11px] font-extrabold bg-amber-500 text-slate-950 transition flex items-center justify-center gap-1.5'
+        : 'py-2 px-2 rounded-xl text-[11px] font-extrabold text-slate-300 hover:text-amber-300 transition flex items-center justify-center gap-1.5';
+
+      document.getElementById('btn-mode-arena').className = !isTown
+        ? 'py-2 px-2 rounded-xl text-[11px] font-extrabold bg-amber-500 text-slate-950 transition flex items-center justify-center gap-1.5'
+        : 'py-2 px-2 rounded-xl text-[11px] font-extrabold text-slate-300 hover:text-amber-300 transition flex items-center justify-center gap-1.5';
+
+      document.getElementById('town-header-bar').classList.toggle('hidden', !isTown);
+      document.getElementById('combat-header-bar').classList.toggle('hidden', isTown);
+      document.getElementById('town-hud-overlay').classList.toggle('hidden', !isTown);
+      document.getElementById('combat-hud-overlay').classList.toggle('hidden', isTown);
+      document.getElementById('town-bottom-box').classList.toggle('hidden', !isTown);
+      document.getElementById('combat-skills-box').classList.toggle('hidden', isTown);
+
+      Arena3D.setMode(mode);
+      if (shouldScroll) scrollToGame();
+    }
+
+    function visitTownVendor(vendorId) {
+      const info = TOWN_VENDORS[vendorId];
+      if (!info) return;
+      SoundFX.play('click');
+      Arena3D.focusTownVendor(vendorId);
+
+      document.getElementById('town-selected-npc-label').textContent = `Visitando: ${info.name}`;
+      document.getElementById('town-npc-avatar').textContent = info.avatar;
+      document.getElementById('town-npc-name').textContent = info.name;
+      document.getElementById('town-npc-dialogue').textContent = info.dialogue;
+
+      if (info.tab) {
+        switchTab(info.tab);
+      }
+    }
+
+    function getMerchantPrices() {
+      const stageFactor = state ? Math.max(1, state.stage) : 1;
       return {
-        heroClass,
-        gold: 25,
-        herbs: 10,
-        shards: 5,
-        souls: 0,
-        heroLevel: 1,
-        heroXp: 0,
-        stage: 1,
-        maxStage: 1,
-        wave: 1,
-        kills: 0,
-        stats: { str: 1, vit: 1, agi: 1, wis: 1 },
-        equipped: { weapon: null, armor: null, helm: null, amulet: null },
-        inventory: [],
-        forgeLevels: { weapon: 0, armor: 0, helm: 0, amulet: 0 },
-        alchemyQueues: [
-          { recipeId: 'fury', active: false, progress: 0 },
-          { recipeId: 'fortune', active: false, progress: 0 },
-          { recipeId: 'haste', active: false, progress: 0 }
-        ],
-        potions: { fury: 1, fortune: 0, haste: 0 },
-        activeBuffs: { fury: 0, fortune: 0, haste: 0, skillFury: 0 },
-        skillCooldowns: [0, 0, 0],
-        relics: { soulBlade: 0, soulGreed: 0, soulHeart: 0, soulSwift: 0 },
-        settings: {
-          autoAdvance: true,
-          autoSkills: true,
-          autoDismantle: false,
-          autoDrink: true
-        },
-        heroHp: 120,
-        heroAtb: 0,
-        enemy: null,
-        enemyAtb: 0,
-        bossTimer: 30,
-        lastSaveTimestamp: Date.now()
+        herbs: Math.floor(55 * Math.pow(1.18, stageFactor - 1)),
+        shards: Math.floor(90 * Math.pow(1.18, stageFactor - 1)),
+        chest: Math.floor(140 * Math.pow(1.22, stageFactor - 1))
       };
     }
 
-    function getActiveSaveKey() {
-      if (!currentSession || currentSession.isGuest) return `${BASE_SAVE_KEY}_guest`;
-      return `${BASE_SAVE_KEY}_user_${currentSession.usernameLower}`;
-    }
+    function buyMerchantBundle(bundleType) {
+      if (!state) return;
+      const prices = getMerchantPrices();
+      const cost = prices[bundleType];
+      if (state.gold < cost) {
+        showToast('Ouro insuficiente para esta oferta do Mercador!', 'rose');
+        return;
+      }
 
-    function getAccountsMap() {
-      try {
-        return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}');
-      } catch (e) {
-        return {};
+      state.gold -= cost;
+      SoundFX.play('levelup');
+
+      if (bundleType === 'herbs') {
+        state.herbs += 15;
+        showToast('🌿 +15 Ervas Místicas compradas!', 'emerald');
+      } else if (bundleType === 'shards') {
+        state.shards += 8;
+        showToast('💎 +8 Fragmentos de Forja comprados!', 'amber');
+      } else if (bundleType === 'chest') {
+        rollEquipmentDrop(true);
+        switchTab('equipment');
+        showToast('🎁 Baú do Mercador aberto! Confira sua mochila.', 'purple');
       }
     }
 
@@ -2442,14 +2922,14 @@
 
       const switcher = document.getElementById('arena-class-switcher');
       if (switcher) switcher.value = activeClass;
-
-      // Initialize & render 3D Arena now that container is visible
+      // Initialize & render 3D Arena in Central Town Hub mode by default
       Arena3D.init();
       Arena3D.onResize();
       Arena3D.setHeroClass(activeClass);
       if (state.enemy) {
         Arena3D.setEnemyModel(state.enemy.templateId, state.enemy.isBoss);
       }
+      enterWorldMode('town', false);
       updateBiomeVisuals();
 
       refreshAllStaticPanels();
@@ -2659,7 +3139,7 @@
     }
 
     function spawnFloatingText(text, colorClass, isHeroSide = false) {
-      if (!fxEnabled) return;
+      if (!fxEnabled || currentWorldMode !== 'arena') return;
       const layer = document.getElementById('floating-text-layer');
       if (!layer) return;
       const el = document.createElement('div');
@@ -2679,9 +3159,9 @@
 
       const stats = getComputedHeroStats();
 
-      // Passive HP Regen
-      state.heroHp = Math.min(stats.maxHp, state.heroHp + stats.regenPerSec * dt);
-
+      // Passive HP Regen (2x faster while resting in the Central Town Square)
+      const townRegenMult = currentWorldMode === 'town' ? 2.0 : 1.0;
+      state.heroHp = Math.min(stats.maxHp, state.heroHp + stats.regenPerSec * townRegenMult * dt);
       // Cooldowns & Buff Timers
       for (let i = 0; i < 3; i++) {
         if (state.skillCooldowns[i] > 0) state.skillCooldowns[i] = Math.max(0, state.skillCooldowns[i] - dt);
@@ -3343,14 +3823,14 @@
       document.getElementById('res-shards').textContent = formatNum(state.shards);
       document.getElementById('res-souls').textContent = formatNum(state.souls);
 
-      // Portal Hero Summary Card
-      document.getElementById('hero-card-level').textContent = `Nível ${state.heroLevel}`;
-      document.getElementById('hero-card-stage').textContent = `Estágio ${state.stage} (Onda ${state.wave}/5)`;
-      document.getElementById('hero-card-dps').textContent = `${formatNum(stats.atk)} ATK`;
-      document.getElementById('hero-card-souls').textContent = formatNum(state.souls);
-      document.getElementById('hero-card-kills').textContent = formatNum(state.kills);
-
-      // Arena Stage & Wave
+      // Update Merchant Bundle Prices
+      const merchPrices = getMerchantPrices();
+      const mh = document.getElementById('merch-cost-herbs');
+      const ms = document.getElementById('merch-cost-shards');
+      const mc = document.getElementById('merch-cost-chest');
+      if (mh) mh.textContent = formatNum(merchPrices.herbs);
+      if (ms) ms.textContent = formatNum(merchPrices.shards);
+      if (mc) mc.textContent = formatNum(merchPrices.chest);
       document.getElementById('ui-stage-num').textContent = state.stage;
       document.getElementById('ui-wave-text').textContent = `Onda ${state.wave} / 5`;
 
