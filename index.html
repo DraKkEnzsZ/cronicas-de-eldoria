@@ -560,6 +560,668 @@
   <script>
     /**
      * =========================================================================
+     * 1. SINTETIZADOR DE ÁUDIO RETRO (WEB AUDIO API - SEM ARQUIVOS EXTERNOS)
+     * =========================================================================
+     */
+    const Sfx = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureCtx() {
+        if (!enabled) return null;
+        if (!ctx && (window.AudioContext || window.webkitAudioContext)) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function tone(freq, type, duration, vol = 0.08, delay = 0) {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.01);
+      }
+
+      return {
+        play(name) {
+          if (!enabled) return;
+          if (name === 'hit') tone(175, 'square', 0.08, 0.07);
+          else if (name === 'spell') { tone(440, 'triangle', 0.14, 0.08, 0); tone(660, 'sine', 0.16, 0.07, 0.06); }
+          else if (name === 'coin') { tone(987, 'sine', 0.08, 0.07, 0); tone(1318, 'sine', 0.12, 0.07, 0.06); }
+          else if (name === 'lvl') {
+            tone(523, 'triangle', 0.12, 0.09, 0);
+            tone(659, 'triangle', 0.12, 0.09, 0.1);
+            tone(784, 'triangle', 0.12, 0.09, 0.2);
+            tone(1046, 'sine', 0.28, 0.1, 0.3);
+          }
+        },
+        toggle() {
+          enabled = !enabled;
+          return enabled;
+        }
+      };
+    })();
+
+    /**
+     * =========================================================================
+     * 2. ESTADO DO JOGO, PRAÇA FLUTUANTE, FLORESTA DOS GOBLINS & ÁRVORE DE SKILLS
+     * =========================================================================
+     */
+    const ACCOUNTS_KEY = 'eldoria_3d_accounts_v1';
+    const SESSION_KEY = 'eldoria_3d_session_v1';
+
+    const TILE_WORLD_SIZE = 1.65;
+    const PLAZA_SIZE = 15;
+    const WILD_SIZE = 19;
+    const ISLAND_CENTER = { x: 7, y: 7 };
+
+    // 0 = Grama | 1 = Calçamento/Trilha | 2 = Mármore/Clareira | 3 = Madeira | 4 = Portal | 5 = Riacho
+    let plazaGrid = [];
+    let wildGrid = [];
+    let currentZone = 'plaza';
+    let autoHunt = true;
+
+    let player = null;
+    let activeSession = null;
+    let selectedVocation = 'Knight';
+    let walkPath = [];
+    let targetDummySelected = false;
+    let selectedMonsterId = null;
+    let wildMonsters = [];
+    let lootBags = [];
+
+    let huntStats = {
+      startTime: Date.now(),
+      kills: 0,
+      xp: 0,
+      gold: 0
+    };
+
+    const trainingDummy = {
+      x: 11,
+      y: 11,
+      name: 'Boneco de Treino',
+      hp: 600,
+      maxHp: 600,
+      hitAnim: 0
+    };
+
+    const ISLAND_NPCS = [
+      {
+        id: 'healer',
+        name: 'Cipfried',
+        role: 'Guardião do Cristal',
+        icon: '✨',
+        x: 7,
+        y: 5,
+        robeColor: 0xfacc15,
+        trimColor: 0x38bdf8,
+        greet: 'Que o Cristal Celeste restaure suas forças na Praça Flutuante, aventureiro!',
+        items: [
+          { id: 'bless_heal', name: 'Bênção do Cristal', desc: 'Restaura 100% de HP e Mana agora', price: 15, type: 'service' },
+          { id: 'hpPot', name: 'Health Potion', desc: 'Restaura +110 HP', price: 25, type: 'consumable' },
+          { id: 'mpPot', name: 'Mana Potion', desc: 'Restaura +90 MP', price: 30, type: 'consumable' }
+        ]
+      },
+      {
+        id: 'blacksmith',
+        name: 'Sam',
+        role: 'Ferreiro da Praça',
+        icon: '🔨',
+        x: 3,
+        y: 7,
+        robeColor: 0x0284c7,
+        trimColor: 0xf97316,
+        greet: 'Forjo lâminas e escudos prontos para resistir à Floresta dos Goblins!',
+        items: [
+          { id: 'steel_sword', name: 'Espada de Aço', desc: 'Arma (+18 Poder de Ataque)', price: 90, type: 'equip', slot: 'weapon', power: 18 },
+          { id: 'plate_armor', name: 'Armadura de Placas', desc: 'Armadura (+16 Defesa)', price: 100, type: 'equip', slot: 'armor', power: 16 },
+          { id: 'guardian_shield', name: 'Escudo Guardião', desc: 'Escudo (+15 Defesa)', price: 85, type: 'equip', slot: 'shield', power: 15 }
+        ]
+      },
+      {
+        id: 'merchant',
+        name: 'Frodo',
+        role: 'Mercador & Alquimista',
+        icon: '🧪',
+        x: 11,
+        y: 7,
+        robeColor: 0x059669,
+        trimColor: 0xfef08a,
+        greet: 'Tenho carnes assadas, poções e runas para suas caçadas!',
+        items: [
+          { id: 'meat', name: 'Carne Assada', desc: 'Regenera HP e Mana por 30s', price: 10, type: 'consumable' },
+          { id: 'hpPot', name: 'Health Potion', desc: 'Restaura +110 HP', price: 25, type: 'consumable' },
+          { id: 'mpPot', name: 'Mana Potion', desc: 'Restaura +90 MP', price: 30, type: 'consumable' },
+          { id: 'sdRune', name: 'Sudden Death Rune', desc: 'Dano arcano poderoso no alvo', price: 65, type: 'consumable' }
+        ]
+      }
+    ];
+
+    const SKILL_TREE_BRANCHES = [
+      {
+        title: '⚔️ Ramo da Fúria',
+        color: 'text-rose-300',
+        nodes: [
+          { id: 'atk_1', name: 'Lâmina Afiada', icon: '🗡️', desc: '+8% de dano por nível', max: 3, req: null },
+          { id: 'crit_2', name: 'Golpe Crítico', icon: '💥', desc: '+6% chance de crítico (1.75x) por nível', max: 2, req: 'atk_1' },
+          { id: 'swift_3', name: 'Torrente Marcial', icon: '⚡', desc: '+15% dano do Exori e -10% intervalo de ataque', max: 2, req: 'crit_2' }
+        ]
+      },
+      {
+        title: '🛡️ Ramo do Bastião',
+        color: 'text-sky-300',
+        nodes: [
+          { id: 'mp_1', name: 'Fluxo Arcano', icon: '🔮', desc: '+25 Mana Máx e +12% poder mágico por nível', max: 2, req: null },
+          { id: 'leech_2', name: 'Sede Vital', icon: '🩸', desc: 'Recupera 3% do dano causado como HP por nível', max: 2, req: 'mp_1' },
+          { id: 'aegis_3', name: 'Égide do Templo', icon: '🛡️', desc: '+35 HP Máx, -8% dano recebido e +40% regeneração', max: 2, req: 'leech_2' }
+        ]
+      },
+      {
+        title: '✨ Ramo da Fortuna',
+        color: 'text-amber-300',
+        nodes: [
+          { id: 'greed_2', name: 'Saque Abençoado', icon: '💰', desc: '+15% XP e +15% Ouro obtido por nível', max: 2, req: null },
+          { id: 'stride_3', name: 'Passos do Vento', icon: '🍃', desc: '-10% tempo de passo e -10% custo de mana em magias', max: 2, req: 'greed_2' }
+        ]
+      }
+    ];
+
+    const GOBLIN_SCOUT_TEMPLATE = {
+      kind: 'goblin_scout',
+      name: 'Goblin Batedor',
+      icon: '👺',
+      level: 2,
+      hp: 85,
+      atk: 18,
+      def: 6,
+      xp: 38,
+      goldRange: [8, 22],
+      isBoss: false,
+      lootTable: [
+        { id: 'meat', name: 'Carne Assada', chance: 0.55 },
+        { id: 'hpPot', name: 'Health Potion', chance: 0.28 },
+        { id: 'scout_dagger', name: 'Adaga de Batedor', chance: 0.14, isEquip: true, slot: 'weapon', power: 15 }
+      ]
+    };
+
+    const WILD_SPAWN_POINTS = [
+      { x: 5, y: 14 }, { x: 13, y: 14 },
+      { x: 4, y: 11 }, { x: 9, y: 11 }, { x: 14, y: 11 },
+      { x: 5, y: 8 }, { x: 13, y: 8 },
+      { x: 4, y: 5 }, { x: 9, y: 5 }, { x: 14, y: 5 }
+    ];
+
+    function buildFloatingIslandGrid() {
+      plazaGrid = Array.from({ length: PLAZA_SIZE }, () => Array(PLAZA_SIZE).fill(0));
+      for (let y = 2; y <= 12; y++) {
+        for (let x = 2; x <= 12; x++) {
+          plazaGrid[y][x] = 1;
+        }
+      }
+      for (let y = 5; y <= 9; y++) {
+        for (let x = 5; x <= 9; x++) {
+          plazaGrid[y][x] = 2;
+        }
+      }
+      plazaGrid[7][2] = 3;
+      plazaGrid[7][3] = 3;
+      plazaGrid[7][11] = 3;
+      plazaGrid[7][12] = 3;
+      plazaGrid[1][7] = 4;
+      plazaGrid[2][7] = 1;
+    }
+
+    function buildWildIslandGrid() {
+      wildGrid = Array.from({ length: WILD_SIZE }, () => Array(WILD_SIZE).fill(0));
+      for (let y = 1; y < WILD_SIZE - 1; y++) {
+        for (let x = 1; x < WILD_SIZE - 1; x++) {
+          wildGrid[y][x] = 0;
+        }
+      }
+      // Trilhas de terra pela floresta
+      for (let y = 4; y <= 16; y++) {
+        wildGrid[y][9] = 1;
+      }
+      for (let x = 3; x <= 15; x++) {
+        wildGrid[11][x] = 1;
+        wildGrid[7][x] = 1;
+      }
+      // Clareira de pedra antiga ao norte
+      for (let y = 3; y <= 5; y++) {
+        for (let x = 7; x <= 11; x++) {
+          wildGrid[y][x] = 2;
+        }
+      }
+      // Riacho cristalino horizontal ao sul com 3 pontes de madeira
+      for (let x = 1; x < WILD_SIZE - 1; x++) {
+        wildGrid[13][x] = 5;
+      }
+      wildGrid[13][4] = 3;
+      wildGrid[13][9] = 3;
+      wildGrid[13][14] = 3;
+      // Portal de retorno ao sul
+      wildGrid[17][9] = 4;
+      wildGrid[16][9] = 1;
+    }
+
+    function initWildMonsters() {
+      buildWildIslandGrid();
+      wildMonsters = WILD_SPAWN_POINTS.map((sp, idx) => ({
+        id: `goblin_scout_${idx}`,
+        kind: GOBLIN_SCOUT_TEMPLATE.kind,
+        name: GOBLIN_SCOUT_TEMPLATE.name,
+        icon: GOBLIN_SCOUT_TEMPLATE.icon,
+        level: GOBLIN_SCOUT_TEMPLATE.level,
+        x: sp.x,
+        y: sp.y,
+        homeX: sp.x,
+        homeY: sp.y,
+        hp: GOBLIN_SCOUT_TEMPLATE.hp,
+        maxHp: GOBLIN_SCOUT_TEMPLATE.hp,
+        atk: GOBLIN_SCOUT_TEMPLATE.atk,
+        def: GOBLIN_SCOUT_TEMPLATE.def,
+        xp: GOBLIN_SCOUT_TEMPLATE.xp,
+        goldRange: GOBLIN_SCOUT_TEMPLATE.goldRange,
+        lootTable: GOBLIN_SCOUT_TEMPLATE.lootTable,
+        isBoss: false,
+        alive: true,
+        respawnTimer: 0,
+        moveCd: 0.4 + (idx % 4) * 0.2,
+        atkCd: 0,
+        hitAnim: 0,
+        atkAnim: 0,
+        facingAngle: 0
+      }));
+      lootBags = [];
+    }
+
+    function getZoneSize() {
+      return currentZone === 'wild_island' ? WILD_SIZE : PLAZA_SIZE;
+    }
+
+    function getZoneGrid() {
+      return currentZone === 'wild_island' ? wildGrid : plazaGrid;
+    }
+
+    function isTileWalkable(gx, gy, ignoreMonsterId = null) {
+      const size = getZoneSize();
+      const grid = getZoneGrid();
+      if (gx < 0 || gy < 0 || gx >= size || gy >= size) return false;
+      const code = grid[gy][gx];
+      if (code === 5) return false;
+
+      if (currentZone === 'plaza') {
+        if (ISLAND_NPCS.some((n) => n.x === gx && n.y === gy)) return false;
+        if (trainingDummy.x === gx && trainingDummy.y === gy) return false;
+      } else {
+        if (wildMonsters.some((m) => m.alive && m.id !== ignoreMonsterId && m.x === gx && m.y === gy)) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function getTalentRank(talentId) {
+      if (!player || !player.talents) return 0;
+      return Number(player.talents[talentId] || 0);
+    }
+
+    function getSpentTalentPoints() {
+      if (!player || !player.talents) return 0;
+      return Object.values(player.talents).reduce((acc, v) => acc + Number(v || 0), 0);
+    }
+
+    function getAvailableTalentPoints() {
+      if (!player) return 0;
+      return Math.max(0, player.level - getSpentTalentPoints());
+    }
+
+    function getEffectiveMaxHp() {
+      if (!player) return 185;
+      return player.maxHp + getTalentRank('aegis_3') * 35;
+    }
+
+    function getEffectiveMaxMp() {
+      if (!player) return 65;
+      return player.maxMp + getTalentRank('mp_1') * 25;
+    }
+
+    function allocateTalentPoint(talentId) {
+      if (!player) return;
+      if (!player.talents) player.talents = {};
+      if (getAvailableTalentPoints() <= 0) return;
+
+      let targetNode = null;
+      for (const branch of SKILL_TREE_BRANCHES) {
+        const found = branch.nodes.find((n) => n.id === talentId);
+        if (found) { targetNode = found; break; }
+      }
+      if (!targetNode) return;
+      if (targetNode.req && getTalentRank(targetNode.req) < 1) return;
+
+      const cur = getTalentRank(talentId);
+      if (cur >= targetNode.max) return;
+
+      player.talents[talentId] = cur + 1;
+      player.hp = Math.min(getEffectiveMaxHp(), player.hp + 20);
+      player.mp = Math.min(getEffectiveMaxMp(), player.mp + 15);
+      Sfx.play('spell');
+      appendLog(`🌳 Talento aprimorado: ${targetNode.name} (Nv. ${cur + 1}/${targetNode.max})!`, 'text-amber-300');
+      updateSideUi();
+    }
+
+    function resetTalentPoints() {
+      if (!player) return;
+      const spent = getSpentTalentPoints();
+      if (spent === 0) return;
+      const cost = player.level <= 3 ? 0 : 50;
+      if (player.gold < cost) {
+        appendLog(`Você precisa de ${cost} gp para resetar a Árvore de Skills.`, 'text-rose-300');
+        return;
+      }
+      player.gold -= cost;
+      player.talents = {};
+      player.hp = Math.min(getEffectiveMaxHp(), player.hp);
+      player.mp = Math.min(getEffectiveMaxMp(), player.mp);
+      Sfx.play('coin');
+      appendLog(`🔄 Árvore de Skills resetada (${spent} ponto(s) devolvido(s)${cost ? ` por ${cost} gp` : ' gratuitamente'}).`, 'text-sky-300');
+      updateSideUi();
+    }
+
+    function resetHuntAnalyzer() {
+      huntStats = {
+        startTime: Date.now(),
+        kills: 0,
+        xp: 0,
+        gold: 0
+      };
+      updateHuntAnalyzerUi();
+    }
+
+    function updateHuntAnalyzerUi() {
+      const hud = document.getElementById('hunt-analyzer-hud');
+      if (!hud) return;
+      if (currentZone !== 'wild_island') {
+        hud.classList.add('hidden');
+        return;
+      }
+      hud.classList.remove('hidden');
+
+      const elapsedSec = Math.max(1, Math.floor((Date.now() - huntStats.startTime) / 1000));
+      const mins = Math.floor(elapsedSec / 60);
+      const secs = elapsedSec % 60;
+      const hours = elapsedSec / 3600;
+
+      document.getElementById('ha-time').textContent = `${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
+      document.getElementById('ha-kills').textContent = huntStats.kills;
+      document.getElementById('ha-kph').textContent = Math.round(huntStats.kills / hours);
+      document.getElementById('ha-xp').textContent = huntStats.xp.toLocaleString('pt-BR');
+      document.getElementById('ha-xph').textContent = `${Math.round(huntStats.xp / hours).toLocaleString('pt-BR')} XP/h`;
+      document.getElementById('ha-gold').textContent = `${huntStats.gold.toLocaleString('pt-BR')} gp`;
+      document.getElementById('ha-gph').textContent = `${Math.round(huntStats.gold / hours).toLocaleString('pt-BR')} gp/h`;
+    }
+
+    function appendLog(msg, colorClass = 'text-zinc-300') {
+      const box = document.getElementById('console-log');
+      if (!box) return;
+      const now = new Date();
+      const ts = now.toTimeString().slice(0, 5);
+      const line = document.createElement('div');
+      line.className = colorClass;
+      line.textContent = `[${ts}] ${msg}`;
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    /**
+     * =========================================================================
+     * 3. CONTAS, LOGIN & PERSISTÊNCIA LOCAL
+     * =========================================================================
+     */
+    function createFreshPlayer(name, vocation) {
+      const isMage = vocation === 'Sorcerer' || vocation === 'Druid';
+      const isPal = vocation === 'Paladin';
+      return {
+        name,
+        vocation,
+        level: 1,
+        xp: 0,
+        gold: 90,
+        hp: isMage ? 135 : (isPal ? 160 : 195),
+        maxHp: isMage ? 135 : (isPal ? 160 : 195),
+        mp: isMage ? 120 : (isPal ? 85 : 65),
+        maxMp: isMage ? 120 : (isPal ? 85 : 65),
+        x: ISLAND_CENTER.x,
+        y: ISLAND_CENTER.y + 1,
+        facingAngle: 0,
+        hasteTimer: 0,
+        foodTimer: 0,
+        talents: {},
+        equipment: {
+          helm: { name: 'Chapéu de Couro', power: 4 },
+          weapon: {
+            name: isMage ? 'Cajado Aprendiz' : (isPal ? 'Arco Curto' : 'Espada Curta'),
+            power: 12
+          },
+          armor: { name: 'Túnica de Couro', power: 6 },
+          shield: { name: 'Escudo de Madeira', power: 6 }
+        },
+        skills: {
+          primary: { level: 10, progress: 0 },
+          shield: { level: 10, progress: 0 },
+          magic: { level: isMage ? 3 : 1, progress: 0 }
+        },
+        bag: [
+          { id: 'hpPot', name: 'Health Potion', count: 4 },
+          { id: 'mpPot', name: 'Mana Potion', count: 4 },
+          { id: 'meat', name: 'Carne Assada', count: 3 }
+        ]
+      };
+    }
+
+    function getAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveAccounts(accs) {
+      try {
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs));
+      } catch (e) {}
+    }
+
+    function showAuthMsg(text, isError = true) {
+      const el = document.getElementById('auth-msg');
+      if (!el) return;
+      el.className = `p-2.5 rounded text-xs font-semibold border ${
+        isError
+          ? 'bg-rose-950/70 border-rose-500/50 text-rose-200'
+          : 'bg-emerald-950/70 border-emerald-500/50 text-emerald-200'
+      }`;
+      el.textContent = text;
+      el.classList.remove('hidden');
+    }
+
+    function switchAuthMode(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('auth-tab-login').className = isLogin
+        ? 'py-1.5 rounded text-xs font-bold bg-amber-600 text-white'
+        : 'py-1.5 rounded text-xs font-bold text-zinc-400 hover:text-white';
+      document.getElementById('auth-tab-register').className = !isLogin
+        ? 'py-1.5 rounded text-xs font-bold bg-amber-600 text-white'
+        : 'py-1.5 rounded text-xs font-bold text-zinc-400 hover:text-white';
+      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('register-form').classList.toggle('hidden', isLogin);
+      document.getElementById('auth-msg').classList.add('hidden');
+    }
+
+    function pickVocation(voc) {
+      selectedVocation = voc;
+      document.querySelectorAll('.voc-card').forEach((card) => {
+        const active = card.getAttribute('data-voc') === voc;
+        card.className = `voc-card p-2 rounded border text-left ${
+          active ? 'border-amber-400 bg-amber-500/15' : 'border-zinc-700 bg-zinc-900'
+        }`;
+      });
+    }
+
+    function renderSavedChars() {
+      const list = document.getElementById('saved-chars-list');
+      if (!list) return;
+      const accs = getAccounts();
+      const entries = Object.entries(accs).filter(([, v]) => v && v.player);
+      if (entries.length === 0) {
+        list.innerHTML = `<div class="text-[11px] text-zinc-500 text-center py-4">Nenhum personagem salvo ainda.</div>`;
+        return;
+      }
+
+      list.innerHTML = entries.map(([key, acc]) => `
+        <button type="button" onclick="quickSelectSaved('${key.replace(/'/g, "\\'")}')" class="w-full p-2 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-left flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-amber-200">${acc.player.name}</div>
+            <div class="text-[10px] text-zinc-400">${acc.player.vocation} • Lv.${acc.player.level}</div>
+          </div>
+          <span class="text-[10px] text-emerald-400 font-bold">Entrar →</span>
+        </button>
+      `).join('');
+    }
+
+    function quickSelectSaved(key) {
+      const accs = getAccounts();
+      const acc = accs[key];
+      if (!acc || !acc.player) return;
+      if (acc.isGuest) {
+        loadPlayerForSession({ key, isGuest: true });
+      } else {
+        switchAuthMode('login');
+        document.getElementById('inp-login-user').value = acc.player.name;
+        document.getElementById('inp-login-pass').focus();
+      }
+    }
+
+    function loginAsGuest() {
+      const guestName = 'Viajante';
+      const key = 'guest_' + guestName.toLowerCase();
+      const accs = getAccounts();
+      if (!accs[key]) {
+        accs[key] = {
+          isGuest: true,
+          player: createFreshPlayer(guestName, 'Knight')
+        };
+        saveAccounts(accs);
+      }
+      loadPlayerForSession({ key, isGuest: true });
+    }
+
+    function submitLogin(e) {
+      e.preventDefault();
+      const nameRaw = document.getElementById('inp-login-user').value.trim();
+      const passRaw = document.getElementById('inp-login-pass').value;
+      const key = 'acc_' + nameRaw.toLowerCase();
+      const accs = getAccounts();
+      const acc = accs[key];
+
+      if (!acc || acc.password !== passRaw) {
+        showAuthMsg('Nome do personagem ou senha inválidos.');
+        return;
+      }
+      loadPlayerForSession({ key, isGuest: false });
+    }
+
+    function submitRegister(e) {
+      e.preventDefault();
+      const nameRaw = document.getElementById('inp-reg-user').value.trim();
+      const passRaw = document.getElementById('inp-reg-pass').value;
+      if (nameRaw.length < 3) {
+        showAuthMsg('O nome do herói deve ter pelo menos 3 caracteres.');
+        return;
+      }
+      const key = 'acc_' + nameRaw.toLowerCase();
+      const accs = getAccounts();
+      if (accs[key]) {
+        showAuthMsg('Já existe um personagem com esse nome.');
+        return;
+      }
+
+      accs[key] = {
+        password: passRaw,
+        isGuest: false,
+        player: createFreshPlayer(nameRaw, selectedVocation)
+      };
+      saveAccounts(accs);
+      loadPlayerForSession({ key, isGuest: false });
+    }
+
+    function loadPlayerForSession(sess) {
+      const accs = getAccounts();
+      const acc = accs[sess.key];
+      if (!acc || !acc.player) return;
+
+      activeSession = sess;
+      player = acc.player;
+      if (!player.talents) player.talents = {};
+      currentZone = 'plaza';
+      walkPath = [];
+      targetDummySelected = false;
+      selectedMonsterId = null;
+
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+      } catch (e) {}
+
+      document.getElementById('auth-modal').classList.add('hidden');
+      if (World3D.ready) {
+        World3D.rebuildZoneEnvironment('plaza');
+        World3D.rebuildPlayerMesh(player.vocation);
+        World3D.snapPlayerPosition(player.x, player.y);
+      }
+
+      updateZoneBanner();
+      updateHuntAnalyzerUi();
+      updateSideUi();
+      renderIslandRadar();
+      appendLog(`Bem-vindo à Praça da Ilha Flutuante, ${player.name} (${player.vocation} Lv.${player.level})!`, 'text-amber-300');
+    }
+
+    function saveProgress(notify = true) {
+      if (!player || !activeSession) return;
+      const accs = getAccounts();
+      if (accs[activeSession.key]) {
+        accs[activeSession.key].player = player;
+        saveAccounts(accs);
+        renderSavedChars();
+        if (notify) {
+          Sfx.play('coin');
+          appendLog('Progresso salvo com sucesso.', 'text-emerald-300');
+        }
+      }
+    }
+
+    function openAccountSwitch() {
+      saveProgress(false);
+      renderSavedChars();
+      document.getElementById('auth-modal').classList.remove('hidden');
+    }
+
+    /**
+     * =========================================================================
      * 4. GERADOR DE TEXTURAS PIXEL-ART DO BANCO DE DADOS CLÁSSICO DE TIBIA (32x32)
      * =========================================================================
      */
